@@ -1,0 +1,26 @@
+{
+ "title": "Chapter 31-R: which measurement to ask for first, rerun with an independent reference and matched simulations",
+ "written": "before any of the runs or simulations below was made",
+ "why": "Chapter 31 met none of its three marks. A review found that its second target (the width the same aircraft would give at another condition) took its true value from the surrogate even when the cards came from the spray model, so that comparison was not independent. Its two versions of the experiment also used different passes (120 drawn at random against 60 runs of the spray model), so their rankings could differ for that reason alone. The verdicts of chapter 31 stand; this chapter does not replace them.",
+ "changes": {
+  "1_independent_reference": "for every pass a separate run of the spray model is made at the reference condition (60 m/s, 4 m, wind 2 m/s at 7.5 degrees, 75 % humidity, 12 C) with that pass's aircraft, true weight, atomizers and true drop size: 40,000 drops. Its W80 is the true width elsewhere. Twenty of these are repeated with another seed to measure the noise of the reference itself.",
+  "2_matched": "the same 139 or 140 passes are estimated in two worlds. World A: the cards are made from a draw of the surrogate at the true inputs (the surrogate is the truth, as in chapter 31's first version). World B: the cards are made from the run of the spray model at those inputs. Card noise and instrument readings are the same random numbers in both. In world A the true width elsewhere is the surrogate's; in world B it is the independent run's.",
+  "3_repaired_likelihood": "the likelihood of chapter 30-R (cards below detection, background, the surrogate's error averaged over 4 draws) on the twelve-input surrogate of chapter 33. Single precision is used inside the likelihood, for time."
+ },
+ "passes": "the 60 test runs of chapter 29 and the 80 test runs of chapter 33 (never used to train a surrogate). Runs with a true median above 300 um are left out. For each: the true weight is the run's; the nominal weight handed to the estimator is off by up to 13 % either way; wind side at random; track offset normal with 5 m standard deviation; card scatter 0.6; 24 cards at 3 m. The spectrum spread, head count and outer head position are given to the estimator as known.",
+ "targets": {
+  "T1_drop_size": "median drop size (um)",
+  "T2_width_elsewhere": "W80 at the reference condition (m)",
+  "T3_drift": "how far the wind carried the centre of the pattern (m). Chapter 31 found this target badly posed (inside a model the drift is already known from the cards); it is reported but carries no mark."
+ },
+ "measurements": "as chapter 31, same assumed accuracies: weight to 2 %, drop size to 10 %, track to 1 m, wind direction to 3 degrees, a second card line, cards twice as dense; track with wind direction, weight with drop size, all four instruments.",
+ "statistics": "median error against the truth; the change against cards only with a 90 % interval from resampling passes (each resample keeps a pass's results together).",
+ "pass_marks": {
+  "W1_same_answer_in_both_worlds": "for T1 and for T2: the best single measurement is the same in world A and world B, and the rank correlation between the two orderings of the six single measurements is at least 0.7.",
+  "W2_a_clear_winner_on_the_spray_model": "in world B, for T1 and for T2, the best single measurement reduces the median error and the 90 % interval of the reduction excludes zero.",
+  "W3_weight_and_drop_size_together": "in world B with the independent reference, knowing weight and drop size together reduces the error of T2 by at least 20 %, the 90 % interval excluding zero. (Chapter 31 reported 58 % on a reference that was not independent.)",
+  "W4_no_nonsense": "in world B, for T1 and T2, no measurement is clearly worse than cards only, and all four instruments together are no more than 10 % worse than the best single one."
+ },
+ "reported_without_a_mark": "how much the non-independent reference flattered chapter 31: world B's T2 errors scored against the surrogate's reference width instead of the independent run's; the noise of the reference runs; T3; chapter 31's numbers beside the new ones.",
+ "expectation_recorded_beforehand": "T1: drop size measured directly wins clearly in both worlds, rank correlation high. T2: W1 doubtful, since the single measurements are nearly tied and their order is noise; W2 doubtful for T2. W3 met, but with a smaller reduction than 58 %, about 35 to 45 %. W4 doubtful (chapter 31 failed it by a hair). The non-independent reference will have flattered T2 reductions by 5 to 15 points."
+}
