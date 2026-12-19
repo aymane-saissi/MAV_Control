@@ -1,0 +1,3580 @@
+{
+ "plan": {
+  "title": "Chapter 30-R: the estimation of chapter 30 repaired (leak removed, zero readings treated as zeros, surrogate error carried through, intervals recalibrated)",
+  "written": "before any of the new code was run",
+  "why": "Chapter 30 failed two of its four marks and its own check (B1) showed its 90 % intervals held the truth 65 % (drop size) and 77 % (centre) of the time. A review also found that its leave-one-out prediction took the coverage level from an estimate that had seen the pass being predicted. This rerun repairs four things and judges the result on cases chapter 30 never used. The verdicts of chapter 30 stand as recorded; this chapter does not replace them.",
+  "not_blind": "every card reading has been seen in three earlier chapters, and the leave-one-out result of chapter 30 is known (4 of 8, median error 4.48 m). A quick recheck with the leak removed gave the same 4 of 8 (recorded in chap30_report.md). What is new and unseen: any result of the repaired likelihood, and any inference on the 80 test runs of chapter 33.",
+  "repairs": {
+   "1_leak": "for the leave-one-out prediction of a pass, the drop size, scatter and coverage level all come from the other three passes of that aircraft and nothing else.",
+   "2_zero_readings": "many cards read exactly 0 (51 of 194) and ten more a few hundredths of a percent. Chapter 30 treated a zero as an exact measurement with a normal error of 0.1, which rewards a setting for every card it places where it expects nothing. Now a reading at or below 0.05 % is 'below detection': it contributes the probability of reading that low, not a density. Separately, the surrogate's pattern has finite tails, so a small reading outside them was punished without limit; a background level (0, 0.1 or 0.3 % coverage, equal prior weight, one per pass, summed out) is added to the expected reading.",
+   "3_surrogate_error": "the likelihood at each trial setting is averaged over 8 draws from the surrogate's own predictive spread (chapter 30 used the mean, and ran draws only as a side check on the final answer).",
+   "4_recalibration": "after repairs 1 to 3 the log likelihood of each pass is multiplied by a factor t no larger than 1. t is the largest of 1, 0.8, 0.65, 0.5, 0.4, 0.3, 0.2, 0.15, 0.1 at which the 90 % intervals for drop size and for the centre each hold the truth in at least 88 % of the calibration cases. It is an empirical correction, not a derived one."
+  },
+  "other_changes": "the surrogate is the wider one of chapter 33 (twelve inputs; its median drop size is a true median). For the real passes the three inputs chapter 29 fixed stay at its values (spread 3.2, ten heads, outer head at 0.78) and are varied as a sensitivity. Inputs are not clipped to the trained ranges (one pass is at 4.6 C against a range from 5 C). The signed-angle grid is 1 degree instead of 0.5, for time. Otherwise the grids and priors are those of chapter 30.",
+  "cases": {
+   "calibration": "the 60 test runs of chapter 29 (spray model, never used to train any surrogate; already used by chapter 30's B1). Cards as in chapter 30: 24 cards, hidden wind side and offset, scatter 0.5, readings cut at zero. Runs whose true median is above 300 um are left out. Used to choose t and for nothing else.",
+   "held_out": "the 80 test runs of chapter 33 (never used to train a surrogate, never used for any inference). Cards made the same way, different random seed. Judged once, with t already fixed."
+  },
+  "pass_marks": {
+   "R1_intervals_hold_on_cases_not_used_to_set_them": "on the 80 held-out cases, each estimated alone: the true drop size inside the 90 % interval on 80 to 97 %, and the true centre likewise.",
+   "R2_intervals_still_say_something": "on the 80 held-out cases the median width of the 90 % interval for drop size is at most 150 um (a flat prior gives 180) and the median error of the point estimate is at most 40 um.",
+   "R3_repairs_help_before_recalibration": "on the 80 held-out cases with t = 1: drop-size coverage with repairs 2 and 3 is at least 10 points higher than with chapter 30's likelihood (same surrogate, same cards).",
+   "R4_predicts_a_pass_it_did_not_use": "as B2 of chapter 30, leak removed: measured W80 inside the 90 % predictive interval on at least 6 of the 8 passes.",
+   "R5_better_than_an_assumed_spectrum": "as B3: median error of the eight leave-one-out predictions no larger than that of the repair-only case of 28c-R (4.55 m).",
+   "R6_cards_fit_the_estimate": "with all four passes of an aircraft used, 80 to 97 % of the card readings lie inside their 90 % predictive intervals (chapter 30: 97 %, which may be too wide; the upper limit is new)."
+  },
+  "reported_without_a_mark": "coverage at each stage (chapter 30's likelihood; + zero readings; + surrogate error; + t) on both sets; the drop size of each aircraft with its new interval against chapter 30's; angle, offset and centre per pass; sensitivity to mass (plus and minus 15 %), outer head position (0.65, 0.90) and spectrum spread (2.2, 4.2); the factor t and what it means.",
+  "expectation_recorded_beforehand": "R3 met: the repairs add 10 to 20 points but stay short of 80 %, so t near 0.5 will be chosen. R1 met. R2 met with widths near 120 um. R4 doubtful, 5 or 6 of 8: wider intervals help but the misses of chapter 30 were large. R5 doubtful, about equal. R6 doubtful: the bands may be too wide (above 97 %). The M-18B drop-size interval will widen from 170-220 to roughly 150-250 um, the Thrush's stay near 180-300. Outer head position will move the drop-size estimate by tens of um, as mass did."
+ },
+ "grids": {
+  "drop_size_um": [
+   100.0,
+   105.0,
+   110.0,
+   115.0,
+   120.0,
+   125.0,
+   130.0,
+   135.0,
+   140.0,
+   145.0,
+   150.0,
+   155.0,
+   160.0,
+   165.0,
+   170.0,
+   175.0,
+   180.0,
+   185.0,
+   190.0,
+   195.0,
+   200.0,
+   205.0,
+   210.0,
+   215.0,
+   220.0,
+   225.0,
+   230.0,
+   235.0,
+   240.0,
+   245.0,
+   250.0,
+   255.0,
+   260.0,
+   265.0,
+   270.0,
+   275.0,
+   280.0,
+   285.0,
+   290.0,
+   295.0,
+   300.0
+  ],
+  "signed_angle_deg": [
+   -15.0,
+   -14.0,
+   -13.0,
+   -12.0,
+   -11.0,
+   -10.0,
+   -9.0,
+   -8.0,
+   -7.0,
+   -6.0,
+   -5.0,
+   -4.0,
+   -3.0,
+   -2.0,
+   -1.0,
+   0.0,
+   1.0,
+   2.0,
+   3.0,
+   4.0,
+   5.0,
+   6.0,
+   7.0,
+   8.0,
+   9.0,
+   10.0,
+   11.0,
+   12.0,
+   13.0,
+   14.0,
+   15.0
+  ],
+  "offset_m": [
+   -20.0,
+   -19.5,
+   -19.0,
+   -18.5,
+   -18.0,
+   -17.5,
+   -17.0,
+   -16.5,
+   -16.0,
+   -15.5,
+   -15.0,
+   -14.5,
+   -14.0,
+   -13.5,
+   -13.0,
+   -12.5,
+   -12.0,
+   -11.5,
+   -11.0,
+   -10.5,
+   -10.0,
+   -9.5,
+   -9.0,
+   -8.5,
+   -8.0,
+   -7.5,
+   -7.0,
+   -6.5,
+   -6.0,
+   -5.5,
+   -5.0,
+   -4.5,
+   -4.0,
+   -3.5,
+   -3.0,
+   -2.5,
+   -2.0,
+   -1.5,
+   -1.0,
+   -0.5,
+   0.0,
+   0.5,
+   1.0,
+   1.5,
+   2.0,
+   2.5,
+   3.0,
+   3.5,
+   4.0,
+   4.5,
+   5.0,
+   5.5,
+   6.0,
+   6.5,
+   7.0,
+   7.5,
+   8.0,
+   8.5,
+   9.0,
+   9.5,
+   10.0,
+   10.5,
+   11.0,
+   11.5,
+   12.0,
+   12.5,
+   13.0,
+   13.5,
+   14.0,
+   14.5,
+   15.0,
+   15.5,
+   16.0,
+   16.5,
+   17.0,
+   17.5,
+   18.0,
+   18.5,
+   19.0,
+   19.5,
+   20.0
+  ],
+  "scatter": [
+   0.3,
+   0.4,
+   0.5,
+   0.6000000000000001,
+   0.7000000000000002,
+   0.8000000000000003,
+   0.9000000000000001,
+   1.0000000000000002
+  ],
+  "background": [
+   0.0,
+   0.1,
+   0.3
+  ],
+  "t": [
+   1.0,
+   0.8,
+   0.65,
+   0.5,
+   0.4,
+   0.3,
+   0.2,
+   0.15,
+   0.1
+  ]
+ },
+ "calibration": {
+  "cases": 59,
+  "left_out_above_300um": 1,
+  "as_chapter_30": {
+   "drop_size_inside": 0.8135593220338984,
+   "centre_inside": 0.8813559322033898,
+   "drop_size_interval_width_median_um": 95.0,
+   "drop_size_error_median_um": 17.400679229745208,
+   "centre_interval_width_median_m": 3.0166498947740696,
+   "centre_error_median_m": 0.5340149084614367
+  },
+  "zero_readings_repaired": {
+   "drop_size_inside": 0.847457627118644,
+   "centre_inside": 0.8983050847457628,
+   "drop_size_interval_width_median_um": 95.0,
+   "drop_size_error_median_um": 20.2873329169135,
+   "centre_interval_width_median_m": 3.5895103656704332,
+   "centre_error_median_m": 0.543393558362685
+  },
+  "all_repairs_by_t": {
+   "1.0": {
+    "drop_size_inside": 0.9152542372881356,
+    "centre_inside": 0.8813559322033898,
+    "drop_size_interval_width_median_um": 115.0,
+    "drop_size_error_median_um": 17.599320770254792,
+    "centre_interval_width_median_m": 3.790038594264774,
+    "centre_error_median_m": 0.6783580378180023
+   },
+   "0.8": {
+    "drop_size_inside": 0.9322033898305084,
+    "centre_inside": 0.9152542372881356,
+    "drop_size_interval_width_median_um": 135.0,
+    "drop_size_error_median_um": 18.937618428199187,
+    "centre_interval_width_median_m": 4.580409371599831,
+    "centre_error_median_m": 0.7082468976207785
+   },
+   "0.65": {
+    "drop_size_inside": 0.9491525423728814,
+    "centre_inside": 0.9491525423728814,
+    "drop_size_interval_width_median_um": 150.0,
+    "drop_size_error_median_um": 20.414974874560244,
+    "centre_interval_width_median_m": 5.4088034411302495,
+    "centre_error_median_m": 0.6785612004768391
+   },
+   "0.5": {
+    "drop_size_inside": 0.9322033898305084,
+    "centre_inside": 0.9661016949152542,
+    "drop_size_interval_width_median_um": 165.0,
+    "drop_size_error_median_um": 23.079813980044065,
+    "centre_interval_width_median_m": 6.4640116108317125,
+    "centre_error_median_m": 0.6785646521889559
+   },
+   "0.4": {
+    "drop_size_inside": 0.9322033898305084,
+    "centre_inside": 0.9661016949152542,
+    "drop_size_interval_width_median_um": 170.0,
+    "drop_size_error_median_um": 23.93811210992368,
+    "centre_interval_width_median_m": 7.170309835602352,
+    "centre_error_median_m": 0.7474390289297235
+   },
+   "0.3": {
+    "drop_size_inside": 0.9322033898305084,
+    "centre_inside": 0.9491525423728814,
+    "drop_size_interval_width_median_um": 175.0,
+    "drop_size_error_median_um": 28.06571520577792,
+    "centre_interval_width_median_m": 8.299401046206818,
+    "centre_error_median_m": 0.8448244712307131
+   },
+   "0.2": {
+    "drop_size_inside": 0.9322033898305084,
+    "centre_inside": 0.9491525423728814,
+    "drop_size_interval_width_median_um": 180.0,
+    "drop_size_error_median_um": 38.06571520577792,
+    "centre_interval_width_median_m": 9.638057754834787,
+    "centre_error_median_m": 1.0956756270898582
+   },
+   "0.15": {
+    "drop_size_inside": 0.9322033898305084,
+    "centre_inside": 0.9322033898305084,
+    "drop_size_interval_width_median_um": 180.0,
+    "drop_size_error_median_um": 38.294389457272274,
+    "centre_interval_width_median_m": 10.513412115467734,
+    "centre_error_median_m": 1.2225080055447637
+   },
+   "0.1": {
+    "drop_size_inside": 0.9322033898305084,
+    "centre_inside": 0.9322033898305084,
+    "drop_size_interval_width_median_um": 180.0,
+    "drop_size_error_median_um": 41.29546300348332,
+    "centre_interval_width_median_m": 11.555003460143457,
+    "centre_error_median_m": 1.5532637920984587
+   }
+  },
+  "t_chosen": 1.0
+ },
+ "held_out": {
+  "cases": 80,
+  "as_chapter_30": {
+   "drop_size_inside": 0.675,
+   "centre_inside": 0.875,
+   "drop_size_interval_width_median_um": 77.5,
+   "drop_size_error_median_um": 29.660051224886274,
+   "centre_interval_width_median_m": 3.2939518599756306,
+   "centre_error_median_m": 0.5848402161478832
+  },
+  "zero_readings_repaired": {
+   "drop_size_inside": 0.7625,
+   "centre_inside": 0.9,
+   "drop_size_interval_width_median_um": 90.0,
+   "drop_size_error_median_um": 27.484564749062955,
+   "centre_interval_width_median_m": 3.627354640498434,
+   "centre_error_median_m": 0.5742632004275543
+  },
+  "all_repairs_t1": {
+   "drop_size_inside": 0.875,
+   "centre_inside": 0.9375,
+   "drop_size_interval_width_median_um": 120.0,
+   "drop_size_error_median_um": 25.21480142603835,
+   "centre_interval_width_median_m": 4.3421835865686,
+   "centre_error_median_m": 0.6037506615834068
+  },
+  "all_repairs_recalibrated": {
+   "drop_size_inside": 0.875,
+   "centre_inside": 0.9375,
+   "drop_size_interval_width_median_um": 120.0,
+   "drop_size_error_median_um": 25.21480142603835,
+   "centre_interval_width_median_m": 4.3421835865686,
+   "centre_error_median_m": 0.6037506615834068
+  },
+  "all_repairs_by_t_for_the_record": {
+   "1.0": {
+    "drop_size_inside": 0.875,
+    "centre_inside": 0.9375,
+    "drop_size_interval_width_median_um": 120.0,
+    "drop_size_error_median_um": 25.21480142603835,
+    "centre_interval_width_median_m": 4.3421835865686,
+    "centre_error_median_m": 0.6037506615834068
+   },
+   "0.8": {
+    "drop_size_inside": 0.9125,
+    "centre_inside": 0.9625,
+    "drop_size_interval_width_median_um": 135.0,
+    "drop_size_error_median_um": 24.672904652620247,
+    "centre_interval_width_median_m": 5.031138567668004,
+    "centre_error_median_m": 0.5741382243488251
+   },
+   "0.65": {
+    "drop_size_inside": 0.9375,
+    "centre_inside": 0.975,
+    "drop_size_interval_width_median_um": 147.5,
+    "drop_size_error_median_um": 26.498199133872845,
+    "centre_interval_width_median_m": 5.709232798107799,
+    "centre_error_median_m": 0.5798779960595188
+   },
+   "0.5": {
+    "drop_size_inside": 0.9625,
+    "centre_inside": 0.975,
+    "drop_size_interval_width_median_um": 160.0,
+    "drop_size_error_median_um": 26.87240094087813,
+    "centre_interval_width_median_m": 6.596119168767771,
+    "centre_error_median_m": 0.6253294790737185
+   },
+   "0.4": {
+    "drop_size_inside": 0.975,
+    "centre_inside": 0.975,
+    "drop_size_interval_width_median_um": 170.0,
+    "drop_size_error_median_um": 30.292470254975953,
+    "centre_interval_width_median_m": 7.386124520314102,
+    "centre_error_median_m": 0.6197697774792057
+   },
+   "0.3": {
+    "drop_size_inside": 0.9625,
+    "centre_inside": 0.975,
+    "drop_size_interval_width_median_um": 175.0,
+    "drop_size_error_median_um": 32.85492841011197,
+    "centre_interval_width_median_m": 8.440376107489211,
+    "centre_error_median_m": 0.6936105528272005
+   },
+   "0.2": {
+    "drop_size_inside": 0.95,
+    "centre_inside": 0.975,
+    "drop_size_interval_width_median_um": 180.0,
+    "drop_size_error_median_um": 39.62527547972405,
+    "centre_interval_width_median_m": 9.628561556456408,
+    "centre_error_median_m": 0.8626267343192338
+   },
+   "0.15": {
+    "drop_size_inside": 0.95,
+    "centre_inside": 0.9625,
+    "drop_size_interval_width_median_um": 180.0,
+    "drop_size_error_median_um": 41.183862772690816,
+    "centre_interval_width_median_m": 10.39782514474963,
+    "centre_error_median_m": 1.048747745161303
+   },
+   "0.1": {
+    "drop_size_inside": 0.95,
+    "centre_inside": 0.9625,
+    "drop_size_interval_width_median_um": 180.0,
+    "drop_size_error_median_um": 43.683862772690816,
+    "centre_interval_width_median_m": 11.46996411489139,
+    "centre_error_median_m": 1.222282911345236
+   }
+  },
+  "rows": [
+   {
+    "true_d": 283.0478957212564,
+    "true_centre": -12.629107589481812,
+    "d": [
+     100.0,
+     175.0,
+     295.0
+    ],
+    "c": [
+     -18.63430998697408,
+     -14.1084961933845,
+     -11.742532857039015
+    ],
+    "d_old": [
+     100.0,
+     215.0,
+     295.0
+    ]
+   },
+   {
+    "true_d": 168.82514655442597,
+    "true_centre": -10.664714302733527,
+    "d": [
+     105.0,
+     215.0,
+     295.0
+    ],
+    "c": [
+     -13.964901558529046,
+     -9.639326320142047,
+     -6.899852824049358
+    ],
+    "d_old": [
+     110.0,
+     220.0,
+     295.0
+    ]
+   },
+   {
+    "true_d": 231.65257032320974,
+    "true_centre": 0.7838110975743154,
+    "d": [
+     205.0,
+     270.0,
+     295.0
+    ],
+    "c": [
+     -0.9276094907058241,
+     0.790537078449044,
+     2.361565110342876
+    ],
+    "d_old": [
+     215.0,
+     265.0,
+     285.0
+    ]
+   },
+   {
+    "true_d": 141.34732854601748,
+    "true_centre": -1.7979507413292657,
+    "d": [
+     150.0,
+     210.0,
+     285.0
+    ],
+    "c": [
+     -2.175553386165424,
+     -0.3110821800964323,
+     1.7012937559240875
+    ],
+    "d_old": [
+     145.0,
+     195.0,
+     250.0
+    ]
+   },
+   {
+    "true_d": 224.29156103305996,
+    "true_centre": -0.6986265773555567,
+    "d": [
+     120.0,
+     195.0,
+     250.0
+    ],
+    "c": [
+     -4.008143194459475,
+     -1.4824687485388246,
+     1.0519256666561025
+    ],
+    "d_old": [
+     120.0,
+     160.0,
+     250.0
+    ]
+   },
+   {
+    "true_d": 219.0316880347336,
+    "true_centre": -6.161059319653189,
+    "d": [
+     130.0,
+     230.0,
+     295.0
+    ],
+    "c": [
+     -7.141446002747081,
+     -5.03952383233556,
+     -2.850749010599259
+    ],
+    "d_old": [
+     180.0,
+     240.0,
+     290.0
+    ]
+   },
+   {
+    "true_d": 212.54565904769913,
+    "true_centre": -0.5043868741476663,
+    "d": [
+     200.0,
+     200.0,
+     235.0
+    ],
+    "c": [
+     -1.5487032705868518,
+     -1.0988358964257108,
+     -0.15512802605935927
+    ],
+    "d_old": [
+     100.0,
+     200.0,
+     245.0
+    ]
+   },
+   {
+    "true_d": 243.3625148076882,
+    "true_centre": -21.147136912331725,
+    "d": [
+     105.0,
+     175.0,
+     280.0
+    ],
+    "c": [
+     -21.123569431761815,
+     -17.795054844198283,
+     -13.422857382986837
+    ],
+    "d_old": [
+     105.0,
+     185.0,
+     290.0
+    ]
+   },
+   {
+    "true_d": 178.94289069604434,
+    "true_centre": -1.3230826762014123,
+    "d": [
+     100.0,
+     175.0,
+     210.0
+    ],
+    "c": [
+     -4.042336471485922,
+     -1.272145527887386,
+     0.6046789233723645
+    ],
+    "d_old": [
+     170.0,
+     185.0,
+     210.0
+    ]
+   },
+   {
+    "true_d": 298.1559059996064,
+    "true_centre": 4.171239516750068,
+    "d": [
+     215.0,
+     265.0,
+     295.0
+    ],
+    "c": [
+     1.91228618385765,
+     3.6710674558065484,
+     5.763395487334909
+    ],
+    "d_old": [
+     225.0,
+     255.0,
+     275.0
+    ]
+   },
+   {
+    "true_d": 269.97745353274263,
+    "true_centre": -3.25316109937129,
+    "d": [
+     185.0,
+     240.0,
+     285.0
+    ],
+    "c": [
+     -5.684504729258275,
+     -4.237000668102931,
+     -2.7004573150063464
+    ],
+    "d_old": [
+     225.0,
+     250.0,
+     300.0
+    ]
+   },
+   {
+    "true_d": 101.28798597382057,
+    "true_centre": -12.393837155167176,
+    "d": [
+     130.0,
+     160.0,
+     225.0
+    ],
+    "c": [
+     -9.317654572061404,
+     -7.919969982052123,
+     -6.556175403688597
+    ],
+    "d_old": [
+     135.0,
+     165.0,
+     265.0
+    ]
+   },
+   {
+    "true_d": 107.71226780594431,
+    "true_centre": -3.8072602161267852,
+    "d": [
+     100.0,
+     120.0,
+     175.0
+    ],
+    "c": [
+     -5.601524679900892,
+     -3.8738891703468576,
+     -2.382969493306518
+    ],
+    "d_old": [
+     105.0,
+     125.0,
+     175.0
+    ]
+   },
+   {
+    "true_d": 193.04147014353572,
+    "true_centre": 2.6135325383148116,
+    "d": [
+     135.0,
+     215.0,
+     275.0
+    ],
+    "c": [
+     1.2928720630624855,
+     2.9221770510065896,
+     5.441335555565425
+    ],
+    "d_old": [
+     150.0,
+     200.0,
+     235.0
+    ]
+   },
+   {
+    "true_d": 149.95868348566353,
+    "true_centre": 3.646021374810707,
+    "d": [
+     120.0,
+     170.0,
+     225.0
+    ],
+    "c": [
+     1.5458030239482001,
+     3.4861538699146957,
+     5.177130431655588
+    ],
+    "d_old": [
+     155.0,
+     180.0,
+     185.0
+    ]
+   },
+   {
+    "true_d": 276.75830476120086,
+    "true_centre": 0.5420990455893318,
+    "d": [
+     145.0,
+     240.0,
+     295.0
+    ],
+    "c": [
+     -2.477281191787,
+     0.2266001424461983,
+     2.4141244862589257
+    ],
+    "d_old": [
+     180.0,
+     250.0,
+     265.0
+    ]
+   },
+   {
+    "true_d": 210.33474814826687,
+    "true_centre": -4.3242575438631645,
+    "d": [
+     105.0,
+     170.0,
+     240.0
+    ],
+    "c": [
+     -10.877696468635445,
+     -4.840968148657456,
+     -2.2025212731190735
+    ],
+    "d_old": [
+     135.0,
+     195.0,
+     255.0
+    ]
+   },
+   {
+    "true_d": 251.74059499625216,
+    "true_centre": 7.083134558875525,
+    "d": [
+     170.0,
+     255.0,
+     300.0
+    ],
+    "c": [
+     6.29845763369122,
+     7.538677230201342,
+     9.202160016142761
+    ],
+    "d_old": [
+     220.0,
+     270.0,
+     285.0
+    ]
+   },
+   {
+    "true_d": 261.1951068280652,
+    "true_centre": -9.27629629019259,
+    "d": [
+     105.0,
+     205.0,
+     290.0
+    ],
+    "c": [
+     -13.374775941185096,
+     -10.791804917339629,
+     -8.020479093706369
+    ],
+    "d_old": [
+     110.0,
+     230.0,
+     295.0
+    ]
+   },
+   {
+    "true_d": 216.32698588503683,
+    "true_centre": -6.532473623065617,
+    "d": [
+     105.0,
+     230.0,
+     290.0
+    ],
+    "c": [
+     -12.318019176426661,
+     -6.112922618756622,
+     -4.465614140533912
+    ],
+    "d_old": [
+     105.0,
+     245.0,
+     280.0
+    ]
+   },
+   {
+    "true_d": 186.46935399214215,
+    "true_centre": 2.196805415097672,
+    "d": [
+     125.0,
+     185.0,
+     245.0
+    ],
+    "c": [
+     0.9381159935722656,
+     2.233198609994056,
+     3.7182732551519333
+    ],
+    "d_old": [
+     100.0,
+     150.0,
+     160.0
+    ]
+   },
+   {
+    "true_d": 126.62375292906827,
+    "true_centre": -0.38438711700077466,
+    "d": [
+     100.0,
+     165.0,
+     290.0
+    ],
+    "c": [
+     -2.8004781230209863,
+     -0.540015980357285,
+     2.9177060212779002
+    ],
+    "d_old": [
+     100.0,
+     120.0,
+     200.0
+    ]
+   },
+   {
+    "true_d": 165.55084329417969,
+    "true_centre": 2.2002466901378988,
+    "d": [
+     160.0,
+     190.0,
+     220.0
+    ],
+    "c": [
+     0.9278317770966722,
+     1.6195972058830455,
+     2.654770902260541
+    ],
+    "d_old": [
+     120.0,
+     155.0,
+     165.0
+    ]
+   },
+   {
+    "true_d": 222.20780625880425,
+    "true_centre": 7.097633292735841,
+    "d": [
+     205.0,
+     270.0,
+     300.0
+    ],
+    "c": [
+     5.30560480713579,
+     7.1357854713506965,
+     8.607770533726947
+    ],
+    "d_old": [
+     255.0,
+     275.0,
+     300.0
+    ]
+   },
+   {
+    "true_d": 159.33912321901687,
+    "true_centre": -5.4877011816043435,
+    "d": [
+     105.0,
+     145.0,
+     215.0
+    ],
+    "c": [
+     -8.14499318485141,
+     -6.269253675941943,
+     -4.331956164566506
+    ],
+    "d_old": [
+     110.0,
+     125.0,
+     255.0
+    ]
+   },
+   {
+    "true_d": 119.41899629642606,
+    "true_centre": 7.290521907375451,
+    "d": [
+     100.0,
+     220.0,
+     295.0
+    ],
+    "c": [
+     2.6780254395191645,
+     4.5314465626464475,
+     10.82881438740478
+    ],
+    "d_old": [
+     100.0,
+     125.0,
+     160.0
+    ]
+   },
+   {
+    "true_d": 174.75128446554083,
+    "true_centre": -12.679492766332,
+    "d": [
+     100.0,
+     135.0,
+     265.0
+    ],
+    "c": [
+     -18.47360594016344,
+     -14.675480494536497,
+     -11.128699292748987
+    ],
+    "d_old": [
+     100.0,
+     115.0,
+     210.0
+    ]
+   },
+   {
+    "true_d": 142.8706240039269,
+    "true_centre": -5.04043218077114,
+    "d": [
+     100.0,
+     120.0,
+     175.0
+    ],
+    "c": [
+     -7.759003372232215,
+     -5.530786174884435,
+     -2.65746575237595
+    ],
+    "d_old": [
+     100.0,
+     115.0,
+     140.0
+    ]
+   },
+   {
+    "true_d": 256.6134175453507,
+    "true_centre": 2.8590027455632225,
+    "d": [
+     135.0,
+     215.0,
+     270.0
+    ],
+    "c": [
+     1.8977574321411206,
+     3.7608245167658354,
+     5.9582942634616085
+    ],
+    "d_old": [
+     145.0,
+     220.0,
+     250.0
+    ]
+   },
+   {
+    "true_d": 133.16031612234653,
+    "true_centre": -1.9777481388778018,
+    "d": [
+     115.0,
+     155.0,
+     195.0
+    ],
+    "c": [
+     -3.6521152050918277,
+     -2.189936217912062,
+     -1.2515135823644146
+    ],
+    "d_old": [
+     105.0,
+     125.0,
+     160.0
+    ]
+   },
+   {
+    "true_d": 196.5450646409102,
+    "true_centre": -1.0916998968825151,
+    "d": [
+     170.0,
+     215.0,
+     285.0
+    ],
+    "c": [
+     -1.8466107542701204,
+     0.04237911616008794,
+     2.79498367686614
+    ],
+    "d_old": [
+     145.0,
+     185.0,
+     215.0
+    ]
+   },
+   {
+    "true_d": 288.9252392414346,
+    "true_centre": 1.9949509242601362,
+    "d": [
+     160.0,
+     225.0,
+     285.0
+    ],
+    "c": [
+     0.6059176927186538,
+     2.60356322208058,
+     5.2740263771378295
+    ],
+    "d_old": [
+     160.0,
+     220.0,
+     290.0
+    ]
+   },
+   {
+    "true_d": 111.332438268589,
+    "true_centre": -7.3288487664934525,
+    "d": [
+     105.0,
+     145.0,
+     235.0
+    ],
+    "c": [
+     -7.934205286608648,
+     -6.28514719634756,
+     -3.788397212789107
+    ],
+    "d_old": [
+     105.0,
+     145.0,
+     230.0
+    ]
+   },
+   {
+    "true_d": 115.49028951213123,
+    "true_centre": -7.879877350275939,
+    "d": [
+     120.0,
+     195.0,
+     250.0
+    ],
+    "c": [
+     -11.49523959222339,
+     -9.350169047827984,
+     -7.459341265738132
+    ],
+    "d_old": [
+     105.0,
+     175.0,
+     220.0
+    ]
+   },
+   {
+    "true_d": 199.53454147081123,
+    "true_centre": -4.814219252215502,
+    "d": [
+     105.0,
+     150.0,
+     215.0
+    ],
+    "c": [
+     -8.380181906849232,
+     -5.118725456831775,
+     -3.1659455923864313
+    ],
+    "d_old": [
+     120.0,
+     155.0,
+     190.0
+    ]
+   },
+   {
+    "true_d": 259.21759972631673,
+    "true_centre": 0.6158892343724715,
+    "d": [
+     155.0,
+     245.0,
+     295.0
+    ],
+    "c": [
+     -2.383507038672782,
+     1.361764568026354,
+     3.1711212462627074
+    ],
+    "d_old": [
+     200.0,
+     250.0,
+     280.0
+    ]
+   },
+   {
+    "true_d": 180.4075019175168,
+    "true_centre": -8.385505076125373,
+    "d": [
+     100.0,
+     165.0,
+     290.0
+    ],
+    "c": [
+     -15.557624019159217,
+     -10.56136712137063,
+     -7.136288424120397
+    ],
+    "d_old": [
+     100.0,
+     160.0,
+     300.0
+    ]
+   },
+   {
+    "true_d": 162.81299119296642,
+    "true_centre": 8.555994781306445,
+    "d": [
+     105.0,
+     180.0,
+     230.0
+    ],
+    "c": [
+     7.514405743121809,
+     9.416614551485702,
+     12.488711328195182
+    ],
+    "d_old": [
+     135.0,
+     185.0,
+     210.0
+    ]
+   },
+   {
+    "true_d": 170.99964140223693,
+    "true_centre": -6.2488042494487415,
+    "d": [
+     125.0,
+     230.0,
+     295.0
+    ],
+    "c": [
+     -8.963804743505543,
+     -4.924102684423291,
+     -2.378038301298467
+    ],
+    "d_old": [
+     130.0,
+     225.0,
+     280.0
+    ]
+   },
+   {
+    "true_d": 225.30108345281926,
+    "true_centre": 1.8936862790141527,
+    "d": [
+     175.0,
+     220.0,
+     240.0
+    ],
+    "c": [
+     0.8533241336475913,
+     2.0996660894695944,
+     3.063873084937711
+    ],
+    "d_old": [
+     145.0,
+     205.0,
+     220.0
+    ]
+   },
+   {
+    "true_d": 263.0963367431694,
+    "true_centre": -0.8313697842873622,
+    "d": [
+     215.0,
+     275.0,
+     300.0
+    ],
+    "c": [
+     -2.8752213978930072,
+     -1.2781552675347154,
+     0.4031892593928117
+    ],
+    "d_old": [
+     215.0,
+     265.0,
+     300.0
+    ]
+   },
+   {
+    "true_d": 190.751767259823,
+    "true_centre": -1.3328890359618382,
+    "d": [
+     100.0,
+     130.0,
+     205.0
+    ],
+    "c": [
+     -4.796957921851338,
+     -0.9798834405649699,
+     1.3457167467666298
+    ],
+    "d_old": [
+     100.0,
+     155.0,
+     185.0
+    ]
+   },
+   {
+    "true_d": 161.99160985235793,
+    "true_centre": -2.536013454954337,
+    "d": [
+     100.0,
+     165.0,
+     235.0
+    ],
+    "c": [
+     -4.754013522926215,
+     -2.386661954648269,
+     0.7190607117431096
+    ],
+    "d_old": [
+     100.0,
+     165.0,
+     180.0
+    ]
+   },
+   {
+    "true_d": 150.88333908687042,
+    "true_centre": -7.195153364840451,
+    "d": [
+     100.0,
+     140.0,
+     200.0
+    ],
+    "c": [
+     -6.92355899871312,
+     -4.580504184655959,
+     -3.0623099049921607
+    ],
+    "d_old": [
+     100.0,
+     115.0,
+     150.0
+    ]
+   },
+   {
+    "true_d": 146.67275575401408,
+    "true_centre": 6.317407924511517,
+    "d": [
+     105.0,
+     190.0,
+     280.0
+    ],
+    "c": [
+     3.533908012526696,
+     5.918313569142396,
+     10.580213518245182
+    ],
+    "d_old": [
+     105.0,
+     180.0,
+     260.0
+    ]
+   },
+   {
+    "true_d": 137.3827079021497,
+    "true_centre": -1.8111159646786024,
+    "d": [
+     135.0,
+     170.0,
+     215.0
+    ],
+    "c": [
+     -3.5222261367295067,
+     -1.0738193531076456,
+     0.0939997207549279
+    ],
+    "d_old": [
+     130.0,
+     160.0,
+     200.0
+    ]
+   },
+   {
+    "true_d": 228.09506794446776,
+    "true_centre": -1.738593062977409,
+    "d": [
+     130.0,
+     225.0,
+     290.0
+    ],
+    "c": [
+     -2.6273842019086553,
+     -0.3612210861993118,
+     1.1780633893374677
+    ],
+    "d_old": [
+     100.0,
+     150.0,
+     175.0
+    ]
+   },
+   {
+    "true_d": 266.3282696829473,
+    "true_centre": -3.589947205873463,
+    "d": [
+     170.0,
+     245.0,
+     290.0
+    ],
+    "c": [
+     -7.690107103489231,
+     -5.497546681126375,
+     -2.3782914157584036
+    ],
+    "d_old": [
+     215.0,
+     250.0,
+     280.0
+    ]
+   },
+   {
+    "true_d": 282.11322184584674,
+    "true_centre": -3.1094004370428765,
+    "d": [
+     165.0,
+     245.0,
+     295.0
+    ],
+    "c": [
+     -5.865048453758494,
+     -3.110966108331277,
+     -1.0564924180302815
+    ],
+    "d_old": [
+     170.0,
+     225.0,
+     295.0
+    ]
+   },
+   {
+    "true_d": 184.93109993576115,
+    "true_centre": 10.045835868061772,
+    "d": [
+     190.0,
+     255.0,
+     285.0
+    ],
+    "c": [
+     7.59148974926614,
+     8.901664106452746,
+     10.434401098242624
+    ],
+    "d_old": [
+     185.0,
+     235.0,
+     255.0
+    ]
+   },
+   {
+    "true_d": 114.74980763831496,
+    "true_centre": 8.560982319070295,
+    "d": [
+     105.0,
+     140.0,
+     175.0
+    ],
+    "c": [
+     6.418178511052418,
+     7.8218730324411325,
+     11.8016406305962
+    ],
+    "d_old": [
+     105.0,
+     130.0,
+     150.0
+    ]
+   },
+   {
+    "true_d": 245.57918016003214,
+    "true_centre": -4.728998036555428,
+    "d": [
+     130.0,
+     210.0,
+     290.0
+    ],
+    "c": [
+     -6.599190169349793,
+     -4.584699066174426,
+     -2.8934007585229535
+    ],
+    "d_old": [
+     150.0,
+     225.0,
+     290.0
+    ]
+   },
+   {
+    "true_d": 241.24133010306875,
+    "true_centre": 0.6010242059072253,
+    "d": [
+     210.0,
+     280.0,
+     300.0
+    ],
+    "c": [
+     -0.32981980531792265,
+     1.081626001072925,
+     3.7430790390210067
+    ],
+    "d_old": [
+     235.0,
+     285.0,
+     300.0
+    ]
+   },
+   {
+    "true_d": 204.07117244333153,
+    "true_centre": -0.08873680408124657,
+    "d": [
+     115.0,
+     185.0,
+     275.0
+    ],
+    "c": [
+     -2.269072574420056,
+     -0.4063847095389155,
+     1.9638625366779614
+    ],
+    "d_old": [
+     105.0,
+     260.0,
+     295.0
+    ]
+   },
+   {
+    "true_d": 138.4849412855465,
+    "true_centre": 6.599453599376628,
+    "d": [
+     115.0,
+     165.0,
+     270.0
+    ],
+    "c": [
+     1.3548791553302775,
+     3.258238139805803,
+     6.815878309272335
+    ],
+    "d_old": [
+     110.0,
+     160.0,
+     280.0
+    ]
+   },
+   {
+    "true_d": 252.6714216087264,
+    "true_centre": 4.481703152620334,
+    "d": [
+     115.0,
+     245.0,
+     285.0
+    ],
+    "c": [
+     2.625366462951884,
+     3.973439370888568,
+     7.327245555140831
+    ],
+    "d_old": [
+     145.0,
+     260.0,
+     295.0
+    ]
+   },
+   {
+    "true_d": 122.07020050824511,
+    "true_centre": 0.7784959239737168,
+    "d": [
+     105.0,
+     135.0,
+     170.0
+    ],
+    "c": [
+     -0.35906790648950615,
+     1.3757293312901955,
+     3.794819467899452
+    ],
+    "d_old": [
+     105.0,
+     125.0,
+     145.0
+    ]
+   },
+   {
+    "true_d": 208.12241717774245,
+    "true_centre": 3.847018024394293,
+    "d": [
+     170.0,
+     215.0,
+     260.0
+    ],
+    "c": [
+     2.412307566672737,
+     4.033713851456769,
+     5.380498845359728
+    ],
+    "d_old": [
+     180.0,
+     210.0,
+     250.0
+    ]
+   },
+   {
+    "true_d": 152.55991464473644,
+    "true_centre": -0.250830968574845,
+    "d": [
+     100.0,
+     120.0,
+     155.0
+    ],
+    "c": [
+     -0.6165697869563913,
+     0.8237769768803904,
+     2.6165697869563913
+    ],
+    "d_old": [
+     105.0,
+     115.0,
+     150.0
+    ]
+   },
+   {
+    "true_d": 123.60074499047242,
+    "true_centre": -6.923026977285687,
+    "d": [
+     140.0,
+     210.0,
+     285.0
+    ],
+    "c": [
+     -6.266830642916709,
+     -4.413592131330615,
+     -2.82085525003691
+    ],
+    "d_old": [
+     160.0,
+     200.0,
+     250.0
+    ]
+   },
+   {
+    "true_d": 202.10927190566738,
+    "true_centre": -11.294010408301176,
+    "d": [
+     125.0,
+     225.0,
+     285.0
+    ],
+    "c": [
+     -13.229505361364671,
+     -10.507124055418796,
+     -6.327507485289048
+    ],
+    "d_old": [
+     190.0,
+     240.0,
+     265.0
+    ]
+   },
+   {
+    "true_d": 239.82058950960834,
+    "true_centre": 0.8811685984250537,
+    "d": [
+     185.0,
+     265.0,
+     300.0
+    ],
+    "c": [
+     -2.1730586622839585,
+     0.5971436190071544,
+     2.825179581873295
+    ],
+    "d_old": [
+     250.0,
+     285.0,
+     300.0
+    ]
+   },
+   {
+    "true_d": 104.01566632580338,
+    "true_centre": 5.041735849824055,
+    "d": [
+     130.0,
+     150.0,
+     190.0
+    ],
+    "c": [
+     5.369662646093836,
+     6.269032209501478,
+     8.71682079918956
+    ],
+    "d_old": [
+     140.0,
+     155.0,
+     180.0
+    ]
+   },
+   {
+    "true_d": 155.39557384332957,
+    "true_centre": 2.1987310446394828,
+    "d": [
+     180.0,
+     225.0,
+     270.0
+    ],
+    "c": [
+     -0.13823657780538892,
+     1.2555078965836777,
+     2.285640125224617
+    ],
+    "d_old": [
+     190.0,
+     210.0,
+     230.0
+    ]
+   },
+   {
+    "true_d": 290.9973470198792,
+    "true_centre": -2.54334065859182,
+    "d": [
+     225.0,
+     275.0,
+     300.0
+    ],
+    "c": [
+     -4.787188261303144,
+     -1.9666485936479723,
+     0.33584646499174997
+    ],
+    "d_old": [
+     260.0,
+     280.0,
+     300.0
+    ]
+   },
+   {
+    "true_d": 175.81747726690486,
+    "true_centre": 0.36608725205281645,
+    "d": [
+     145.0,
+     185.0,
+     275.0
+    ],
+    "c": [
+     -1.267861319240475,
+     -0.25363291550048883,
+     1.246020552272827
+    ],
+    "d_old": [
+     130.0,
+     150.0,
+     165.0
+    ]
+   },
+   {
+    "true_d": 271.6681285847984,
+    "true_centre": 11.247430238735106,
+    "d": [
+     105.0,
+     260.0,
+     295.0
+    ],
+    "c": [
+     9.069590777738476,
+     11.498514740523511,
+     16.576592142866552
+    ],
+    "d_old": [
+     100.0,
+     200.0,
+     295.0
+    ]
+   },
+   {
+    "true_d": 279.8622869773893,
+    "true_centre": -10.521153820249959,
+    "d": [
+     125.0,
+     190.0,
+     275.0
+    ],
+    "c": [
+     -13.451540422817345,
+     -10.726274233229498,
+     -8.138053119356169
+    ],
+    "d_old": [
+     130.0,
+     185.0,
+     275.0
+    ]
+   },
+   {
+    "true_d": 233.54293031229943,
+    "true_centre": 2.4159761166180878,
+    "d": [
+     225.0,
+     270.0,
+     300.0
+    ],
+    "c": [
+     -0.26049995608076193,
+     0.9964885424648426,
+     2.58199678329757
+    ],
+    "d_old": [
+     250.0,
+     280.0,
+     300.0
+    ]
+   },
+   {
+    "true_d": 105.07218701621056,
+    "true_centre": 1.5847519799728775,
+    "d": [
+     105.0,
+     120.0,
+     145.0
+    ],
+    "c": [
+     -0.2845232217388398,
+     0.9088471234358897,
+     2.314832555357857
+    ],
+    "d_old": [
+     100.0,
+     130.0,
+     145.0
+    ]
+   },
+   {
+    "true_d": 128.4636317636809,
+    "true_centre": 5.557884642584908,
+    "d": [
+     100.0,
+     125.0,
+     185.0
+    ],
+    "c": [
+     3.603893958278169,
+     5.469861926323313,
+     7.233959686577007
+    ],
+    "d_old": [
+     100.0,
+     145.0,
+     190.0
+    ]
+   },
+   {
+    "true_d": 295.08945742003357,
+    "true_centre": 7.705192659080738,
+    "d": [
+     245.0,
+     290.0,
+     300.0
+    ],
+    "c": [
+     5.799857545818807,
+     8.614594229199314,
+     10.193527726808187
+    ],
+    "d_old": [
+     265.0,
+     285.0,
+     300.0
+    ]
+   },
+   {
+    "true_d": 205.0889347373119,
+    "true_centre": -1.5365976728647297,
+    "d": [
+     135.0,
+     215.0,
+     290.0
+    ],
+    "c": [
+     -4.819437684948833,
+     -1.262848558156628,
+     3.1607087815033195
+    ],
+    "d_old": [
+     145.0,
+     215.0,
+     280.0
+    ]
+   },
+   {
+    "true_d": 187.57197905237837,
+    "true_centre": -4.74716460407078,
+    "d": [
+     100.0,
+     125.0,
+     220.0
+    ],
+    "c": [
+     -9.061738299305647,
+     -6.738546576857818,
+     -3.5896818462005804
+    ],
+    "d_old": [
+     100.0,
+     140.0,
+     225.0
+    ]
+   },
+   {
+    "true_d": 132.29853332741814,
+    "true_centre": -9.513626450572247,
+    "d": [
+     100.0,
+     130.0,
+     200.0
+    ],
+    "c": [
+     -14.22745076253861,
+     -9.781421551775999,
+     -6.017030813488945
+    ],
+    "d_old": [
+     100.0,
+     135.0,
+     250.0
+    ]
+   },
+   {
+    "true_d": 249.27265760091387,
+    "true_centre": 4.296851245474278,
+    "d": [
+     205.0,
+     245.0,
+     290.0
+    ],
+    "c": [
+     3.8345441776574756,
+     5.080943261599269,
+     6.260594362298663
+    ],
+    "d_old": [
+     165.0,
+     205.0,
+     245.0
+    ]
+   },
+   {
+    "true_d": 294.0189511308042,
+    "true_centre": 2.144943746023114,
+    "d": [
+     250.0,
+     290.0,
+     300.0
+    ],
+    "c": [
+     -2.10848280300811,
+     1.7684671325095025,
+     4.579255596669202
+    ],
+    "d_old": [
+     265.0,
+     285.0,
+     300.0
+    ]
+   },
+   {
+    "true_d": 235.10334740057982,
+    "true_centre": -4.770095426638587,
+    "d": [
+     145.0,
+     275.0,
+     300.0
+    ],
+    "c": [
+     -8.46188755354597,
+     -4.277234962908529,
+     -2.5957458383645857
+    ],
+    "d_old": [
+     245.0,
+     285.0,
+     300.0
+    ]
+   },
+   {
+    "true_d": 274.2787859354361,
+    "true_centre": 0.15765816920385312,
+    "d": [
+     225.0,
+     280.0,
+     300.0
+    ],
+    "c": [
+     -2.145317028610524,
+     0.756547194550223,
+     3.332134323649442
+    ],
+    "d_old": [
+     215.0,
+     245.0,
+     285.0
+    ]
+   },
+   {
+    "true_d": 286.2180072399858,
+    "true_centre": 4.776056696461319,
+    "d": [
+     195.0,
+     245.0,
+     295.0
+    ],
+    "c": [
+     2.5186446847686197,
+     4.084222431940303,
+     5.5019442895975015
+    ],
+    "d_old": [
+     245.0,
+     285.0,
+     300.0
+    ]
+   }
+  ]
+ },
+ "drop_size": {
+  "M-18B": {
+   "lo": 175.0,
+   "median": 205.0,
+   "hi": 225.0,
+   "density": [
+    0.015975812764009733,
+    0.007864254084165278,
+    0.001870486814251506,
+    0.0013516549198289392,
+    0.0006138549562263432,
+    0.0003720185447154319,
+    0.000842391366950164,
+    0.0006127222580289775,
+    0.0018685094855434854,
+    0.0008876930540561088,
+    0.0006507025652463361,
+    0.001801677317257997,
+    0.0031653244539693757,
+    0.002995884503474704,
+    0.007254575003975934,
+    0.01168175303932798,
+    0.10839324751411418,
+    0.01401415962558478,
+    0.02137901630880567,
+    0.047261672323110286,
+    0.043735822711905396,
+    0.21933973230986487,
+    0.1783437465063892,
+    0.1537535547918422,
+    0.06750108238628066,
+    0.07226355630254583,
+    0.009491074157075684,
+    0.0008654798320448805,
+    0.0013521505000611675,
+    0.0009954904666828806,
+    7.998077071882348e-05,
+    9.482885552901679e-05,
+    0.0011546980339279583,
+    5.4819912384815084e-05,
+    9.506058584265638e-05,
+    4.114742967274247e-06,
+    8.209038824956386e-06,
+    1.2194925712489277e-07,
+    2.2913972565242798e-07,
+    8.763943970086e-06,
+    7.215951470008041e-08
+   ],
+   "without_recalibration": [
+    175.0,
+    205.0,
+    225.0
+   ],
+   "each_pass_alone": {
+    "M18B_1": [
+     135.0,
+     215.0,
+     275.0
+    ],
+    "M18B_2": [
+     100.0,
+     155.0,
+     225.0
+    ],
+    "M18B_3": [
+     115.0,
+     255.0,
+     300.0
+    ],
+    "M18B_4": [
+     120.0,
+     200.0,
+     225.0
+    ]
+   }
+  },
+  "Thrush 510G": {
+   "lo": 230.0,
+   "median": 280.0,
+   "hi": 300.0,
+   "density": [
+    2.4760668645449643e-09,
+    3.620678653014236e-09,
+    6.581593879181657e-10,
+    1.071894091227043e-08,
+    2.1032965061406705e-09,
+    4.157833665436123e-07,
+    3.8269385416494654e-07,
+    2.298632477045504e-06,
+    6.490411872276026e-07,
+    6.4958469305679054e-06,
+    0.00010087616727575945,
+    4.500952541701393e-07,
+    1.3241486678977876e-06,
+    6.1879519678569735e-06,
+    6.140038853686306e-07,
+    4.4531107921400865e-06,
+    4.19025464313847e-06,
+    3.2456421937429143e-06,
+    2.678405311545791e-05,
+    0.0009052383956456631,
+    0.0011261009249115398,
+    0.0046369603224921336,
+    0.013384140350149681,
+    0.009539659188400116,
+    0.002480882352703484,
+    0.002232073240648855,
+    0.21261138922578732,
+    0.01017312547418253,
+    0.034599895790246075,
+    0.0032313346142570625,
+    0.0012316295822694466,
+    0.025380635510741878,
+    0.005152432545054496,
+    0.06975387554089425,
+    0.03033232037238286,
+    0.04970196262565395,
+    0.06777608182858948,
+    0.03612659648031528,
+    0.04646640313960652,
+    0.12762522671461748,
+    0.2453736487776954
+   ],
+   "without_recalibration": [
+    230.0,
+    280.0,
+    300.0
+   ],
+   "each_pass_alone": {
+    "T510G_1": [
+     120.0,
+     200.0,
+     290.0
+    ],
+    "T510G_2": [
+     215.0,
+     275.0,
+     300.0
+    ],
+    "T510G_3": [
+     125.0,
+     150.0,
+     205.0
+    ],
+    "T510G_4": [
+     235.0,
+     285.0,
+     300.0
+    ]
+   }
+  }
+ },
+ "scatter": {
+  "posterior": [
+   3.3601493846073313e-14,
+   0.0037888096253141817,
+   0.8616628138184637,
+   0.13342800122981843,
+   0.0011175830831163824,
+   2.7878236919491126e-06,
+   4.413039627246875e-09,
+   6.520708009004338e-12
+  ],
+  "median": 0.5
+ },
+ "unsupported_inputs": {
+  "M18B_1": [],
+  "M18B_2": [],
+  "M18B_3": [],
+  "M18B_4": [],
+  "T510G_1": [
+   "temperature_C = 4.6 is outside 5 to 16"
+  ],
+  "T510G_2": [],
+  "T510G_3": [],
+  "T510G_4": []
+ },
+ "passes": {
+  "M18B_1": {
+   "angle_deg": [
+    5.0,
+    12.0,
+    15.0
+   ],
+   "offset_m": [
+    4.0,
+    7.0,
+    9.0
+   ],
+   "centre_m": [
+    5.729947682716686,
+    8.399012761461362,
+    10.451682495347793
+   ],
+   "measured_centre_m": 5.256277201205222,
+   "background": 0.2992333333333333,
+   "cards_inside_90": 1.0,
+   "band_lo": [
+    0.0,
+    0.000986988759597456,
+    0.008930114325130991,
+    0.000637060169322675,
+    0.0,
+    0.019290159324557975,
+    0.3967847390077998,
+    0.788325708668082,
+    0.7085729656359806,
+    0.5945700336374248,
+    0.6437692209538499,
+    0.677169193238468,
+    0.6307253337921355,
+    0.748364304079641,
+    0.8536990394257103,
+    0.7085405034396729,
+    0.5900279028630131,
+    0.4342566275440349,
+    0.4766471075068623,
+    0.32004157548593004,
+    0.3079654668245249
+   ],
+   "band_hi": [
+    0.596285578992644,
+    0.6034761145480264,
+    0.5970630459707403,
+    0.6101784960819628,
+    0.6501673430106044,
+    2.5406453940640223,
+    6.571204203601216,
+    10.022787113676678,
+    8.030627412839777,
+    6.763335522441579,
+    8.12051396788706,
+    8.552973896355335,
+    8.798413720099004,
+    9.470312685834086,
+    10.776256335169602,
+    8.771280512081047,
+    6.653371293677608,
+    5.262994127775359,
+    5.216318098826314,
+    4.998614883348738,
+    3.8497600796360603
+   ],
+   "band_median": [
+    0.2956419960655684,
+    0.30000737725972804,
+    0.2969367894290421,
+    0.30029182781620717,
+    0.305980004296335,
+    0.4170808905464364,
+    2.818425898310835,
+    5.112468604545186,
+    4.065578010060923,
+    3.6415482709559504,
+    4.358626096858559,
+    4.365950204815782,
+    4.282390975880931,
+    4.614400572181486,
+    5.5494307370539016,
+    4.504098913830793,
+    3.509578692818346,
+    2.732420252159433,
+    2.7333834085259765,
+    2.4880052711437513,
+    1.974875483193418
+   ],
+   "stations": [
+    -30.0,
+    -27.0,
+    -24.0,
+    -21.0,
+    -18.0,
+    -15.0,
+    -12.0,
+    -9.0,
+    -6.0,
+    -3.0,
+    0.0,
+    3.0,
+    6.0,
+    9.0,
+    12.0,
+    15.0,
+    18.0,
+    21.0,
+    24.0,
+    27.0,
+    30.0
+   ],
+   "cards": [
+    0.22,
+    0.21,
+    0.41,
+    0.52,
+    0.05,
+    0.17,
+    1.83,
+    9.29,
+    3.18,
+    4.57,
+    3.3,
+    5.52,
+    6.67,
+    5.43,
+    1.91,
+    2.26,
+    3.72,
+    3.02,
+    3.32,
+    2.56,
+    1.58
+   ],
+   "amount": 2.5680139797506127
+  },
+  "M18B_2": {
+   "angle_deg": [
+    6.0,
+    12.0,
+    15.0
+   ],
+   "offset_m": [
+    5.0,
+    7.0,
+    9.5
+   ],
+   "centre_m": [
+    7.121242716978235,
+    9.063807326054246,
+    11.329053337266409
+   ],
+   "measured_centre_m": 9.885985198889916,
+   "background": 0.003066666666666667,
+   "cards_inside_90": 0.92,
+   "band_lo": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.6875696683095651,
+    0.6263947043366156,
+    0.4852053093852944,
+    0.6107328819943313,
+    0.5815073496300481,
+    0.49601348878206997,
+    0.40602790221455975,
+    0.7166406069106968,
+    0.6032278296057236,
+    0.43126802919466906,
+    0.2994276864517726,
+    0.22874640280869063,
+    0.302463227704133,
+    0.11422138240052658,
+    0.13375825258103333,
+    0.041476969512945876,
+    0.07110063302873473,
+    0.0
+   ],
+   "band_hi": [
+    0.1754213923245035,
+    0.17435553791498487,
+    0.17774207453806445,
+    0.16644724680029552,
+    0.1704521216015306,
+    0.3318607973439369,
+    3.5951864951748815,
+    7.454587693292746,
+    7.381404981329271,
+    5.335232874013987,
+    6.441428605672931,
+    7.02986500454803,
+    7.178317872592738,
+    7.443396433346487,
+    8.837724948612603,
+    6.8919362258487915,
+    5.570600918088208,
+    4.030722631428592,
+    3.7295977409580945,
+    3.6233559363164103,
+    2.6905012444952883,
+    2.0358074054259827,
+    1.3860414492945705,
+    1.3159748047466222,
+    1.1414341231520082
+   ],
+   "band_median": [
+    0.003883437011956708,
+    0.002391144950263431,
+    0.004121852831634446,
+    0.002219517680275755,
+    0.0,
+    0.012765069848923186,
+    1.057238642412528,
+    3.6487739457210386,
+    3.758610814162714,
+    2.8953969390992063,
+    3.2982687798881165,
+    3.536971431744785,
+    3.376468385852111,
+    2.976916214392166,
+    4.622184004632079,
+    3.716362343976655,
+    2.8629442725531926,
+    2.14669007061244,
+    1.9625431644400884,
+    1.8475421445229019,
+    1.4126867591840675,
+    0.9858453833382356,
+    0.7305001463123612,
+    0.6865692957777121,
+    0.48622299878471115
+   ],
+   "stations": [
+    -30.0,
+    -27.0,
+    -24.0,
+    -21.0,
+    -18.0,
+    -15.0,
+    -12.0,
+    -9.0,
+    -6.0,
+    -3.0,
+    0.0,
+    3.0,
+    6.0,
+    9.0,
+    12.0,
+    15.0,
+    18.0,
+    21.0,
+    24.0,
+    27.0,
+    30.0,
+    33.0,
+    36.0,
+    39.0,
+    42.0
+   ],
+   "cards": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.93,
+    0.0,
+    6.69,
+    3.1,
+    3.67,
+    5.05,
+    1.82,
+    2.72,
+    4.08,
+    1.78,
+    2.62,
+    2.21,
+    1.32,
+    1.58,
+    1.65,
+    1.39,
+    1.51,
+    0.94,
+    0.18
+   ],
+   "amount": 1.908421149689345
+  },
+  "M18B_3": {
+   "angle_deg": [
+    6.0,
+    12.0,
+    15.0
+   ],
+   "offset_m": [
+    11.0,
+    12.5,
+    14.0
+   ],
+   "centre_m": [
+    12.860682478156297,
+    14.860682478156297,
+    16.394867676433435
+   ],
+   "measured_centre_m": 13.543427230046948,
+   "background": 0.00020000000000000004,
+   "cards_inside_90": 1.0,
+   "band_lo": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.2115978266468312,
+    0.36929511758357525,
+    0.2102714391402386,
+    0.24695971360884877,
+    0.3137122741614815,
+    0.2615299888899009,
+    0.2141578432390189,
+    0.3675151200883442,
+    0.2402266104548074,
+    0.18388204808548123,
+    0.17215133164583554,
+    0.11990706152409429,
+    0.10015581131628785,
+    0.05808586894585056,
+    0.006916954942573311,
+    0.0
+   ],
+   "band_hi": [
+    0.1698490196607829,
+    0.16957091167863628,
+    0.15844545145420683,
+    0.16214885141494026,
+    0.15891213923499256,
+    0.16665527686715303,
+    0.16105868132476975,
+    0.19012121213180505,
+    1.2777435583579142,
+    2.95816753618897,
+    4.007869600509069,
+    3.198488606340804,
+    3.4723029138598815,
+    3.787354045197943,
+    3.896889630060766,
+    3.887331829037177,
+    4.8138416055219295,
+    3.7457198145191137,
+    2.754344697279639,
+    2.080168563005932,
+    2.0205328730420526,
+    1.4777475891506604,
+    1.1091713818978994,
+    0.7595484602799087,
+    0.6700156912758607
+   ],
+   "band_median": [
+    0.0006255240156713185,
+    0.0,
+    0.0017057141412453172,
+    0.0,
+    0.0027906983445028883,
+    0.0011993531348798092,
+    0.0,
+    0.0009181247720286197,
+    0.2969390250999647,
+    1.4015224929922778,
+    2.0951531258151257,
+    1.6403325510621785,
+    1.8081478729644305,
+    2.0430605415177663,
+    1.9570980775548428,
+    1.8194580816197297,
+    2.5571532225995,
+    1.9911416246759557,
+    1.4231806536124088,
+    1.1231866854058692,
+    1.0606966837257858,
+    0.7329647533568712,
+    0.5600404407818562,
+    0.36824847622299445,
+    0.3358580184700276
+   ],
+   "stations": [
+    -30.0,
+    -27.0,
+    -24.0,
+    -21.0,
+    -18.0,
+    -15.0,
+    -12.0,
+    -9.0,
+    -6.0,
+    -3.0,
+    0.0,
+    3.0,
+    6.0,
+    9.0,
+    12.0,
+    15.0,
+    18.0,
+    21.0,
+    24.0,
+    27.0,
+    30.0,
+    33.0,
+    36.0,
+    39.0,
+    42.0
+   ],
+   "cards": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.26,
+    1.25,
+    3.12,
+    1.4,
+    1.82,
+    2.75,
+    2.12,
+    1.63,
+    4.07,
+    3.18,
+    1.28,
+    0.7,
+    0.35,
+    0.42,
+    0.33,
+    0.38,
+    0.5
+   ],
+   "amount": 0.9490044219925053
+  },
+  "M18B_4": {
+   "angle_deg": [
+    9.0,
+    14.0,
+    15.0
+   ],
+   "offset_m": [
+    9.5,
+    11.5,
+    13.5
+   ],
+   "centre_m": [
+    15.672453830014195,
+    17.422489258864932,
+    19.017695429270955
+   ],
+   "measured_centre_m": 19.46567505720824,
+   "background": 0.0002666666666666667,
+   "cards_inside_90": 0.9666666666666667,
+   "band_lo": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.010334729626880543,
+    0.3858039800657415,
+    0.23294739833531064,
+    0.3122568692245079,
+    0.29065579031099487,
+    0.26476696856549503,
+    0.29591595807073023,
+    0.2635502263308717,
+    0.2215341659241924,
+    0.10835881907137714,
+    0.07947756348557417,
+    0.05588300850117845,
+    0.02830158883249227,
+    0.012712735784492063,
+    0.00567320899825387,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "band_hi": [
+    0.16417155034811554,
+    0.15546146758879456,
+    0.1675633846455855,
+    0.1672003733537346,
+    0.16668432325428487,
+    0.16783915471617042,
+    0.16695441523709315,
+    0.16192999856278734,
+    0.16663598209328004,
+    0.3384588163163517,
+    1.9193618787977729,
+    3.8747663529023697,
+    4.093571811426496,
+    4.056052276047875,
+    3.6686699245830185,
+    3.335214388168797,
+    4.118492952429119,
+    4.240408529222416,
+    3.0455855442124804,
+    1.756656844309765,
+    1.2745853886782117,
+    1.0482719928214423,
+    0.8919208777085844,
+    0.7636883952893126,
+    0.7069545914816151,
+    0.5709287939533133,
+    0.45143462875658646,
+    0.42559868274235607,
+    0.41835811541284984,
+    0.3878025899664346
+   ],
+   "band_median": [
+    0.002364656192728253,
+    0.0,
+    0.0038621798274935245,
+    0.000527901822315159,
+    0.0,
+    0.003067002920177354,
+    1.4348202547031155e-05,
+    0.0007802897574344265,
+    0.002133905632800775,
+    0.01256354067496113,
+    0.7100960510534721,
+    1.967806045882523,
+    2.1778561043997984,
+    2.0629906223102585,
+    1.9288320636030676,
+    1.7235956417104306,
+    2.123057088613997,
+    2.254548487514674,
+    1.5088792733743657,
+    0.9009136954232431,
+    0.642185165582678,
+    0.5243612270162455,
+    0.4401155941559374,
+    0.3741365117515623,
+    0.3508105910331124,
+    0.2648407555155602,
+    0.19804518855302955,
+    0.18372887224412382,
+    0.17693281333020985,
+    0.16010606862112176
+   ],
+   "stations": [
+    -30.0,
+    -27.0,
+    -24.0,
+    -21.0,
+    -18.0,
+    -15.0,
+    -12.0,
+    -9.0,
+    -6.0,
+    -3.0,
+    0.0,
+    3.0,
+    6.0,
+    9.0,
+    12.0,
+    15.0,
+    18.0,
+    21.0,
+    24.0,
+    27.0,
+    30.0,
+    33.0,
+    36.0,
+    39.0,
+    42.0,
+    45.0,
+    48.0,
+    51.0,
+    54.0,
+    57.0
+   ],
+   "cards": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.6,
+    2.16,
+    2.1,
+    2.2,
+    0.54,
+    0.5,
+    1.07,
+    1.93,
+    0.99,
+    1.04,
+    0.43,
+    0.79,
+    0.3,
+    0.6,
+    1.06,
+    0.37,
+    0.2,
+    0.35,
+    0.09,
+    0.16
+   ],
+   "amount": 0.7041900074189957
+  },
+  "T510G_1": {
+   "angle_deg": [
+    11.0,
+    15.0,
+    15.0
+   ],
+   "offset_m": [
+    1.0,
+    3.5,
+    5.5
+   ],
+   "centre_m": [
+    2.7913199033293616,
+    5.283410324646226,
+    7.349467549485409
+   ],
+   "measured_centre_m": 4.060798548094374,
+   "background": 0.0005666666666666667,
+   "cards_inside_90": 0.8095238095238095,
+   "band_lo": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.23251916913114773,
+    0.613558494281347,
+    0.5539039244856895,
+    0.4280785754669865,
+    0.45375677210577464,
+    0.43947529394355617,
+    0.5781983958503103,
+    0.33414141250635176,
+    0.2804798856706989,
+    0.22016298659298553,
+    0.16275621849824615,
+    0.05180736045164182,
+    0.0424403844549956,
+    0.0
+   ],
+   "band_hi": [
+    0.16517282939384653,
+    0.16258348831147348,
+    0.1640465455545223,
+    0.17411848020518952,
+    0.16835217289118454,
+    0.1852252507446969,
+    1.9696535404115303,
+    5.838017603255309,
+    6.513720558408925,
+    5.817225723041711,
+    6.8942038188867425,
+    6.524919053434809,
+    7.374093129354505,
+    7.223246803938855,
+    5.563068512093087,
+    3.3103983126352543,
+    2.589651965122504,
+    2.2202563924587713,
+    1.4310449747005813,
+    1.1845107665584953,
+    0.8437040767500898
+   ],
+   "band_median": [
+    0.00021762255677260358,
+    0.0,
+    0.0004604370649433986,
+    0.0,
+    0.0010112401816653408,
+    0.0025459052198324476,
+    0.11787590025141936,
+    2.0266254754416533,
+    3.5856136825126264,
+    3.059953768917072,
+    3.4835847447712207,
+    3.3340733186379095,
+    3.7068596557726883,
+    3.859465516587413,
+    2.5885291917199,
+    1.6508279438592268,
+    1.3578055891461052,
+    1.06626769394618,
+    0.7266585830829,
+    0.5510777562457687,
+    0.26393400689636265
+   ],
+   "stations": [
+    -30.0,
+    -27.0,
+    -24.0,
+    -21.0,
+    -18.0,
+    -15.0,
+    -12.0,
+    -9.0,
+    -6.0,
+    -3.0,
+    0.0,
+    3.0,
+    6.0,
+    9.0,
+    12.0,
+    15.0,
+    18.0,
+    21.0,
+    24.0,
+    27.0,
+    30.0
+   ],
+   "cards": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.01,
+    0.03,
+    6.87,
+    1.47,
+    9.63,
+    3.07,
+    2.6,
+    3.26,
+    0.97,
+    1.23,
+    0.47,
+    0.51,
+    1.44,
+    0.9,
+    0.6
+   ],
+   "amount": 1.5639132051625497
+  },
+  "T510G_2": {
+   "angle_deg": [
+    -1.0,
+    12.0,
+    15.0
+   ],
+   "offset_m": [
+    2.0,
+    6.0,
+    8.0
+   ],
+   "centre_m": [
+    4.422107454759613,
+    7.995917380698488,
+    10.04463979449124
+   ],
+   "measured_centre_m": 7.950532247964933,
+   "background": 0.0007,
+   "cards_inside_90": 0.9583333333333334,
+   "band_lo": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.7648362550657899,
+    0.749544831233786,
+    0.7220313073980936,
+    0.8692386053303764,
+    0.7718497230852479,
+    0.778383263694175,
+    0.5201135841006843,
+    0.2667790733289144,
+    0.2051614776001917,
+    0.15557993659385233,
+    0.08016335206270697,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "band_hi": [
+    0.1660525018901024,
+    0.16546650951636696,
+    0.1608734783736669,
+    0.16794454941947046,
+    0.16888277453773698,
+    0.19617895300706495,
+    1.268707425190887,
+    3.53408647315057,
+    7.506700659858013,
+    10.533370039272318,
+    8.830116425168669,
+    9.394769879336941,
+    9.70924192159095,
+    10.476485897737343,
+    10.076834544255558,
+    7.113681170641431,
+    3.924498485663393,
+    3.128342787881744,
+    2.409030916152838,
+    1.5943229114667503,
+    1.3215883079222093,
+    1.155251961842485,
+    0.867640596725561,
+    0.6826340291258421
+   ],
+   "band_median": [
+    0.0,
+    0.003955833211179915,
+    0.0,
+    0.0022358634919206295,
+    0.00398724917826471,
+    0.008002102777429822,
+    0.01718394160201412,
+    0.04812977215900716,
+    1.630292609387277,
+    4.945993864091098,
+    4.5467164069806785,
+    4.854661801777893,
+    5.038205866300712,
+    5.140802645734617,
+    5.211496667487435,
+    3.3417026816148905,
+    1.9224553475494561,
+    1.48529128560109,
+    1.1971680509901268,
+    0.8223953686512494,
+    0.6231825542034564,
+    0.5176766891904531,
+    0.26950422845644695,
+    0.10069355446131743
+   ],
+   "stations": [
+    -30.0,
+    -27.0,
+    -24.0,
+    -21.0,
+    -18.0,
+    -15.0,
+    -12.0,
+    -9.0,
+    -6.0,
+    -3.0,
+    0.0,
+    3.0,
+    6.0,
+    9.0,
+    12.0,
+    15.0,
+    18.0,
+    21.0,
+    24.0,
+    27.0,
+    30.0,
+    33.0,
+    36.0,
+    39.0
+   ],
+   "cards": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    7.3,
+    7.53,
+    3.03,
+    6.45,
+    8.02,
+    3.1,
+    3.63,
+    4.18,
+    1.56,
+    1.43,
+    1.11,
+    0.25,
+    0.13,
+    0.1,
+    0.09
+   ],
+   "amount": 1.7957893127192524
+  },
+  "T510G_3": {
+   "angle_deg": [
+    -13.0,
+    -2.0,
+    2.0
+   ],
+   "offset_m": [
+    -8.0,
+    -5.0,
+    -1.0
+   ],
+   "centre_m": [
+    -7.563154887460587,
+    -5.458711934629497,
+    -3.0372669179298635
+   ],
+   "measured_centre_m": -7.010584445467095,
+   "background": 0.03476666666666667,
+   "cards_inside_90": 1.0,
+   "band_lo": [
+    0.0,
+    0.0,
+    0.10245713563488917,
+    0.13467504155112767,
+    0.1314921506308803,
+    0.2748236455787149,
+    0.33710461097151373,
+    0.3750829470942072,
+    0.43288550307092555,
+    0.4191737329133294,
+    0.3723998270742428,
+    0.33798258107958423,
+    0.223545914387952,
+    0.14586126032029678,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "band_hi": [
+    0.4837432694081037,
+    0.8622289220960017,
+    1.4122916747342453,
+    2.444976551623729,
+    2.869431723610765,
+    3.3144966880804962,
+    4.682582895344421,
+    6.231032500007132,
+    6.542286324843529,
+    5.7186885629944,
+    5.668230355549148,
+    4.666193301517401,
+    4.723628719774689,
+    3.151610427667448,
+    1.3891699291429942,
+    0.5965875473623201,
+    0.2334492032617909,
+    0.2326697097730583,
+    0.23049711877840567,
+    0.2188092914983597,
+    0.22357636955859517,
+    0.22731695304268276,
+    0.23283179753123145,
+    0.23303077687125015
+   ],
+   "band_median": [
+    0.05931147308539914,
+    0.2915738718394739,
+    0.6786025745620409,
+    0.9774504596943653,
+    1.3569040438971098,
+    1.6083481409008193,
+    2.3774866214628885,
+    3.141984325859553,
+    3.035891543569413,
+    2.9652499571910873,
+    2.6649898368539375,
+    1.9746492444782282,
+    1.7592977755025578,
+    1.1728297982001643,
+    0.6153614624129201,
+    0.12464350247782509,
+    0.032822615363611515,
+    0.03151573500050779,
+    0.03135548592916951,
+    0.03222087143609833,
+    0.032772873048040024,
+    0.030518823967518934,
+    0.02979080057206685,
+    0.028365209159994888
+   ],
+   "stations": [
+    -30.0,
+    -27.0,
+    -24.0,
+    -21.0,
+    -18.0,
+    -15.0,
+    -12.0,
+    -9.0,
+    -6.0,
+    -3.0,
+    0.0,
+    3.0,
+    6.0,
+    9.0,
+    12.0,
+    15.0,
+    18.0,
+    21.0,
+    24.0,
+    27.0,
+    30.0,
+    33.0,
+    36.0,
+    39.0
+   ],
+   "cards": [
+    0.02,
+    0.6,
+    1.11,
+    2.3,
+    1.56,
+    1.28,
+    1.74,
+    2.09,
+    2.36,
+    2.05,
+    1.82,
+    0.59,
+    0.31,
+    3.04,
+    0.3,
+    0.15,
+    0.06,
+    0.13,
+    0.06,
+    0.1,
+    0.03,
+    0.03,
+    0.0,
+    0.0
+   ],
+   "amount": 1.0474329444347248
+  },
+  "T510G_4": {
+   "angle_deg": [
+    -7.0,
+    6.0,
+    15.0
+   ],
+   "offset_m": [
+    -6.0,
+    -2.0,
+    2.5
+   ],
+   "centre_m": [
+    -3.8991177733416933,
+    -1.1275151203034317,
+    2.2678085180297924
+   ],
+   "measured_centre_m": -0.3913043478260868,
+   "background": 0.0,
+   "cards_inside_90": 1.0,
+   "band_lo": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.14784602336533048,
+    0.33452077575102096,
+    0.3665425161723276,
+    0.4003874505364419,
+    0.32981597949577385,
+    0.3494862938815059,
+    0.282506340280816,
+    0.16958679256130468,
+    0.14203470923166459,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "band_hi": [
+    0.16368403631281014,
+    0.16572244560396387,
+    0.2626061989224321,
+    0.6975298273503346,
+    1.2817337208199109,
+    3.102309020691641,
+    4.127938374476732,
+    4.578291874035643,
+    4.700697737687538,
+    4.771012347621459,
+    5.184474157027662,
+    4.966242331486293,
+    4.1547685394663025,
+    3.2221289720906268,
+    2.235511536322148,
+    1.517589925050931,
+    0.9684643486909162,
+    0.6933861192479055,
+    0.43444399510348863,
+    0.19233607686997217,
+    0.1654208072131089,
+    0.1665427691532471,
+    0.16718388844936052,
+    0.16825658157139492
+   ],
+   "band_median": [
+    0.0025018775579364423,
+    0.0016019474149265654,
+    0.012686698494920415,
+    0.04436758494227279,
+    0.12714395181616628,
+    0.6011845640311548,
+    1.3800661269894703,
+    2.12657790251205,
+    2.3222186552664157,
+    2.407950713618474,
+    2.515576796305705,
+    2.503311448284184,
+    1.9170789494036515,
+    1.3133329373615452,
+    0.963241966963835,
+    0.5721342772445945,
+    0.33907095916512364,
+    0.1555010364250662,
+    0.029899767472592244,
+    0.009563237576914164,
+    0.0,
+    0.0019525433820569856,
+    0.0,
+    0.0
+   ],
+   "stations": [
+    -30.0,
+    -27.0,
+    -24.0,
+    -21.0,
+    -18.0,
+    -15.0,
+    -12.0,
+    -9.0,
+    -6.0,
+    -3.0,
+    0.0,
+    3.0,
+    6.0,
+    9.0,
+    12.0,
+    15.0,
+    18.0,
+    21.0,
+    24.0,
+    27.0,
+    30.0,
+    33.0,
+    36.0,
+    39.0
+   ],
+   "cards": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.01,
+    0.46,
+    3.72,
+    2.51,
+    4.24,
+    4.73,
+    4.32,
+    1.05,
+    2.2,
+    1.07,
+    0.12,
+    0.12,
+    0.02,
+    0.03,
+    0.0,
+    0.01,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "amount": 0.8660485067805382
+  }
+ },
+ "cards_inside": 0.9587628865979382,
+ "leave_one_out": {
+  "passes": {
+   "M18B_1": {
+    "measured_w80": 33.51478400145253,
+    "predicted": [
+     31.270458961349156,
+     36.84964576089874,
+     42.12371561472839
+    ],
+    "inside": true,
+    "drop_size_from_others": [
+     105.0,
+     205.0,
+     225.0
+    ],
+    "level_from_others": 1.1749132729795522,
+    "repair_only_28cR": 35.890961697729786
+   },
+   "M18B_2": {
+    "measured_w80": 36.92529963310233,
+    "predicted": [
+     31.208146470409684,
+     36.28299151509206,
+     41.55475039039839
+    ],
+    "inside": true,
+    "drop_size_from_others": [
+     180.0,
+     215.0,
+     225.0
+    ],
+    "level_from_others": 1.4006725007536718,
+    "repair_only_28cR": 35.05946820489528
+   },
+   "M18B_3": {
+    "measured_w80": 26.52565934065935,
+    "predicted": [
+     28.794623192301014,
+     33.64963625674561,
+     39.05699868825183
+    ],
+    "inside": false,
+    "drop_size_from_others": [
+     140.0,
+     205.0,
+     225.0
+    ],
+    "level_from_others": 1.7163348211644365,
+    "repair_only_28cR": 33.199858077205185
+   },
+   "M18B_4": {
+    "measured_w80": 38.769706498951784,
+    "predicted": [
+     24.825132538569893,
+     32.4449546714629,
+     41.897340862041766
+    ],
+    "inside": true,
+    "drop_size_from_others": [
+     100.0,
+     200.0,
+     240.0
+    ],
+    "level_from_others": 1.7937806626922328,
+    "repair_only_28cR": 33.33363788048159
+   },
+   "T510G_1": {
+    "measured_w80": 26.420857950166955,
+    "predicted": [
+     22.089933938994303,
+     27.63237391108173,
+     34.29890685213724
+    ],
+    "inside": true,
+    "drop_size_from_others": [
+     210.0,
+     285.0,
+     300.0
+    ],
+    "level_from_others": 1.2627789888405265,
+    "repair_only_28cR": 29.72663445017485
+   },
+   "T510G_2": {
+    "measured_w80": 21.9442537851478,
+    "predicted": [
+     20.839002204099085,
+     28.247310061937917,
+     37.154918907826165
+    ],
+    "inside": true,
+    "drop_size_from_others": [
+     200.0,
+     235.0,
+     300.0
+    ],
+    "level_from_others": 1.1459314576930675,
+    "repair_only_28cR": 28.31244646250257
+   },
+   "T510G_3": {
+    "measured_w80": 31.12645022883295,
+    "predicted": [
+     19.36180614566992,
+     25.326735133169258,
+     32.527726551504486
+    ],
+    "inside": true,
+    "drop_size_from_others": [
+     255.0,
+     285.0,
+     300.0
+    ],
+    "level_from_others": 1.4263831361905908,
+    "repair_only_28cR": 27.461581292521547
+   },
+   "T510G_4": {
+    "measured_w80": 17.906627565982404,
+    "predicted": [
+     21.688850600947475,
+     28.750997666775152,
+     36.083397975726285
+    ],
+    "inside": false,
+    "drop_size_from_others": [
+     145.0,
+     165.0,
+     240.0
+    ],
+    "level_from_others": 1.3676882496947205,
+    "repair_only_28cR": 26.867149410451496
+   }
+  },
+  "inside": 6,
+  "median_error_m": 6.051385686226904,
+  "median_error_repair_only_28cR_m": 4.550468777390799,
+  "interval_width_median_m": 12.687446659488753
+ },
+ "sensitivity": {
+  "mass_minus_15pct": {
+   "M-18B": [
+    100.0,
+    185.0,
+    215.0
+   ],
+   "Thrush 510G": [
+    200.0,
+    230.0,
+    295.0
+   ]
+  },
+  "mass_plus_15pct": {
+   "M-18B": [
+    195.0,
+    220.0,
+    230.0
+   ],
+   "Thrush 510G": [
+    265.0,
+    290.0,
+    300.0
+   ]
+  },
+  "outer_head_0p65": {
+   "M-18B": [
+    150.0,
+    175.0,
+    210.0
+   ],
+   "Thrush 510G": [
+    195.0,
+    230.0,
+    295.0
+   ]
+  },
+  "outer_head_0p90": {
+   "M-18B": [
+    155.0,
+    215.0,
+    240.0
+   ],
+   "Thrush 510G": [
+    230.0,
+    280.0,
+    300.0
+   ]
+  },
+  "spread_2p2": {
+   "M-18B": [
+    145.0,
+    160.0,
+    185.0
+   ],
+   "Thrush 510G": [
+    200.0,
+    210.0,
+    265.0
+   ]
+  },
+  "spread_4p2": {
+   "M-18B": [
+    180.0,
+    210.0,
+    245.0
+   ],
+   "Thrush 510G": [
+    255.0,
+    290.0,
+    300.0
+   ]
+  }
+ },
+ "chapter_30": {
+  "pass": {
+   "B1_method_recovers_known_inputs": false,
+   "B2_predicts_a_pass_it_did_not_use": false,
+   "B3_better_than_an_assumed_spectrum": true,
+   "B4_cards_fit_the_estimate": true
+  },
+  "drop_size": {
+   "M-18B": [
+    170.0,
+    210.0,
+    220.0
+   ],
+   "Thrush 510G": [
+    185.0,
+    230.0,
+    295.0
+   ]
+  },
+  "leave_one_out_inside": 4,
+  "leave_one_out_median_error_m": 4.483479087037141
+ },
+ "pass": {
+  "R1_intervals_hold_on_cases_not_used_to_set_them": true,
+  "R2_intervals_still_say_something": true,
+  "R3_repairs_help_before_recalibration": true,
+  "R4_predicts_a_pass_it_did_not_use": true,
+  "R5_better_than_an_assumed_spectrum": false,
+  "R6_cards_fit_the_estimate": true
+ }
+}
