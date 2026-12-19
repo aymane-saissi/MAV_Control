@@ -124,8 +124,8 @@ M-18B, as B1 says it should be.
   pattern sideways**, and one card line cannot separate them
   (correlations down to −0.97).
 - **The offsets needed are large.** Four M-18B passes need the track 8
-  to 12 m off the middle card even with the angle pushed towards its
-  15 degree limit. Under a prior that calls 5 m typical, that is two
+  to 12 m off the middle card, on passes 3 and 4 even with the angle
+  near its 15 degree limit. Under a prior that calls 5 m typical, that is two
   standard deviations four times running, always to the same side. It
   is more likely that the crosswind was larger than the paper's "within
   15 degrees", or that the model drifts spray too little, than that the

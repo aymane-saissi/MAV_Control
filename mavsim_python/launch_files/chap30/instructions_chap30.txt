@@ -1,0 +1,37 @@
+What it is
+  What the cards of the eight field passes (Zhang et al. 2015) say about
+  the inputs nobody recorded: median drop size, the angle between flight
+  and wind, and how far the aircraft flew from the middle card. Worked on
+  grids with the surrogate of chapter 29 in place of the spray model
+  (water_release/infer_inputs.py). Every answer assumes the spray model is
+  right.
+
+Run the demo
+  python launch_files/chap30/mavsim_chap30.py
+  Needs water_release/chap30_results.json and chap29_surrogate.json.
+  Choose a pass; move drop size, angle and offset and watch the fit to the
+  cards. Raise the angle and lower the offset together: the fit hardly
+  changes.
+
+Run the test (about 15 minutes)
+  python tools/test_inference.py
+  Plan, frozen beforehand: water_release/chap30_plan.json
+  Writes chap30_results.json and chap30_inference.png.
+  Four marks, two met. Not met: on made-up cards with known answers the
+  method's 90 % ranges held the truth only 65 % of the time (drop size)
+  and 77 % (centre), so its error bars are too narrow; and the width of a
+  pass predicted from the other three was inside its range on 4 of 8
+  (mark 6). Met: no worse than assuming 200 um (but no better); cards
+  inside their predictive bands (97 %, an easy mark).
+
+What not to take from it
+  A drop size for these flights. The estimate moves by 65 um with a 15 %
+  change in the assumed weight of the aircraft, and the four passes of
+  one aircraft disagree with each other.
+
+Record the video
+  xvfb-run -a python launch_files/chap30/record_chap30_video.py out.mp4
+  The result is chap30_what_cards_tell.mp4 at the top of the repository.
+
+Report
+  water_release/chap30_report.md
