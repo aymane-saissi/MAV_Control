@@ -54,7 +54,7 @@ In more detail, on the 60 test runs:
 
 ## What each result means
 
-**It is accurate to about 1.3 m in width**, on widths of 25 to 60 m.
+**It is accurate to about 1.3 m in width**, on widths of 21 to 47 m.
 That is four times the spray model's own run-to-run scatter (0.34 m),
 so the surrogate's error is real, not just noise in the runs it is
 compared with.
@@ -70,7 +70,7 @@ profile more than through accuracy. Nearest-run lookup is three times
 worse.
 
 **It holds at higher fidelity.** The 16 repair-only runs of chapter
-28c-R used four times the drops. The surrogate is within 3 % of them on
+28c-R used four times the drops. The surrogate is within 4 % of them on
 seven passes and 6 % on the eighth, and gives the same count against
 the cards (7 of 8).
 

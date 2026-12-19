@@ -1,0 +1,38 @@
+What it is
+  A fast surrogate of the spray model (water_release/surrogate.py, numpy
+  and scipy only): Gaussian processes that give where the deposit falls
+  across the track, with their own error bars, from nine inputs (wing
+  span, mass, airspeed, height, wind speed, angle to the wind, median drop
+  size, humidity, temperature). Trained on 240 runs of the spray model,
+  judged on 60 it never saw. It copies the model, faults included: it is
+  a tool for exploring inputs, not evidence about a field.
+
+Run the demo
+  python launch_files/chap29/mavsim_chap29.py
+  Needs water_release/chap29_surrogate.json. Nine sliders; the profile,
+  its width (W80) and the surrogate's own 90 % interval are redrawn at
+  once. "check with the physics model" runs the spray model at the
+  sliders' values (up to a minute or two) and overlays it.
+
+Make the runs and judge the surrogate
+  python tools/make_surrogate_runs.py   # about 55 minutes on 4 cores; each run is saved
+  python tools/test_surrogate.py        # fits and judges, about 10 minutes
+  Plan, frozen beforehand: water_release/chap29_plan.json
+  Writes chap29_runs.json, chap29_surrogate.json, chap29_results.json and
+  chap29_surrogate.png. Eight marks, all met: width within 10 % on 93 % of
+  the test runs; centre within 1.5 m on 97 %; its 90 % interval held on
+  92 %; better than nearest-run lookup and ridge regression (1.3 m against
+  4.2 and 1.7 m); within 6 % of the 80,000-drop runs of chapter 28c-R on
+  all eight field passes; 340,000 times faster.
+
+Limits
+  One shape of drop-size spectrum, ten heads, flight within 15 degrees of
+  the wind, the stated ranges. Outside them it still gives a number, and
+  its error bars do not cover that.
+
+Record the video
+  xvfb-run -a python launch_files/chap29/record_chap29_video.py out.mp4
+  The result is chap29_surrogate.mp4 at the top of the repository.
+
+Report
+  water_release/chap29_report.md

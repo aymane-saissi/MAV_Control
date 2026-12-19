@@ -170,6 +170,26 @@ Next
     card check changed nothing there (8 of 9). 38 tests.
     Report: water_release/chap28cR_report.md.
 
+29  A fast surrogate of the spray model (done)
+    Gaussian processes on the deposit's quantile positions, from nine
+    inputs, trained on 240 runs of the spray model and judged on 60 it
+    never saw. Eight marks, all met: width within 10 % on 93 % of test
+    runs, honest error bars (its 90 % interval held on 92 %), within 6 %
+    of the long runs on the eight field passes, 340,000 times faster. It
+    copies the model, faults included; no standing verdict changes on its
+    word. Report: water_release/chap29_report.md.
+
+30  Estimating the inputs nobody recorded (next)
+    Bayesian estimation of drop size, wind angle and flight-line offset
+    for the eight field passes, using the surrogate. Expect wide answers.
+
+31  Which measurement to ask for (to do)
+    From chapter 30: which missing quantity would narrow the answer most.
+
+--  Flow learning on the AT-502B logs (side chapter, to do)
+    Corrections learned from one to three calibration intervals; needs a
+    second independent flight to show more than 28b already does.
+
 28d Blind end-to-end validation (waiting for data)
     Needs matched flight, controller, weather and collector records with
     the collector measurements withheld until predictions are frozen.

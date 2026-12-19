@@ -1,7 +1,7 @@
 """Record the chapter 29 video: an aircraft with rotary atomizers flies one long
 pass while the conditions are changed under it (wind, drop size, angle to the
 wind, height). The band of deposit laid on the ground behind it is drawn from
-the surrogate, which answers at once; at three places the spray model itself
+the surrogate, which answers at once; at four places the spray model itself
 is run and its answer is planted on the ground as posts, to compare.
 
 Everything shown is model output: the surrogate copies the spray model, and
@@ -31,11 +31,12 @@ D = json.load(open(ROOT / 'water_release' / 'chap29_surrogate.json')); RES = jso
 SUR = SG.Surrogate.from_json(D['coverage']); BOUNDS = np.array(D['bounds']); LEV = np.array(D['levels'])
 LABELS = ['wing span', 'mass', 'airspeed', 'height', 'wind speed', 'angle to the wind', 'median drop size', 'humidity', 'temperature']
 UNITS = ['m', 'kg', 'm/s', 'm', 'm/s', '°', 'µm', '%', '°C']
-BASE = np.array([17.7, 4200.0, 50.0, 4.4, 1.0, 7.5, 200.0, 80.0, 12.0])
+BASE = np.array([17.7, 4200.0, 50.0, 3.0, 0.5, 0.0, 300.0, 80.0, 12.0])
+BASE[5] = 7.5
 # (seconds, input moved, from, to, what to say)
-PHASES = [(11, 4, 0.5, 5.0, 'more wind: the deposit is carried to one side and smeared out'), (11, 6, 300.0, 100.0, 'finer drops: they hang longer, so the band widens and moves further'),
-          (10, 5, 0.0, 15.0, 'flying further off the wind: more of it blows across the track'), (8, 3, 3.0, 5.0, 'flying higher: more time to drift before the spray lands')]
-HOLD = {4: 3.0, 6: 150.0, 5: 7.5}                               # where each moved input is left afterwards
+PHASES = [(11, 4, 0.5, 4.0, 'more wind: the deposit is carried to one side and smeared out'), (11, 6, 300.0, 120.0, 'finer drops: they hang longer, so the band widens and moves further'),
+          (10, 5, 7.5, 15.0, 'flying further off the wind: more of it blows across the track'), (8, 3, 3.0, 5.0, 'flying higher: more time to drift before the spray lands')]
+HOLD = {}                                                       # each moved input stays where its sweep ended
 U = BASE[2]; T_TOTAL = sum(p[0] for p in PHASES); LEN = U * T_TOTAL + 200
 
 
@@ -55,8 +56,8 @@ ts = np.arange(0.0, T_TOTAL + 1e-9, 0.2); XS = np.array([inputs_at(t)[0] for t i
 QM, QD = SUR.predict(XS, 300, seed=1); Wm, Cm = SG.width_and_centre(QM); Wd = SG.width_and_centre(QD)[0]
 i05, i10, i25, i50, i75, i90, i95 = (int(np.argmin(np.abs(LEV - v))) for v in (0.05, 0.10, 0.25, 0.50, 0.75, 0.90, 0.95))
 E10 = np.quantile(QD[:, :, i10], [0.05, 0.95], axis=0); E90 = np.quantile(QD[:, :, i90], [0.05, 0.95], axis=0)
-CHECK_T = [8.0, 20.0, 30.0]
-print('three physics runs for the comparison', flush=True)
+CHECK_T = [8.0, 19.0, 29.0, 37.0]
+print('four physics runs for the comparison', flush=True)
 CHECK = [(t, np.array(MR.physics(inputs_at(t)[0], seed=5)['q_cov'])) for t in CHECK_T]
 
 app = pg.QtWidgets.QApplication([])
@@ -67,26 +68,26 @@ view.addItem(gl.GLLinePlotItem(pos=np.array([[-100, 0, 0.3], [LEN + 100, 0, 0.3]
 xs_track = U * ts
 
 
-def band(lo, hi, col):
+def band(lo, hi, col, z=0.4):
     """a strip on the ground between two quantile positions, along the whole track"""
     q = []
     for k in range(len(ts) - 1):
-        P = np.array([(xs_track[k], QM[k, lo], 0.4), (xs_track[k + 1], QM[k + 1, lo], 0.4), (xs_track[k + 1], QM[k + 1, hi], 0.4), (xs_track[k], QM[k, hi], 0.4)])
+        P = np.array([(xs_track[k], QM[k, lo], z), (xs_track[k + 1], QM[k + 1, lo], z), (xs_track[k + 1], QM[k + 1, hi], z), (xs_track[k], QM[k, hi], z)])
         q += [P[[0, 1, 2]], P[[0, 2, 3]]]
     it = gl.GLMeshItem(vertexes=np.array(q)[:2], color=col, smooth=False, shader=None, glOptions='translucent'); view.addItem(it)
     return it, np.array(q)
 
 
-BANDS = [band(i05, i95, (0.55, 0.80, 1.0, 0.30)), band(i10, i90, (0.35, 0.65, 1.0, 0.40)), band(i25, i75, (0.15, 0.45, 0.95, 0.55))]
+BANDS = [band(i05, i95, (0.55, 0.80, 1.0, 0.30), 0.40), band(i10, i90, (0.35, 0.65, 1.0, 0.40), 0.55), band(i25, i75, (0.15, 0.45, 0.95, 0.55), 0.70)]
 edges = [gl.GLLinePlotItem(pos=np.zeros((2, 3)), color=(1, 1, 1, 0.9), width=1.2, antialias=True) for _ in range(4)]
 for e in edges: view.addItem(e)
 EDGE_Y = [E10[0], E10[1], E90[0], E90[1]]
 posts = []
 for tc, q in CHECK:
     xc = U * tc; seg = []
-    for v, hgt in ((q[i10], 9.0), (q[i50], 13.0), (q[i90], 9.0)):
+    for v, hgt in ((q[i10], 12.0), (q[i50], 18.0), (q[i90], 12.0)):
         seg += [(xc, v, 0.0), (xc, v, hgt)]
-    it = gl.GLLinePlotItem(pos=np.array(seg), mode='lines', color=(1.0, 0.85, 0.15, 1), width=4); it.setVisible(False); view.addItem(it); posts.append((tc, it))
+    it = gl.GLLinePlotItem(pos=np.array(seg), mode='lines', color=(1.0, 0.85, 0.15, 1), width=6); it.setVisible(False); view.addItem(it); posts.append((tc, it))
 plane, body = FW.aircraft_item('m18b'); view.addItem(plane)
 shadow = gl.GLMeshItem(vertexes=np.zeros((1, 3, 3)), color=(0, 0, 0, 0.33), smooth=False, shader=None, glOptions='translucent'); view.addItem(shadow)
 mist = gl.GLScatterPlotItem(pos=np.zeros((1, 3)), size=0.8, color=(1, 1, 1, 0.3), pxMode=False); mist.setGLOptions('translucent'); view.addItem(mist)
@@ -151,15 +152,15 @@ while t < T_TOTAL:
         if j >= 1: it.setMeshData(vertexes=q[:2 * j], smooth=False)
         it.setVisible(j >= 1)
     for e, yy in zip(edges, EDGE_Y):
-        if j >= 2: e.setData(pos=np.column_stack((xs_track[:j], yy[:j], np.full(j, 0.6))))
+        if j >= 2: e.setData(pos=np.column_stack((xs_track[:j], yy[:j], np.full(j, 0.85))))
     m = 600; back = rng.random(m) * 80; side = (rng.random(m) - 0.5) * (0.75 * x[0] + 0.15 * back)
     mist.setData(pos=np.column_stack((xp - back, side + back / 80 * (Cm[min(j, len(ts) - 1)]), np.clip(x[3] - back * 0.05 - rng.random(m) * 0.8, 0.2, None))))
     check_now = False
     for tc, it in posts:
-        it.setVisible(t >= tc); check_now |= tc <= t < tc + 3.2
+        it.setVisible(t >= tc); check_now |= tc + 0.6 <= t < tc + 3.6
     say = [p[4] for p in PHASES if p[1] == k_now][0] if k_now is not None else ''
     s = t / T_TOTAL
-    tgt = np.array([xp - 60, 12.0, 3.0, 210.0, 24.0, 196.0]) if not check_now else np.array([xp - 90, 12.0, 3.0, 250.0, 34.0, 205.0])
+    tgt = np.array([xp - 60, 12.0, 3.0, 210.0, 24.0, 196.0]) if not check_now else np.array([xp - 40, 12.0, 3.0, 230.0, 30.0, 200.0])
     cam = tgt.copy() if cam is None else cam + 0.08 * (tgt - cam)
     view.opts['center'] = pg.Vector(*cam[:3]); view.opts['distance'] = cam[3]; view.opts['elevation'] = cam[4]; view.opts['azimuth'] = cam[5]
     app.processEvents(); ff.stdin.write(hud(grab(), t, x, k_now, say, check_now).tobytes())
