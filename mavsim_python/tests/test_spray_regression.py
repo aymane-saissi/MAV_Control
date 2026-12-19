@@ -354,3 +354,24 @@ def test_vectorised_shares_match_one_at_a_time_and_sum_to_at_most_one():
 def test_tempering_factor_is_the_largest_that_reaches_the_target():
     cov = {t: (0.95 - 0.2 * t, 0.99 - 0.1 * t) for t in IR.T_GRID}
     assert IR.choose_t(cov) == 0.3 and IR.choose_t({t: (0.5, 0.5) for t in IR.T_GRID}) == 0.1
+
+
+# ---- chapter 31-R: matched worlds and the reference condition
+from water_release import which_measurement_r as WMR
+
+
+def test_reference_condition_keeps_the_aircraft_and_atomizers_and_changes_the_flight():
+    x = [17.7, 4300.0, 52.0, 4.4, 3.1, 11.0, 180.0, 66.0, 9.0, 2.7, 12.0, 0.81]; r = WMR.reference_input(x)
+    assert [r[k] for k in (0, 1, 6, 9, 10, 11)] == [x[k] for k in (0, 1, 6, 9, 10, 11)] and r[2:6] == [60.0, 4.0, 2.0, 7.5] and r[7:9] == [75.0, 12.0]
+
+
+def test_two_worlds_get_the_same_card_noise():
+    truth = dict(angle=5.0, offset=2.0); q = np.linspace(-8.0, 22.0, 19)
+    a = WMR.make_cards(q, truth, WMR.ST3, 3.0, np.random.default_rng(4)); b = WMR.make_cards(q, truth, WMR.ST3, 3.0, np.random.default_rng(4)); c = WMR.make_cards(q + 1.0, truth, WMR.ST3, 3.0, np.random.default_rng(4))
+    assert np.array_equal(a, b) and not np.array_equal(a, c) and abs(a.sum() - c.sum()) < 0.5 * a.sum()
+
+
+def test_likelihood_averages_draws_and_sums_out_the_background():
+    S = np.full((2, 1, 1, 1, 3), 1 / 3, np.float32); cards = np.array([2.0, 2.0, 2.0])
+    one = WMR.likelihood([S], cards); two = WMR.likelihood([S, S], cards)
+    assert one.shape == (2, 1, 1, 1, len(WMR.SIG)) and np.allclose(one, two, atol=1e-4)
