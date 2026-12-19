@@ -74,13 +74,15 @@ xs_track = U * ts
 
 
 def band(lo, hi, blue, red, z):
-    """a strip on the ground between two quantile positions, along the whole track; red where the inputs are unsupported"""
-    q = []; col = []
+    """a strip on the ground between two quantile positions, along the whole track; a red mesh where the inputs are unsupported"""
+    q = []; bad = []
     for k in range(len(ts) - 1):
         P = np.array([(xs_track[k], QM[k, lo], z), (xs_track[k + 1], QM[k + 1, lo], z), (xs_track[k + 1], QM[k + 1, hi], z), (xs_track[k], QM[k, hi], z)])
-        q += [P[[0, 1, 2]], P[[0, 2, 3]]]; col += [red if BAD[k] else blue] * 2
-    it = gl.GLMeshItem(vertexes=np.array(q)[:2], faceColors=np.array(col)[:2], smooth=False, shader=None, glOptions='translucent'); view.addItem(it)
-    return it, np.array(q), np.array(col, float)
+        q += [P[[0, 1, 2]], P[[0, 2, 3]]]; bad += [BAD[k]] * 2
+    its = []
+    for col in (blue, red):
+        it = gl.GLMeshItem(vertexes=np.array(q)[:2], color=col, smooth=False, shader=None, glOptions='translucent'); view.addItem(it); its.append(it)
+    return its, np.array(q), np.array(bad)
 
 
 BANDS = [band(i05, i95, (0.55, 0.80, 1.0, 0.30), (1.0, 0.62, 0.55, 0.30), 0.40), band(i10, i90, (0.35, 0.65, 1.0, 0.40), (1.0, 0.40, 0.32, 0.42), 0.55), band(i25, i75, (0.15, 0.45, 0.95, 0.55), (0.92, 0.18, 0.15, 0.58), 0.70)]
@@ -163,9 +165,10 @@ while t < T_TOTAL:
     x, k_now, say = inputs_at(t); xp = U * t; pos = np.array([xp, 0.0, x[3] + 1.5])
     plane.setTransform(transform_from(Rb, pos)); tri = body @ Rb.T + pos; tri[:, :, 2] = 0.9; shadow.setMeshData(vertexes=tri)
     j = int(np.searchsorted(ts, t))
-    for it, q, col in BANDS:
-        if j >= 1: it.setMeshData(vertexes=q[:2 * j], faceColors=col[:2 * j], smooth=False)
-        it.setVisible(j >= 1)
+    for its, q, bad in BANDS:
+        for it, sel in zip(its, (~bad[:2 * j], bad[:2 * j])):
+            if sel.any(): it.setMeshData(vertexes=q[:2 * j][sel], smooth=False)
+            it.setVisible(bool(sel.any()))
     m = 600; back = rng.random(m) * 80; side = (rng.random(m) - 0.5) * (2 * x[11] * x[0] / 2 + 0.15 * back)
     mist.setData(pos=np.column_stack((xp - back, side + back / 80 * (Cm[min(j, len(ts) - 1)]), np.clip(x[3] - back * 0.05 - rng.random(m) * 0.8, 0.2, None))))
     check = None
