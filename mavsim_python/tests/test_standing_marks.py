@@ -76,3 +76,7 @@ def test_24g_card_check_with_landed_liquid_still_met():
 
 def test_29_surrogate_eight_of_eight():
     assert all(J('chap29_results.json')['pass'].values()) and len(J('chap29_results.json')['pass']) == 8
+
+
+def test_30_estimation_two_of_four():
+    assert J('chap30_results.json')['pass'] == dict(B1_method_recovers_known_inputs=False, B2_predicts_a_pass_it_did_not_use=False, B3_better_than_an_assumed_spectrum=True, B4_cards_fit_the_estimate=True)

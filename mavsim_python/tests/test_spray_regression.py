@@ -247,3 +247,22 @@ def test_surrogate_learns_a_known_function_and_its_error_bars_hold():
 def test_quantile_positions_of_a_flat_profile():
     y = np.arange(-9.75, 10, 0.5); q = SG.quantile_positions(y, np.ones(len(y)))
     assert np.allclose(q, -10 + 20 * SG.LEVELS) and abs(SG.width_and_centre(q)[0][0] - 16.0) < 1e-9
+
+
+# ---- chapter 30: estimating inputs from cards
+from water_release import infer_inputs as IN
+
+
+def test_cell_shares_sum_to_one_and_follow_mirror_and_offset():
+    P = IN.with_tails(np.linspace(-9.0, 9.0, 19)); st = np.arange(-60.0, 61.0, 3.0)
+    a = IN.cell_shares(P, st); assert abs(a.sum() - 1) < 1e-9
+    b = IN.cell_shares(P + 4.0, st); c = IN.cell_shares(P + 4.0, st, sign=-1.0); d = IN.cell_shares(P, st, offset=6.0)
+    cen = lambda s: float(np.sum(st * s))
+    assert abs(cen(b) - 4.0) < 0.2 and abs(cen(c) + 4.0) < 0.2 and abs(cen(d) - 6.0) < 0.2
+
+
+def test_likelihood_prefers_the_setting_that_made_the_cards():
+    rng = np.random.default_rng(0); st = np.arange(-30.0, 31.0, 3.0)
+    S = np.stack([IN.cell_shares(IN.with_tails(np.linspace(-w, w, 19) + o), st) for w in (6.0, 12.0, 20.0) for o in (-5.0, 0.0, 5.0)])
+    cards = IN.simulate_cards(S[5], 60.0, 0.3, rng); ll, A = IN.loglik(cards, S, 0.3)
+    assert int(np.argmax(ll)) == 5 and abs(A[5] / 60.0 - 1) < 0.3
