@@ -62,6 +62,10 @@ def outside(n=40, seed=333):
             if k == 5 and side < 0: v = B[k, 1] + step                         # an angle below zero is the mirror image, not a new case
             if k == 7: v = min(v, 99.0) if side > 0 else max(v, 20.0)          # humidity stays physical
             if k == 11: v = min(v, 0.98)
+            if k == 4: v = max(v, 0.0)                                         # no negative wind speed
+            if k == 9: v = max(v, 1.4)                                         # a spread must stay above 1
+            if k == 6: v = max(v, 40.0)
+            if k in (0, 1, 2, 3): v = max(v, 0.3 * B[k, 0])
             X[i, k] = v
         which.append(SG.INPUTS_WIDE[k])
     return X, which
