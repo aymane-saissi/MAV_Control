@@ -39,7 +39,7 @@ view = gl.GLViewWidget(); view.resize(W, H); view.setBackgroundColor((168, 200, 
 n_ = 200; T = dict(x=np.linspace(-150, PASS_LEN + 150, n_), y=np.full(n_, 12.0), on=np.ones(n_), dirn=np.full(n_, 90.0), width=150.0)
 FW.add_sky(view, (XM, 0.0)); FW.add_ground(view, T, margin=1300.0, res=2.0)
 cards = np.column_stack((np.full(len(ST), XM), ST, np.full(len(ST), 0.6)))
-view.addItem(gl.GLScatterPlotItem(pos=cards[~LOW], size=1.1, color=(1, 1, 0.85, 1), pxMode=False)); view.addItem(gl.GLScatterPlotItem(pos=cards[LOW], size=1.5, color=(1.0, 0.35, 0.3, 1), pxMode=False))
+view.addItem(gl.GLScatterPlotItem(pos=cards[~LOW], size=1.1, color=(1, 1, 0.85, 1), pxMode=False)); view.addItem(gl.GLScatterPlotItem(pos=cards[LOW], size=1.5, color=(1.0, 0.15, 0.1, 1), pxMode=False))
 poles = np.empty((2 * len(ST), 3)); poles[0::2] = cards * [1, 1, 0]; poles[1::2] = cards
 view.addItem(gl.GLLinePlotItem(pos=poles, mode='lines', color=(0.9, 0.9, 0.85, 0.9), width=1.5))
 view.addItem(gl.GLLinePlotItem(pos=np.array([[XM, 0, 0.0], [XM, 0, 14.0]]), color=(1, 1, 1, 1), width=3)); view.addItem(gl.GLTextItem(pos=(XM, 0, 15.0), text='middle card', color=(255, 255, 255, 255)))
@@ -53,7 +53,7 @@ mist = gl.GLScatterPlotItem(pos=np.zeros((1, 3)), size=0.8, color=(1, 1, 1, 0.3)
 Rb = R_NED_TO_ENU @ euler_to_rotation(0.0, 0.0, np.pi / 2); rng = np.random.default_rng(1)
 view.show()
 F = lambda s_, b=False: ImageFont.truetype('DejaVuSans-Bold.ttf' if b else 'DejaVuSans.ttf', s_)
-PANEL = (8, 18, 10, 205); SOFT = (212, 230, 214); BLUE = (100, 190, 255); RED = (255, 110, 95)
+PANEL = (8, 18, 10, 205); SOFT = (212, 230, 214); BLUE = (100, 190, 255); RED = (255, 60, 45)
 ff = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-c:v', 'libx264', '-pix_fmt', 'yuv420p',
                        '-crf', '24', '-preset', 'slow', '-movflags', '+faststart', out], stdin=subprocess.PIPE)
 
@@ -106,7 +106,7 @@ def c_cover(ax):
     st = ['as_chapter_30', 'zero_readings_repaired', 'all_repairs_recalibrated']; x = np.arange(3)
     ax.bar(x - 0.2, [100 * Hd[s]['drop_size_inside'] for s in st], 0.4, color='#64beff', label='drop size'); ax.bar(x + 0.2, [100 * Hd[s]['centre_inside'] for s in st], 0.4, color='#ffb347', label='centre of the pattern')
     for k, s in enumerate(st): ax.text(k - 0.2, 100 * Hd[s]['drop_size_inside'] + 1.5, f"{100 * Hd[s]['drop_size_inside']:.0f}", color='w', ha='center', fontsize=9); ax.text(k + 0.2, 100 * Hd[s]['centre_inside'] + 1.5, f"{100 * Hd[s]['centre_inside']:.0f}", color='w', ha='center', fontsize=9)
-    ax.axhline(90, color='w', ls='--', lw=1); ax.text(2.45, 91, 'should be 90', color='w', fontsize=8, ha='right'); ax.set_ylim(0, 108); ax.set_xticks(x); ax.set_xticklabels(["chapter 30's rule", '+ empty cards\nrepaired', "+ the surrogate's\nown error"], color='w', fontsize=8)
+    ax.axhline(90, color='w', ls='--', lw=1); ax.text(-0.48, 97, 'dashed: should be 90', color='w', fontsize=8, ha='left'); ax.set_ylim(0, 108); ax.set_xticks(x); ax.set_xticklabels(["chapter 30's rule", '+ empty cards\nrepaired', "+ the surrogate's\nown error"], color='w', fontsize=8)
     ax.set_ylabel('truth inside the 90 % range (% of 80 cases)', color='w', fontsize=8); ax.legend(fontsize=7, facecolor=(0.1, 0.15, 0.1), labelcolor='w', loc='lower right'); ax.set_title('80 made-up card lines with known answers', color='w', fontsize=10)
 def c_drop(ax):
     for name, col, sh in (('M-18B', '#64beff', 0.0), ('Thrush 510G', '#ffb347', 0.0)):
@@ -143,7 +143,7 @@ while t < T_pass + 5.0:
 plane.setVisible(False); shadow.setVisible(False)
 z30 = OLD['B1_synthetic']
 TEXT = [(8, 'chapter 30 counted every empty card as an exact reading of zero', 'that rewards any explanation that lines cards up where it expects nothing, and makes it too sure. Now an empty card only says "below detection"', None),
-        (9, f"with the repairs, its 90 % ranges held {100 * Hd['all_repairs_recalibrated']['drop_size_inside']:.0f} % of the time, on cases never used to set anything",
+        (9, f"with the repairs, its 90 % ranges held {100 * Hd['all_repairs_recalibrated']['drop_size_inside']:.0f} % of the time, on fresh test cases",
          f"chapter 30's rule on the same cards: {100 * Hd['as_chapter_30']['drop_size_inside']:.0f} %. The recalibration step turned out not to be needed (factor {T_:g})", chart(c_cover, '_c30r_a.png')),
         (9, 'for the real aircraft the M-18B hardly moves; the Thrush moves coarser, to the edge of the range', 'its four passes disagree with each other, and the answer still moves with the assumed weight, head layout and spectrum', chart(c_drop, '_c30r_b.png')),
         (9, f"predicting a pass from the other three: inside the range on {LOO['inside']} of 8 (chapter 30: {RES['chapter_30']['leave_one_out_inside']})",
@@ -162,7 +162,7 @@ rows = [('Its 90 % ranges hold on cases not used to set them', PS['R1_intervals_
         ('The cards fit the estimate', PS['R6_cards_fit_the_estimate'], f"{100 * RES['cards_inside']:.0f} % inside their ranges (mark: 80 to 97 %)")]
 for k, (a, b, det) in enumerate(rows):
     y = 140 + 96 * k; v, col = ok(b); d.text((110, y), a, fill='white', font=F(24, True)); d.text((110, y + 36), det, fill=SOFT, font=F(17)); d.text((W - 110, y + 10), v, fill=col, font=F(22, True), anchor='ra')
-d.text((110, 740), 'The method is now honest about what it does not know. It still cannot read the drop size of these flights off the cards.', fill=SOFT, font=F(18))
+d.text((110, 740), 'For one pass at a time its error bars now hold. It still cannot read the drop size of these flights off the cards.', fill=SOFT, font=F(18))
 d.text((110, 772), 'The verdicts of chapter 30 stand as recorded.', fill=SOFT, font=F(18))
 for _ in range(11 * FPS): ff.stdin.write(im.tobytes())
 ff.stdin.close(); ff.wait()
