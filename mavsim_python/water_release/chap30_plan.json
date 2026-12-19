@@ -1,0 +1,26 @@
+{
+ "title": "Chapter 30: a fast surrogate of the spray model, with its own error bars",
+ "written": "before any training run was made",
+ "why": "one run of the spray model takes from a quarter of a minute to several minutes. The sensitivity study of 28c-R took three hours for 96 runs; estimating unknown inputs (chapter 29) needs thousands. A surrogate that answers in milliseconds, and says how sure it is, makes that possible. It is a copy of the physics model, faults included: it validates nothing about the real world, and no standing verdict may be changed on its word.",
+ "what_is_emulated": "one pass of a low-wing aircraft with ten rotary atomizers (the layout of 28c), flown into the wind over a flat plane. Output: where the deposit falls across the track, as the positions (m) at which the running total reaches 5, 10, ..., 95 % of the whole, for card coverage (USDA-ARS stain rule, drops as they land) and for landed liquid volume; and the share of the liquid that lands. From these follow the centre, the width holding the middle 80 % (W80) and the profile itself.",
+ "inputs_and_ranges": {
+  "wing_span_m": [14.0, 18.5], "mass_kg": [3000, 5000], "airspeed_m_s": [45, 70], "release_height_above_cards_m": [3.0, 5.0], "wind_speed_m_s": [0.5, 5.0],
+  "angle_between_flight_and_wind_deg": [0, 15], "median_drop_size_um": [100, 300], "relative_humidity_pct": [55, 95], "temperature_C": [5, 16]
+ },
+ "fixed": "ten heads from 12 % to 78 % of the half span; Rosin-Rammler spectrum with Dv10 = 0.5 and Dv90 = 1.6 times the median (the shape of 28c's assumed spectrum); 3 % non-volatile; flow 300 L/min (the profile is normalised); the flight model of physics_config, unchanged.",
+ "runs": "20,000 drops each, each finished run saved. Training: 240 points of a Latin hypercube (seed 30). Test: 60 points of a separate Latin hypercube (seed 3030), never used in fitting or in any choice. Repeats: 12 of the test points run again with another random seed, to measure how much the physics model itself scatters at this drop count.",
+ "surrogate": "water_release/surrogate.py, written on numpy and scipy only. The quantile positions are reduced to a few principal components (enough for 99.5 % of the variance); each component is a Gaussian process (one length scale per input, plus a noise term), fitted by maximum likelihood on the training runs. Error bars come from the processes' own predictive spread, carried through to width and centre by sampling.",
+ "comparators": "nearest training run; ridge regression on the inputs. Neither is tuned on the test runs.",
+ "pass_marks": {
+  "E1_width": "W80 of coverage within 10 % of the physics run for at least 80 % of the 60 test runs",
+  "E2_centre": "centre of coverage within 1.5 m for at least 80 % of the test runs",
+  "E3_profile": "largest error over the 19 quantile positions: median over the test runs at most 2 m",
+  "E4_honest_error_bars": "the stated 90 % interval for W80 contains the physics value in 80 to 97 % of the test runs",
+  "E5_better_than_simple": "RMS error of W80 lower than both comparators",
+  "E6_higher_fidelity": "against the 16 repair-only runs of chapter 28c-R (80,000 drops, eight field passes, two seeds, all inside the ranges): W80 of coverage within 10 % on at least 6 of the 8 passes for each seed",
+  "E7_same_conclusion": "used in place of the physics model for the repair-only case of 28c-R, the count of passes within 30 % of the cards differs by at most one from the physics count (7 of 8)",
+  "E8_speed": "at least 10,000 times faster per prediction than the mean physics run of the test set"
+ },
+ "also_reported": "the scatter of the physics model between seeds, as the floor no surrogate can beat; errors for landed volume and landed share; errors on the measured (tabulated) spectra of 28c-R, which are outside the family the surrogate was trained on; which inputs matter most (the fitted length scales).",
+ "expectation_recorded_beforehand": "E1 and E5 met. E8 met by a wide margin. E3 met. E2 doubtful: the centre depends on wind angle times wind speed and fine drops, and 240 runs in nine dimensions is thin; could fall short. E4 met or slightly too narrow (Gaussian-process error bars are often too tight with few runs). E6 met for the M-18B passes, doubtful for the Thrush at the edge of the ranges. E7 met."
+}
