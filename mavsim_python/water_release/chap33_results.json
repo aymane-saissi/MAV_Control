@@ -2582,5 +2582,70 @@
   "X5_flags": true,
   "X6_error_bars_outside": true,
   "X7_nothing_lost": true
+ },
+ "effect_of_each_input_low_to_high": {
+  "how": "surrogate at 200 random settings, the one input moved from the bottom to the top of its range; added after the marks were judged, not a mark",
+  "values": {
+   "wing_span_m": {
+    "width_change_m_mean": 0.1698199347493167,
+    "width_change_m_mean_abs": 0.8843450304974546,
+    "centre_change_m_mean": 0.10122421497065101
+   },
+   "mass_kg": {
+    "width_change_m_mean": 6.050564811172032,
+    "width_change_m_mean_abs": 6.050564811172032,
+    "centre_change_m_mean": -0.14938305329043855
+   },
+   "airspeed_m_s": {
+    "width_change_m_mean": -5.234017743807595,
+    "width_change_m_mean_abs": 5.234017743807595,
+    "centre_change_m_mean": 0.108955432523457
+   },
+   "release_height_above_cards_m": {
+    "width_change_m_mean": 3.430013054348366,
+    "width_change_m_mean_abs": 3.519340079522012,
+    "centre_change_m_mean": 1.2539497188035642
+   },
+   "wind_speed_m_s": {
+    "width_change_m_mean": 1.047490974821124,
+    "width_change_m_mean_abs": 2.1950989231786284,
+    "centre_change_m_mean": 3.8525040087019624
+   },
+   "angle_between_flight_and_wind_deg": {
+    "width_change_m_mean": 1.630209477748616,
+    "width_change_m_mean_abs": 2.319747639156186,
+    "centre_change_m_mean": 4.577666583032531
+   },
+   "median_drop_size_um": {
+    "width_change_m_mean": -17.623548743240715,
+    "width_change_m_mean_abs": 17.623548743240715,
+    "centre_change_m_mean": -4.715855191495898
+   },
+   "relative_humidity_pct": {
+    "width_change_m_mean": 4.312410136618865,
+    "width_change_m_mean_abs": 4.782206080981276,
+    "centre_change_m_mean": 0.3651171765389251
+   },
+   "temperature_C": {
+    "width_change_m_mean": -1.0178378401940404,
+    "width_change_m_mean_abs": 1.504189922458113,
+    "centre_change_m_mean": 0.011092815467529861
+   },
+   "spectrum_spread": {
+    "width_change_m_mean": 0.6682829434576079,
+    "width_change_m_mean_abs": 1.756849461189535,
+    "centre_change_m_mean": 0.47679047152732096
+   },
+   "heads": {
+    "width_change_m_mean": -0.5337597774512134,
+    "width_change_m_mean_abs": 1.2773048386475545,
+    "centre_change_m_mean": -0.1504371714112243
+   },
+   "outer_head_position": {
+    "width_change_m_mean": 6.277367649336356,
+    "width_change_m_mean_abs": 6.277367649336356,
+    "centre_change_m_mean": 0.7708002027972043
+   }
+  }
  }
 }

@@ -212,6 +212,16 @@ Next
     earlier exploratory ranking on seven windows of the other aircraft
     is not supported. Report: water_release/chap32_report.md.
 
+33  A wider surrogate that says when it is asked too much (done)
+    The surrogate of chapter 29 on twelve inputs (spectrum spread, number
+    of heads and outer head position added), with a check that names any
+    input outside what it was trained on. Seven marks, all met: width
+    within 10 % on 90 % of 80 new test runs; within 10 % of the long runs
+    of 28c-R with measured spectra (8 of 8) and another head layout (8 of
+    8); the check flagged all 40 runs with an input outside and none
+    inside; outside, the surrogate is twice as wrong and its error bars
+    still held on 80 %. Report: water_release/chap33_report.md.
+
 28d Blind end-to-end validation (waiting for data)
     Needs matched flight, controller, weather and collector records with
     the collector measurements withheld until predictions are frozen.

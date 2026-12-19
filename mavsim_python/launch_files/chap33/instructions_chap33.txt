@@ -1,0 +1,42 @@
+What it is
+  The surrogate of chapter 29 widened to twelve inputs: the nine of
+  chapter 29 plus the spread of the drop-size spectrum (Dv90 / Dv10), the
+  number of rotary heads (6 to 14) and the position of the outermost head
+  (0.60 to 0.90 of the half span). And a check that names any input the
+  surrogate was not trained on (water_release/surrogate.py: unsupported,
+  describe_spectrum). It copies the spray model, faults included: it is
+  a tool for exploring inputs, not evidence about a field.
+
+Run the demo
+  python launch_files/chap33/mavsim_chap33.py
+  Needs water_release/chap33_surrogate.json and chap33_results.json.
+  Twelve sliders that reach beyond the trained ranges (green on each
+  slider). Inside, the title is green; outside, a red banner names the
+  input and the profile is drawn in red. The buttons on the right load
+  one of the nine measured wind-tunnel spectra as a median and a spread.
+  "check with the physics model" runs the spray model at the sliders'
+  values (up to a minute or two) and overlays it.
+
+Make the runs and judge the surrogate
+  python tools/make_surrogate_runs_wide.py   # about 90 minutes on 4 cores; each run is saved
+  python tools/test_surrogate_wide.py        # fits and judges, about 5 minutes
+  Plan, frozen beforehand: water_release/chap33_plan.json
+  Seven marks, all met: width within 10 % on 90 % of 80 new test runs;
+  centre within 1.5 m on 99 %; the 90 % interval held on 86 %; within
+  10 % of the 80,000-drop runs of chapter 28c-R on 8 of 8 runs with
+  measured spectra and 8 of 8 with another head layout; the check flagged
+  40 of 40 runs with an input outside and none of 80 inside; on those 40
+  the interval still held on 80 %; and 98 % on chapter 29's test runs.
+
+Limits
+  Outside the ranges the surrogate is about twice as wrong (width within
+  10 % on 70 % of runs, worst 30 %). The check knows the trained ranges
+  and the shape of the spectrum; it cannot know whether the spray model
+  itself is right for the case.
+
+Record the video
+  xvfb-run -a python launch_files/chap33/record_chap33_video.py out.mp4
+  The result is chap33_wider_surrogate.mp4 at the top of the repository.
+
+Report
+  water_release/chap33_report.md

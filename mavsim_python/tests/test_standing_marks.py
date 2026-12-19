@@ -92,3 +92,8 @@ def test_31_measurements_none_of_three():
 
 def test_32_flow_learning_three_of_six():
     assert J('chap32_results.json')['pass'] == dict(F1_learning_helps=False, F2_hybrid_beats_refit=False, F3_hybrid_no_worse_than_a_table=True, F4_volume_kept=False, F5_one_run_is_nearly_enough=True, F6_coarser_recording=True)
+
+
+def test_33_wider_surrogate_seven_of_seven():
+    r = J('chap33_results.json')
+    assert all(r['pass'].values()) and len(r['pass']) == 7 and r['flags'] == dict(outside_flagged=40, test_flagged=0)
