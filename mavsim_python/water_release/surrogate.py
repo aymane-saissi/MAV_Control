@@ -11,6 +11,7 @@ from scipy.linalg import cho_factor, cho_solve
 
 INPUTS = ('wing_span_m', 'mass_kg', 'airspeed_m_s', 'release_height_above_cards_m', 'wind_speed_m_s', 'angle_between_flight_and_wind_deg', 'median_drop_size_um',
           'relative_humidity_pct', 'temperature_C')
+INPUTS_WIDE = INPUTS + ('spectrum_spread', 'heads', 'outer_head_position')       # chapter 33
 LEVELS = np.arange(0.05, 0.951, 0.05)            # the running totals whose positions are emulated
 
 
@@ -110,3 +111,35 @@ def width_and_centre(Q, levels=LEVELS):
     """W80 (between the 10 % and 90 % positions) and the centre (mean of the quantile positions) from quantile rows"""
     Q = np.atleast_2d(Q); i10, i90 = int(np.argmin(np.abs(levels - 0.10))), int(np.argmin(np.abs(levels - 0.90)))
     return Q[..., i90] - Q[..., i10], Q.mean(-1)
+
+
+# ---- chapter 33: a wider family, and saying when an input is outside it
+def spectrum(median_um, spread):
+    """Rosin-Rammler spectrum with a given median (um) and spread Dv90 / Dv10"""
+    q = np.log(np.log(10.0) / np.log(1.0 / 0.9)) / np.log(spread); X = median_um * 1e-6 / np.log(2.0) ** (1.0 / q)
+    dv = lambda F: float(X * (-np.log(1.0 - F)) ** (1.0 / q))
+    return dict(kind='rosin_rammler', X=float(X), q=float(q), Dv50=dv(0.5), Dv10=dv(0.1), Dv90=dv(0.9))
+
+
+def head_positions(span, heads, outer):
+    """evenly spaced heads on each wing, from 0.12 of the half span out to `outer`"""
+    half = np.linspace(0.12, outer, int(round(heads)) // 2) * span / 2
+    return np.concatenate((-half[::-1], half))
+
+
+def describe_spectrum(upper_um, cumulative_pct, floor_um=20.0):
+    """a measured (tabulated) spectrum as the median and spread the surrogate takes, and how far its curve is from the
+    Rosin-Rammler curve with those two numbers (largest difference between the cumulative curves, 0 to 1)"""
+    d = np.concatenate(([floor_um], np.asarray(upper_um, float))); c = np.concatenate(([0.0], np.asarray(cumulative_pct, float) / 100.0)); c = c / c[-1]
+    keep = np.concatenate(([True], np.diff(c) > 0)); d, c = d[keep], c[keep]
+    dv = lambda F: float(np.interp(F, c, d)); med, spread = dv(0.5), dv(0.9) / dv(0.1); sp = spectrum(med, spread)
+    rr = 1.0 - np.exp(-(d * 1e-6 / sp['X']) ** sp['q'])
+    return dict(median_um=med, spread=spread, mismatch=float(np.max(np.abs(rr - c))))
+
+
+def unsupported(x, bounds, names=INPUTS_WIDE, spectrum_mismatch=None, tolerance=1e-9):
+    """the reasons an input vector is outside what the surrogate was trained on; an empty list means supported"""
+    why = [f'{n} = {v:g} is outside {lo:g} to {hi:g}' for n, v, (lo, hi) in zip(names, x, bounds) if v < lo - tolerance * (hi - lo) or v > hi + tolerance * (hi - lo)]
+    if spectrum_mismatch is not None and spectrum_mismatch > 0.10:
+        why.append(f'the spectrum\'s shape is not in the family (its curve is {spectrum_mismatch:.2f} away from the nearest one)')
+    return why
