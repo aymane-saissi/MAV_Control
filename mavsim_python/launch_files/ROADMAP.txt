@@ -158,13 +158,17 @@ Next
     blind. All verdicts from 24f to 28c are now held by
     tests/test_standing_marks.py. Report: water_release/chap28c_report.md.
 
-28c-R Rerun of 28c with the card-stain rule repaired (next)
-    Found after the 28c report: coverage was worked out from each drop's
-    original volume and its landed (evaporated) diameter, which inflates
-    the stains of fine drops. With remaining liquid, or plain volume, the
-    width is within 30 % on 6 of 8 passes. Exploratory until rerun with
-    the stain rule, spread factors and atomizer set-up fixed beforehand.
-    The 28c verdict stands until then.
+28c-R The card stain worked out properly (done)
+    28c's width failure was an artefact of its coverage rule (original
+    volume over landed diameter). With stains from the drops as they land
+    (published formulas) and nothing else changed: width within 30 % on 7
+    of 8 passes. With atomizer spectra measured by USDA: 5 of 8, the
+    Thrush too wide; the drop sizes as flown are not known. The repair
+    also shows the cards' sideways shift is beyond what the stated wind
+    allows on 4 passes of 5, which the flaw had hidden. A verification
+    and sensitivity study: the 28c verdict stands. The same flaw in 24g's
+    card check changed nothing there (8 of 9). 38 tests.
+    Report: water_release/chap28cR_report.md.
 
 28d Blind end-to-end validation (waiting for data)
     Needs matched flight, controller, weather and collector records with

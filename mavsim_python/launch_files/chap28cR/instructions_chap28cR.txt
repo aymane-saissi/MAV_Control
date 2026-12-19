@@ -1,0 +1,39 @@
+What it is
+  Chapter 28c again with the card stain worked out properly: a drop is
+  counted and sized as it lands (water_release/wsp_cards.py, published
+  stain formulas), not by its original volume. Then the inputs the paper
+  does not give (drop sizes, head count and layout, wind angle) are run
+  across what the evidence allows, with atomizer spectra measured by USDA
+  (water_release/agri/au5000/). A verification and sensitivity study: the
+  verdict of chapter 28c is not changed.
+
+Run the demo
+  python launch_files/chap28cR/mavsim_chap28cR.py
+  Needs water_release/chap28cR_results.json. Choose the pass, the inputs
+  and the stain rule. Grey: the cards. Blue: the model with stains from
+  the drops as they land. Red: the stand-in of chapter 28c.
+
+Run the study (about 3 hours on 4 cores; each finished run is saved)
+  python tools/test_rotary_patterns_r.py
+  Plan and addendum, both before any result: water_release/chap28cR_plan.json
+  Writes water_release/chap28cR_results.json and chap28cR_patterns.png.
+  With only the stain rule repaired: width within 30 % on 7 of 8 passes
+  (chapter 28c: 0 of 8). With measured spectra: 5 of 8, the Thrush too
+  wide. In every case the cards' sideways shift (4 to 20 m) is beyond what
+  the stated wind allows on 4 passes of 5.
+
+The same flaw in chapter 24g
+  python tools/test_stoneville.py      # about 1.5 hours
+  Card drop sizes now weighted by landed liquid: 8 of 9, unchanged.
+  Results in water_release/chap28cR/.
+
+Tests
+  python -m pytest -q tests
+
+Record the video
+  xvfb-run -a python launch_files/chap28cR/record_chap28cR_video.py out.mp4
+  The result is chap28cR_card_stains.mp4 at the top of the repository.
+  It replaces the chapter 28c video, whose explanation was wrong.
+
+Report
+  water_release/chap28cR_report.md

@@ -119,12 +119,12 @@ is 0.54 to 0.90; shift 4 of 5; shape 0.6; variation 5 of 8):
   blade turns more slowly than the 35 degrees of the tests, so the real
   spray was probably coarser than W78. That is an argument, not a
   measurement.
-- **Thrush pass 4** is too wide in every case (27 to 35 m against
+- **Thrush pass 4** is too wide in every case (24 to 35 m against
   18 m). Nothing tried explains it.
 - **Head layout.** The ten-cage Thrush layout of King et al. (2022), at
-  1 to 5 m either side, gives 29 to 24 m with the
+  1 to 5 m either side, gives 24 to 29 m with the
   assumed spectrum against 27 to 30 m for the layout used here:
-  1 to 3 m narrower. Eight or fourteen heads move the median by about a
+  up to 3 m narrower. Eight or fourteen heads move the median by about a
   metre.
 - **Seeds.** The second seed changes no count in the repair-only case
   and one count (variation, 6 to 5 of 8) with the measured spectra.
@@ -172,7 +172,7 @@ within one standard deviation):
 | 4020 | 23 | 415 ± 145 | 317 | 323 | in |
 
 8 of 9 before, 8 of 9 now: met, unchanged. The model's card diameters
-rise by 10 to 16 um on most groups, as expected (evaporated fine drops
+rise by 6 to 16 um, as expected (evaporated fine drops
 count for less). The 2009 deposit check from the same run is unchanged
 (3 of 5, not met). No other chapter uses landed diameters.
 

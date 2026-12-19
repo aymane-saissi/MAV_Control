@@ -28,9 +28,15 @@ Standing marks
   python -m pytest -q tests/test_standing_marks.py
   Fails if any stored verdict of chapters 24f to 28c changes.
 
+Superseded explanation
+  The width failure was traced to this chapter's card-coverage rule, not
+  to the spray (chapter 28c-R). The verdict above stays as recorded; the
+  explanation "a long tail of fine spray" is withdrawn.
+
 Record the video
   xvfb-run -a python launch_files/chap28c/record_chap28c_video.py out.mp4
-  The result is chap28c_rotary_field_pass.mp4 at the top of the repository.
+  The chapter's video has been removed from the repository because its
+  explanation was wrong; see chap28cR_card_stains.mp4.
 
 Report
   water_release/chap28c_report.md
