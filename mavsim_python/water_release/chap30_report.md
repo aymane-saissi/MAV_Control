@@ -51,7 +51,11 @@ The typical error is fair (31 um on a 200 um range; 0.7 m). The claimed
 certainty is not: intervals that should hold 90 % of the time held 65 %
 and 77 %. Likely reasons, none tested here: the surrogate's own error
 is left out of the estimate; the far tails of the pattern are filled in
-by a rule; the card scatter is taken as normal. This was found on the
+by a rule; the card scatter is taken as normal. One observation made
+afterwards points at the tails: moving the flight line by one metre can
+change the fit by tens of log-likelihood units, because a card that
+reads a little where the model expects almost nothing is punished very
+hard. A fit that sharp will always claim more certainty than it has. This was found on the
 pre-registered check and is reported as it fell; the method is not
 adjusted in this chapter.
 

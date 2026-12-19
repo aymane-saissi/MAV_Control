@@ -34,9 +34,10 @@ DS = RES['drop_size']['M-18B']; D0 = DS['median']; SIGMA = RES['scatter']['media
 PG = IN.quantile_grid(TI.SUR, TI.known_inputs(PID)); iD = int(np.argmin(np.abs(IN.D_GRID - D0)))
 centre = lambda ang: float(PG[iD, int(round(ang / 0.5)), 1:-1].mean())
 STORIES = []
-for ang, name in ((15.0, 'more crosswind, flown less far off the middle card'), (6.0, 'less crosswind, flown further off the middle card')):
-    off = V['measured_centre_m'] - centre(ang); P = PG[iD, int(round(ang / 0.5))]
-    sh = IN.cell_shares(P, ST, 1.0, off); ll, A = IN.loglik(CARDS, sh[None], SIGMA)
+PASS = IN.Pass(TI.SUR, TI.known_inputs(PID), ST, CARDS); iS = int(np.argmin(np.abs(IN.SIG - SIGMA)))
+for ang, name in ((15.0, 'more crosswind, flown less far off the middle card'), (5.0, 'less crosswind, flown further off the middle card')):
+    j = int(np.where(IN.ANG == ang)[0][0]); k = int(np.argmax(PASS.L[iD, j, :, iS])); off = float(IN.OFF[k]); P = PG[iD, int(round(ang / 0.5))]     # the offset that fits best at this angle
+    sh = IN.cell_shares(P, ST, 1.0, off); ll, A = IN.loglik(CARDS, sh[None], IN.SIG[iS])
     STORIES.append(dict(angle=ang, offset=off, P=P, pred=A[0] * sh, ll=float(ll[0]), name=name))
 U, HEIGHT, PASS_LEN, XM, SPAN = 50.0, 5.0, 360.0, 200.0, 17.7
 
@@ -137,7 +138,7 @@ for k, s in enumerate(STORIES):
 plane.setVisible(False); shadow.setVisible(False)
 for i in range(int(7 * FPS)):
     tgt = np.array([XM, 8.0, 4.0, 98.0, 20.0, 180.0]); cam = cam + 0.06 * (tgt - cam); set_cam(cam); app.processEvents()
-    ff.stdin.write(hud(grab(), 'two different flights, nearly the same cards', f"fit {STORIES[0]['ll']:.1f} against {STORIES[1]['ll']:.1f}: wind and track both move the pattern sideways. Either way the track was 8 to 10 m off the middle card, or the model drifts too little",
+    ff.stdin.write(hud(grab(), 'two different flights, the same cards', f"fit {STORIES[0]['ll']:.1f} against {STORIES[1]['ll']:.1f}: wind and track both move the pattern sideways. Either way the track was 6 to 10 m off the middle card, or the model drifts too little",
                        None, (True, True)).tobytes())
 fig, ax = plt.subplots(figsize=(6.6, 4.1), facecolor=(0.04, 0.08, 0.05)); ax.set_facecolor((0.04, 0.08, 0.05)); ax.tick_params(colors='w'); [s_.set_color('w') for s_ in ax.spines.values()]
 ax.fill_between(IN.D_GRID, DS['density'], color=(0.35, 0.7, 1.0), alpha=.7, label='all four passes, weight as assumed')
