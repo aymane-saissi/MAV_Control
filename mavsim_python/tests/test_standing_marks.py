@@ -58,3 +58,17 @@ def test_28a_replay_checks():
 
 def test_28c_rotary_atomizers_four_of_five():
     assert J('chap28c_results.json')['pass'] == dict(S1_width=False, S2_two_aircraft=True, S3_displacement=True, S4_shape=True, S5_uniformity=True)
+
+
+def test_28cR_cases_as_reported_and_28c_verdict_untouched():
+    c = J('chap28cR_results.json')['cases']
+    for seed in ('1', '2'):                                               # the stain rule repaired, nothing else changed
+        assert c[f'rr28c|7.5|10|{seed}']['cov_usda']['met'] == dict(S1_width=True, S2_two_aircraft=True, S3_displacement=False, S4_shape=True, S5_uniformity=True)
+        assert c[f'rr28c|7.5|10|{seed}']['cov_legacy']['S1_width_full_profile'] == 0
+    assert c['primary|7.5|10|1']['cov_usda']['met'] == dict(S1_width=False, S2_two_aircraft=False, S3_displacement=False, S4_shape=True, S5_uniformity=True)
+    assert J('chap28c_results.json')['pass']['S1_width'] is False          # the pre-registered verdict stands
+
+
+def test_24g_card_check_with_landed_liquid_still_met():
+    d = J('chap28cR', 'chap24g_results.json')
+    assert d['trial_2008']['pass_mark'] is True and d['trial_2008']['within_one_sd'] == 8 and d['trial_2009']['pass_mark']['four_of_five'] is False
