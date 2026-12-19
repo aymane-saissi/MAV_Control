@@ -46,10 +46,10 @@ def slider_range(k):
 fig = plt.figure(figsize=(16, 9)); ax = fig.add_axes([0.06, 0.50, 0.74, 0.40])
 sl = []
 for k in range(12):
-    a = fig.add_axes([0.20 + 0.30 * (k % 2), 0.40 - 0.05 * (k // 2), 0.17, 0.022]); lo, hi = slider_range(k)
+    a = fig.add_axes([0.15 + 0.36 * (k % 2), 0.40 - 0.05 * (k // 2), 0.17, 0.022]); lo, hi = slider_range(k)
     s = Slider(a, LABELS[k], lo, hi, valinit=START[k], valstep=2 if k == 10 else None); a.axvspan(BOUNDS[k][0], BOUNDS[k][1], color='tab:green', alpha=0.25); sl.append(s)
 pick = RadioButtons(fig.add_axes([0.83, 0.50, 0.15, 0.40]), ['family curve'] + [f'measured {k}' for k in SPECTRA]); fig.text(0.83, 0.91, 'drop-size spectrum', fontsize=10)
-b_run = Button(fig.add_axes([0.76, 0.14, 0.20, 0.05]), 'check with the physics model')
+b_run = Button(fig.add_axes([0.79, 0.14, 0.19, 0.05]), 'check with the physics model')
 banner = fig.text(0.06, 0.945, '', fontsize=11, weight='bold'); note = fig.text(0.06, 0.03, '', fontsize=10); state = dict(mismatch=None, physics=None)
 
 

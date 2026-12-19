@@ -148,9 +148,8 @@ effect is wiggly, not that it is large.
 - X6 "doubtful, 60 to 80 %": 80 %, met.
 - "Head count will matter little": right.
 - "Spectrum spread will matter, less than the median": mostly wrong. It hardly
-  moves the width on average. It still explains the chapter 29 misfit on
-  measured spectra, because the measured cases differ in spread and median
-  together.
+  moves the width on average, and it did not improve the answer for the
+  measured spectra.
 
 ## Recorded before any result
 
