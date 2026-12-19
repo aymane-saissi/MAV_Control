@@ -190,8 +190,17 @@ Next
     crosswind from track offset. No drop size should be quoted from it.
     Report: water_release/chap30_report.md.
 
-31  Which measurement to ask for (to do)
-    From chapter 30: which missing quantity would narrow the answer most.
+31  Which measurement to ask for first (done)
+    The estimate of chapter 30 made with and without each candidate
+    measurement, on 120 simulated passes with the truth known. Three
+    marks, none met: no trustworthy ranking came out. Two results hold:
+    measuring drop size cuts the error in drop size by about 40 %, and
+    weight with drop size cuts the error in the width predicted elsewhere
+    by about 40 %. The question about drift was badly posed: inside the
+    model the drift is known already; whether the model's drift is right
+    needs the track and the wind direction, on logic rather than on this
+    simulation. A short data request is drafted, not sent.
+    Report: water_release/chap31_report.md.
 
 --  Flow learning on the AT-502B logs (side chapter, to do)
     Corrections learned from one to three calibration intervals; needs a

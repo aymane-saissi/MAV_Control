@@ -1,0 +1,35 @@
+What it is
+  Which extra measurement would most reduce the error of the estimate of
+  chapter 30: aircraft weight, drop size, the track over the cards, wind
+  direction, a second card line, or denser cards. Worked by simulating
+  passes whose truth is known (water_release/which_measurement.py), with
+  the surrogate of chapter 29. Everything is inside the spray model.
+
+Run the demo
+  python launch_files/chap31/mavsim_chap31.py
+  Needs water_release/chap31_results.json and chap29_surrogate.json.
+  Left: the error with each measurement for the chosen target. Right:
+  tick measurements, press "one pass" to simulate a single pass and see
+  the error with and without them (about six seconds).
+
+Run the experiment (about 6 minutes on 4 cores)
+  python tools/test_measurements.py
+  Plan, frozen beforehand: water_release/chap31_plan.json
+  Writes chap31_results.json and chap31_measurements.png.
+  Three marks, none met: the ranking does not hold when the cards come
+  from the spray model itself; not every target has a clearly best
+  measurement; all four instruments together were not as good as the best
+  single one for drop size. What does hold: measuring the drop size cuts
+  the error in drop size by about 40 %, and weight with drop size cuts the
+  error in the width predicted elsewhere by about 40 %.
+
+The data request
+  water_release/chap31_data_request.md: what to ask for at a future trial
+  or of the authors of a past one. Not sent to anyone.
+
+Record the video
+  xvfb-run -a python launch_files/chap31/record_chap31_video.py out.mp4
+  The result is chap31_which_measurement.mp4 at the top of the repository.
+
+Report
+  water_release/chap31_report.md
