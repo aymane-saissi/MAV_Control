@@ -20,6 +20,16 @@ Plan: `chap32_plan.json`, fixed before any run.
   On the direction nobody had run, with fifty evaluation windows instead
   of seven, it does not.
 
+## Found in review, not yet rerun
+
+The comparison between one, two and three calibration runs scored each
+on all later windows, so on 52, 51 and 50 windows respectively: not
+quite the same test. Repeated on the same 50 windows the numbers barely
+move (physical refit 9.60, 9.16, 8.54 %; hybrid 10.15, 8.80, 8.67 %)
+and every conclusion below stands. The three-run results, on which all
+six marks are judged, are unaffected. To be made consistent in a rerun
+(32-R).
+
 ## The test
 
 The learner is the 2024 aircraft; its starting model comes from the 2018

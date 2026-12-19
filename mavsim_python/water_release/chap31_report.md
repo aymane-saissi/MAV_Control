@@ -24,6 +24,18 @@ and one lesson about the question itself:
 **And the drift question was badly posed.** See "What went wrong with
 the third target".
 
+## Found in review, not yet rerun
+
+The second target (width at another condition) takes its "true" value
+from the surrogate, even in the version of the experiment whose cards
+come from the spray model itself. So for that target the comparison on
+spray-model cards is not independent of the surrogate. It needs the
+reference width from separate runs of the spray model at the reference
+condition (31-R). The results for drop size and drift do not use that
+reference. Until rerun, the finding that weight and drop size together
+help predict the width elsewhere should be read as resting on the
+surrogate alone.
+
 ## Results against the marks
 
 | mark, set beforehand | result | verdict |
