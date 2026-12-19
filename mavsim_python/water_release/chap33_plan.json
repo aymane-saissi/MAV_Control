@@ -30,6 +30,7 @@
  "notes_before_any_result": [
   "Chapter 29 set Dv10 = 0.5 x and Dv90 = 1.6 x its 'median' input; the true median of that spectrum is 1.0174 times the input. Its runs enter the twelve-input family at their true median (found while writing the test, before any result).",
   "The surrogate is asked at the inputs as they are, never clipped to the trained ranges (chapter 29 clipped the field passes); the unsupported-input check reports them. The clipped answer for the outside runs is reported alongside, not judged.",
-  "The King-layout runs with the assumed spectrum of chapter 28c enter at that spectrum's true median and spread 3.2. Also reported, not a mark: the sixteen 28c-R runs with 8 and 14 heads."
+  "The King-layout runs with the assumed spectrum of chapter 28c enter at that spectrum's true median and spread 3.2. Also reported, not a mark: the sixteen 28c-R runs with 8 and 14 heads.",
+  "The Gaussian process is now fitted with the exact gradient of the same likelihood (a fit at 600 runs and twelve inputs took over ten minutes per component without it). The saved surrogate of chapter 29 is not refitted."
  ]
 }

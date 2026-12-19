@@ -36,7 +36,7 @@ class GP:
         d = X.shape[1]
         best = None
         for start in (np.concatenate((np.zeros(d), [0.0, -3.0])), np.concatenate((np.full(d, 1.0), [0.0, -2.0])), np.concatenate((np.full(d, -1.0), [0.0, -4.0]))):
-            r = minimize(self._nll, start, method='L-BFGS-B', bounds=[(-3.0, 4.0)] * d + [(-4.0, 4.0), (-9.0, 1.0)])
+            r = minimize(self._nll_grad, start, jac=True, method='L-BFGS-B', bounds=[(-3.0, 4.0)] * d + [(-4.0, 4.0), (-9.0, 1.0)])
             if best is None or r.fun < best.fun: best = r
         self.theta = best.x; self._fit(self.theta)
 
@@ -53,6 +53,19 @@ class GP:
             return 1e10
         a = cho_solve(c, self.y)
         return float(0.5 * self.y @ a + np.sum(np.log(np.diag(c[0]))))
+
+    def _nll_grad(self, th):
+        """the same negative log likelihood with its exact gradient (chapter 33: twelve inputs and 600 runs need it)"""
+        n = len(self.X); Kf = self._k(self.X, self.X, th); noise = np.exp(th[-1])
+        try:
+            c = cho_factor(Kf + (noise + 1e-8) * np.eye(n), lower=True)
+        except np.linalg.LinAlgError:
+            return 1e10, np.zeros(len(th))
+        a = cho_solve(c, self.y); Wm = np.outer(a, a) - cho_solve(c, np.eye(n)); G = Wm * Kf; row = G.sum(1); g = np.empty(len(th))
+        for k in range(len(th) - 2):
+            z = self.X[:, k] / np.exp(th[k]); g[k] = -0.5 * (2 * (z * z) @ row - 2 * z @ G @ z)
+        g[-2] = -0.5 * G.sum(); g[-1] = -0.5 * noise * np.trace(Wm)
+        return float(0.5 * self.y @ a + np.sum(np.log(np.diag(c[0])))), g
 
     def _fit(self, th):
         K = self._k(self.X, self.X, th) + (np.exp(th[-1]) + 1e-8) * np.eye(len(self.X))
