@@ -58,6 +58,16 @@ def rosin_rammler_points(d1, F1, d2, F2):
     return dict(kind='rosin_rammler', X=float(X), q=float(q), Dv50=float(X * np.log(2.0) ** (1 / q)))
 
 
+def tabulated(upper_um, cumulative_pct, floor_um=20.0):
+    """a measured volume distribution: upper edges of the size bins (um) and cumulative volume (%) below each.
+    Below the first edge the volume is spread evenly down to floor_um (the instruments do not resolve it)."""
+    d = np.concatenate(([floor_um], np.asarray(upper_um, float))) * 1e-6
+    c = np.concatenate(([0.0], np.asarray(cumulative_pct, float) / 100.0))
+    keep = np.concatenate(([True], np.diff(c) > 0))                    # empty bins at the top add nothing
+    d, c = d[keep], c[keep] / c[keep][-1]
+    return dict(kind='tabulated', d=d.tolist(), cum=c.tolist(), Dv10=float(np.interp(0.1, c, d)), Dv50=float(np.interp(0.5, c, d)), Dv90=float(np.interp(0.9, c, d)))
+
+
 def rr_volume_below(spec, d):
     return float(1 - np.exp(-(d / spec['X']) ** spec['q']))
 
@@ -70,8 +80,13 @@ def sample_spectrum(n, rng, spec=None):
         # simulated drop carries the same share of the liquid (no heavy-tail noise)
         d = spec['X'] * (-np.log(1.0 - rng.random(n))) ** (1.0 / spec['q'])
         return np.maximum(d, 5e-6) / 2, np.full(n, 1.0 / n)
+    if spec.get('kind', 'gamma') == 'tabulated':
+        # a measured cumulative volume distribution: diameters (m) and volume fraction below each,
+        # drawn so that every simulated drop carries the same share of the liquid
+        d = np.interp(rng.random(n), spec['cum'], spec['d'])
+        return np.maximum(d, 5e-6) / 2, np.full(n, 1.0 / n)
     if spec.get('kind', 'gamma') != 'gamma':
-        raise ValueError('spectrum kind must be gamma or rosin_rammler')
+        raise ValueError('spectrum kind must be gamma, rosin_rammler or tabulated')
     r = rng.gamma(spec['k'], spec['r_mean'] / spec['k'], n)
     w = r ** 3
     return r, w / w.sum()

@@ -36,12 +36,14 @@ def one(U, height, rate_L_ha, swath, P_kPa, defl, dv10, dv90, cross, along, z_re
               wake=wake, abl=abl, flow_m3s=flow, seed=seed, solids=solids, y_stop=-400.0, **PC.flight_kwargs())
     band = (r['x'] >= BAND[0]) & (r['x'] < BAND[1])
     y, w, d = r['y'][band], r['w_tracer'][band], r['d_land'][band]
+    # card diameters are weighted by the liquid that arrives (chapter 28c-R); CARD_WEIGHT=tracer gives the weighting of chapter 24g
+    wv = r['w_tracer'][band] if os.environ.get('CARD_WEIGHT') == 'tracer' else r['w'][band]
     dep, vmd = [], []
     for s in stations:                                   # s: metres downwind of the centre line
         m = np.abs(-y - s) < 1.0
         dep.append(float(w[m].sum() / (2.0 * (BAND[1] - BAND[0])) / (rate_L_ha * 1e-7)))
         if m.sum() > 20:
-            o = np.argsort(d[m]); c = np.cumsum(w[m][o])
+            o = np.argsort(d[m]); c = np.cumsum(wv[m][o])
             vmd.append(float(d[m][o][np.searchsorted(c, 0.5 * c[-1])] * 1e6))
         else:
             vmd.append(None)

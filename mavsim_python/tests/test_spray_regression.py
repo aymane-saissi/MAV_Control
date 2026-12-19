@@ -193,3 +193,37 @@ def test_blank_states_are_unknown_unless_carried():
     on = FL.state(log) == 1
     assert FL.integrate(log['t'], np.full(6, 60.0), on) == 0.0          # no step has both ends known to be on
     assert FL.integrate(log['t'], np.full(6, 60.0), FL.state(log, carry=True) == 1) == pytest.approx(2.0)
+
+
+# ---- chapter 28c-R: measured spectra, card stains, liquid that arrives
+from water_release import wsp_cards as CARD
+from water_release.spray_boom import tabulated, sample_spectrum
+
+
+def test_tabulated_spectrum_reproduces_the_measured_distribution():
+    up, cum = [56, 89, 122, 154, 187, 219, 252, 284, 318], [4.07, 8.61, 14.82, 27.44, 43.25, 60.08, 79.35, 92.41, 100.0]
+    sp = tabulated(up, cum); r, share = sample_spectrum(200000, np.random.default_rng(0), sp)
+    assert abs(share.sum() - 1) < 1e-9 and (2 * r >= 20e-6 - 1e-12).all()
+    for u, c in zip(up, cum):                                           # equal volume per drop: the count below a size is the volume below it
+        assert abs(np.mean(2 * r <= u * 1e-6) - c / 100) < 0.005
+    assert abs(sp['Dv50'] * 1e6 - 200) < 3
+
+
+def test_stain_formula_is_the_inverse_of_the_published_equation():
+    x = np.array([60.0, 150.0, 400.0, 900.0]); y = 0.53549306 * x - 0.000084839 * x ** 2
+    assert np.allclose(CARD.stain_usda(y), x, rtol=1e-9)
+    assert CARD.stain_hill(40.0) == 0.0 and abs(CARD.stain_hill(155.0) - 200.0) < 1e-9
+
+
+def test_an_evaporated_drop_stains_less_than_the_same_drop_whole():
+    v0 = np.pi * (200e-6) ** 3 / 6; v1 = np.pi * (120e-6) ** 3 / 6      # the same drop, landed at 200 um and at 120 um
+    for rule in ('usda', 'hill'):
+        assert CARD.coverage_weight(v1, 120e-6, rule) < CARD.coverage_weight(v0, 200e-6, rule)
+    assert v0 / 120e-6 > v0 / 200e-6                                    # the stand-in of chapter 28c went the other way
+
+
+def test_liquid_never_exceeds_tracer_and_fate_sums_to_one_with_a_measured_spectrum():
+    sp = tabulated([56, 89, 122, 154, 187, 220], [12.08, 31.48, 59.78, 86.18, 92.51, 100.0])
+    r = spray(U=60.0, height_m=3.4, P_pa=1.0, pass_length_m=60.0, wind=(-1.0, -0.3), RH=0.6, spectrum=sp, flow_m3s=5e-3, n_drops=6000, seed=1, solids=0.03, nozzle_y=[-4.0, -2.0, 2.0, 4.0], span_m=8.0, y_stop=-200.0)
+    assert (r['w'] <= r['w_tracer'] * (1 + 1e-9)).all() and (r['w'] >= 0.03 * r['w_tracer'] * (1 - 1e-6)).all()
+    assert abs(sum(r['fate'].values()) - 1.0) < 1e-9
