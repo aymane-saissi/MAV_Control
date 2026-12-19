@@ -1,0 +1,10 @@
+case_id,printed_page,original_pdf_page,water_extract_page,liquid,airspeed_mph,airspeed_km_h,pressure_psi,flow_USgpm,flow_L_min,rpm,blade_deg,Dv10_um,Dv50_um,Dv90_um,Dv10_status,Dv10_upper_bound_um,above_13W_rpm_limit,tests_combined_explicit,n_bins
+W70,70,82,1,water,50,80.4672,30,0.6,2.271247,3750,35,106.81,248.73,284.02,resolved,,0,,19
+W71,71,83,2,water,50,80.4672,20,3,11.356235,4100,35,142.01,306.49,404.20,resolved,,0,,27
+W72,72,84,3,water,100,160.9344,30,3,11.356235,4200,55,96.31,200.18,278.70,resolved,,0,,15
+W73,73,85,4,water,100,160.9344,23,3.79,14.346711,7000,35,104.84,162.16,219.84,resolved,,0,7,14
+W74,74,86,5,water,100,160.9344,20,3,11.356235,8000,35,56.35,118.19,179.08,resolved,,0,,11
+W75,75,87,6,water,100,160.9344,30,0.6,2.271247,9100,35,,110.17,162.12,printed_0.00_unresolved,56,0,,9
+W76,76,88,7,water,130,209.21472,20,3,11.356235,10850,35,,79.13,131.12,printed_0.00_unresolved,56,1,,7
+W77,77,89,8,water,130,209.21472,30,0.6,2.271247,11700,35,,81.37,138.52,printed_0.00_unresolved,56,1,,15
+W78,78,90,9,water,135,217.26144,23,2.55,9.6528,11000,35,,110.54,174.23,printed_lt56,56,1,7,8
