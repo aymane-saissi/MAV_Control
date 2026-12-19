@@ -266,3 +266,31 @@ def test_likelihood_prefers_the_setting_that_made_the_cards():
     S = np.stack([IN.cell_shares(IN.with_tails(np.linspace(-w, w, 19) + o), st) for w in (6.0, 12.0, 20.0) for o in (-5.0, 0.0, 5.0)])
     cards = IN.simulate_cards(S[5], 60.0, 0.3, rng); ll, A = IN.loglik(cards, S, 0.3)
     assert int(np.argmax(ll)) == 5 and abs(A[5] / 60.0 - 1) < 0.3
+
+
+# ---- chapter 32: learning the flow
+from water_release import flow_learning as LE, flow_model as FM
+
+
+def _toy_log(tau, seed=0):
+    rng = np.random.default_rng(seed); t = np.arange(0, 120, 0.2); on = np.zeros(len(t)); req = np.full(len(t), 300.0)
+    for a in range(5, 110, 20): on[(t >= a) & (t < a + 10)] = 1
+    log = dict(t=t, on=on, required_L_min=req, applied_L_min=np.zeros(len(t)))
+    p = dict(gain=1.0, d_on=0.05, d_off=0.05, tau=tau, A=0.0, tau_o=0.1, meter='mean')
+    for w in FM.windows(log): log['applied_L_min'][w['rows']] = FM.predict_window(log, w, p)
+    log['applied_L_min'] += 2.0 * rng.standard_normal(len(t)) * (log['applied_L_min'] > 0)
+    return log, p
+
+
+def test_every_learning_method_recovers_a_slower_valve_from_three_runs():
+    log, true = _toy_log(0.3); ws = LE.usable(log); prior = dict(true, tau=0.05)
+    preds, params = LE.build(log, ws[:3], prior); sc = {m: LE.score(log, ws[3:], f)['rms_pct'] for m, f in preds.items()}
+    assert abs(params['M2']['tau'] - 0.3) < 0.05
+    for m in ('M2_refit', 'M3_table', 'M4_learned_alone', 'M5_hybrid'):
+        assert sc[m] < 0.4 * sc['M0_prior'], m
+
+
+def test_thinning_keeps_the_switch_rows():
+    log, _ = _toy_log(0.1); th = LE.thin(log)
+    assert len(th['t']) < 0.6 * len(log['t']) and len(FM.windows(th)) == len(FM.windows(log))
+    assert [w['events'] for w in FM.windows(th)] == [w['events'] for w in FM.windows(log)]

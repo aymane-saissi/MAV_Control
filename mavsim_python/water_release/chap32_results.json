@@ -1,0 +1,700 @@
+{
+ "plan": {
+  "title": "Chapter 32: learning one aircraft's flow behaviour from its first few spray runs",
+  "written": "before any of the methods below was run on the 2024 aircraft as a learner",
+  "question": "Chapter 28b found that a flow model built on one Air Tractor 502B carried over to another for volume and steady flow but not for start-up: each aircraft's valve behaves differently. Can a model learn the new aircraft from its first one, two or three spray runs, and does a learned correction on top of the physical model do better than refitting the physical model, or than a plain table?",
+  "what_is_already_known": "An outside exploratory run in one direction (model from the 2024 aircraft, adapted on the first three runs of the 2018 aircraft, scored on its other seven): unadapted 14.04 %, physical refit 4.03 % (both reproduced here), a lookup table 3.51 %, physical model plus a learned shut-off correction 3.29 %. So that direction is not a test any more. The other direction has not been run by anyone: a model from the 2018 aircraft, adapted on the first runs of the 2024 aircraft, scored on its remaining fifty-odd windows. That is the test here. What is known of the 2024 log: a physical model fitted to all of it reaches 8.08 % (chapter 28b), which is roughly the floor.",
+  "data": "the two AT-502B recorder logs of chapter 28b (water_release/agri/chap28/), read with the rules of chapter 27c; scored rows and windows as in chapter 28b; windows that are mostly zero applied flow excluded as there.",
+  "methods": {
+   "M0_prior": "the physical model of chapter 28b with the parameters fitted to the other aircraft, unchanged",
+   "M1_gain": "M0 with its gain refitted on the calibration windows (one number): ordinary calibration",
+   "M2_refit": "all six physical parameters refitted on the calibration windows, starting from M0",
+   "M3_table": "no physics: the mean of applied over required flow in bins of time since the spray was switched on (edges 0.05, 0.15, 0.3, 0.5, 0.8, 1.2, 2 s; one steady value beyond) and since it was switched off (same edges; zero beyond 2 s), from the calibration windows. An empty bin falls back to M1.",
+   "M4_learned_alone": "no physics: kernel ridge regression of applied over required flow against time since switch-on, and another against time since switch-off; a steady value beyond 2 s",
+   "M5_hybrid": "M1, plus kernel ridge regression of what M1 leaves over (as a fraction of required flow), separately for start-up and for shut-off. Run three ways: both corrections, shut-off only, start-up only.",
+   "kernel_ridge_settings": "squared-exponential kernel in time. Length scale from 0.1, 0.2, 0.4, 0.8 s and ridge from 0.001, 0.01, 0.1, chosen by leaving one calibration window out in turn; with a single calibration window, 0.2 s and 0.01."
+  },
+  "protocol": "calibration windows are the first k non-excluded windows of the learner's log, k = 1, 2, 3; evaluation is on all its later windows, never used for fitting or for any choice. Primary: k = 3. Errors as in chapter 28b: RMS over the scored rows as a percentage of steady flow; volume per window and in total; start-up and shut-off separately. Intervals by resampling the evaluation windows 2000 times.",
+  "pass_marks_2018_model_learning_the_2024_aircraft": {
+   "F1_learning_helps": "at k = 3, every adapted method (M1 to M5) has a lower RMS error than M0",
+   "F2_hybrid_beats_refit": "at k = 3, M5 with both corrections has a lower RMS error than M2, and the 90 % interval of the difference excludes zero",
+   "F3_hybrid_no_worse_than_a_table": "at k = 3, M5 with both corrections has an RMS error no higher than M3",
+   "F4_volume_kept": "the method with the lowest RMS error at k = 3 has total volume within 1 % and mean absolute volume error per window within 2 %",
+   "F5_one_run_is_nearly_enough": "M5 with both corrections at k = 1 has an RMS error no more than 1.5 times its own at k = 3",
+   "F6_coarser_recording": "with every second row of the log removed (rows about 0.4 s apart, the switch rows kept), M5 with both corrections still beats M2, and its RMS error is no more than 1.5 times its own on the full log"
+  },
+  "also_reported": "the same table in the other direction (2024 model learning the 2018 aircraft), labelled as already seen; which correction, start-up or shut-off, carries the gain; the cost in volume error of each method.",
+  "not_tested": "anything on the ground; a prescription change (the logs have none); the meter itself; whether what is learned on one flight holds on another day. The applied channel is the recorder's own.",
+  "expectation_recorded_beforehand": "F1 met. F4 met. F5 met. F6 met. F2: the hybrid will be better than the refit by a small margin, perhaps half a point; whether the interval excludes zero is uncertain, more likely yes with fifty windows. F3 doubtful: a plain table is hard to beat when the behaviour is simply a function of time since the switch; expected about equal, could fall either side. M0 on the 2024 aircraft about 10 to 12 %, adapted methods 8 to 9 %."
+ },
+ "learner_2024": {
+  "1": {
+   "scores": {
+    "M0_prior": {
+     "rms_pct": 12.053731984770847,
+     "rms_startup_pct": 32.39333186961961,
+     "rms_shutoff_pct": 22.602192392231725,
+     "volume_total_pct": 1.05319532232111,
+     "volume_window_mean_abs_pct": 1.4285102806497751,
+     "steady_flow": 370.40576535399447
+    },
+    "M1_gain": {
+     "rms_pct": 12.089479493936686,
+     "rms_startup_pct": 32.27995942026952,
+     "rms_shutoff_pct": 22.766989876607102,
+     "volume_total_pct": 1.4765910861201492,
+     "volume_window_mean_abs_pct": 1.6993016812380979,
+     "steady_flow": 370.40576535399447
+    },
+    "M2_refit": {
+     "rms_pct": 9.631881072664623,
+     "rms_startup_pct": 25.427394198123228,
+     "rms_shutoff_pct": 16.663016727258377,
+     "volume_total_pct": 1.3768237981415687,
+     "volume_window_mean_abs_pct": 1.6847055920599807,
+     "steady_flow": 370.40576535399447
+    },
+    "M3_table": {
+     "rms_pct": 11.12621964127035,
+     "rms_startup_pct": 31.960117494367502,
+     "rms_shutoff_pct": 16.81013295927374,
+     "volume_total_pct": 0.634760348299257,
+     "volume_window_mean_abs_pct": 1.3383275115890454,
+     "steady_flow": 370.40576535399447
+    },
+    "M4_learned_alone": {
+     "rms_pct": 10.179960785612119,
+     "rms_startup_pct": 28.129776484544532,
+     "rms_shutoff_pct": 15.504138804438274,
+     "volume_total_pct": 1.2061898528925585,
+     "volume_window_mean_abs_pct": 1.5182506838632694,
+     "steady_flow": 370.40576535399447
+    },
+    "M5_hybrid": {
+     "rms_pct": 10.210456986068065,
+     "rms_startup_pct": 28.480654452557243,
+     "rms_shutoff_pct": 15.635016493574184,
+     "volume_total_pct": 1.712281830015705,
+     "volume_window_mean_abs_pct": 1.856898399733762,
+     "steady_flow": 370.40576535399447
+    },
+    "M5_shutoff_only": {
+     "rms_pct": 11.08951399024194,
+     "rms_startup_pct": 32.27995942026952,
+     "rms_shutoff_pct": 15.634767045246825,
+     "volume_total_pct": -0.16372683896040963,
+     "volume_window_mean_abs_pct": 1.4855713191977526,
+     "steady_flow": 370.40576535399447
+    },
+    "M5_startup_only": {
+     "rms_pct": 11.288561722331593,
+     "rms_startup_pct": 28.480654452557243,
+     "rms_shutoff_pct": 22.767161180892337,
+     "volume_total_pct": 3.352599755096297,
+     "volume_window_mean_abs_pct": 3.766764998919752,
+     "steady_flow": 370.40576535399447
+    }
+   },
+   "params": {
+    "M1": {
+     "gain": 1.012400594710239,
+     "d_on": 0.04710281111670114,
+     "d_off": 0.06647285802769559,
+     "tau": 0.17420384622033735,
+     "A": 0.05791063513443541,
+     "tau_o": 0.02,
+     "meter": "mean"
+    },
+    "M2": {
+     "gain": 1.007029972539078,
+     "d_on": 0.10000408423099238,
+     "d_off": 0.01994437514923405,
+     "tau": 0.0,
+     "A": 0.5809512386224722,
+     "tau_o": 0.2819604945512222,
+     "meter": "mean"
+    }
+   },
+   "n_eval_windows": 52,
+   "hybrid_minus_refit_90": [
+    0.34938147094789784,
+    0.8323300577400774
+   ],
+   "hybrid_minus_table_90": [
+    -1.1864327208510927,
+    -0.6562914402651869
+   ]
+  },
+  "2": {
+   "scores": {
+    "M0_prior": {
+     "rms_pct": 12.058862546738732,
+     "rms_startup_pct": 32.48446446959748,
+     "rms_shutoff_pct": 22.8025012056013,
+     "volume_total_pct": 1.0647286552819102,
+     "volume_window_mean_abs_pct": 1.4463761748403667,
+     "steady_flow": 370.2510846931377
+    },
+    "M1_gain": {
+     "rms_pct": 12.08840961163435,
+     "rms_startup_pct": 32.38824299206672,
+     "rms_shutoff_pct": 22.942542421485705,
+     "volume_total_pct": 1.4221430160154425,
+     "volume_window_mean_abs_pct": 1.6823225966096855,
+     "steady_flow": 370.2510846931377
+    },
+    "M2_refit": {
+     "rms_pct": 9.20036091046767,
+     "rms_startup_pct": 23.66027798436142,
+     "rms_shutoff_pct": 16.52352848676694,
+     "volume_total_pct": 1.2254032896423128,
+     "volume_window_mean_abs_pct": 1.5838085171622254,
+     "steady_flow": 370.2510846931377
+    },
+    "M3_table": {
+     "rms_pct": 9.321469271088,
+     "rms_startup_pct": 23.936666532482725,
+     "rms_shutoff_pct": 16.92989262931153,
+     "volume_total_pct": 1.2477474476130235,
+     "volume_window_mean_abs_pct": 1.5946812389916483,
+     "steady_flow": 370.2510846931377
+    },
+    "M4_learned_alone": {
+     "rms_pct": 8.572306234430245,
+     "rms_startup_pct": 20.75362610034634,
+     "rms_shutoff_pct": 16.032589199606996,
+     "volume_total_pct": 1.3260436432859901,
+     "volume_window_mean_abs_pct": 1.6520675691398226,
+     "steady_flow": 370.2510846931377
+    },
+    "M5_hybrid": {
+     "rms_pct": 8.796922463277905,
+     "rms_startup_pct": 21.545859354459377,
+     "rms_shutoff_pct": 16.209399978319695,
+     "volume_total_pct": 1.8171208599883526,
+     "volume_window_mean_abs_pct": 2.022877379253039,
+     "steady_flow": 370.2510846931377
+    },
+    "M5_shutoff_only": {
+     "rms_pct": 11.160918889038456,
+     "rms_startup_pct": 32.38824299206672,
+     "rms_shutoff_pct": 16.394215452587225,
+     "volume_total_pct": 0.504364439726368,
+     "volume_window_mean_abs_pct": 1.2702547454868636,
+     "steady_flow": 370.2510846931377
+    },
+    "M5_startup_only": {
+     "rms_pct": 9.973937558823124,
+     "rms_startup_pct": 21.545859354459377,
+     "rms_shutoff_pct": 22.94921281466443,
+     "volume_total_pct": 2.8616147632701594,
+     "volume_window_mean_abs_pct": 3.1690116824055266,
+     "steady_flow": 370.2510846931377
+    }
+   },
+   "params": {
+    "M1": {
+     "gain": 1.0117419117145914,
+     "d_on": 0.04710281111670114,
+     "d_off": 0.06647285802769559,
+     "tau": 0.17420384622033735,
+     "A": 0.05791063513443541,
+     "tau_o": 0.02,
+     "meter": "mean"
+    },
+    "M2": {
+     "gain": 1.0067151278879007,
+     "d_on": 0.09999886340788178,
+     "d_off": 0.07696312528855376,
+     "tau": 0.0,
+     "A": 1.5,
+     "tau_o": 0.0565091855915226,
+     "meter": "mean"
+    }
+   },
+   "n_eval_windows": 51,
+   "hybrid_minus_refit_90": [
+    -0.8064623355570412,
+    -0.014654258400738272
+   ],
+   "hybrid_minus_table_90": [
+    -0.9351000015725506,
+    -0.13066645727877965
+   ]
+  },
+  "3": {
+   "scores": {
+    "M0_prior": {
+     "rms_pct": 12.000585115346302,
+     "rms_startup_pct": 32.37663030669697,
+     "rms_shutoff_pct": 22.8195982968551,
+     "volume_total_pct": 1.07390034015713,
+     "volume_window_mean_abs_pct": 1.4695860002725967,
+     "steady_flow": 370.09282277305556
+    },
+    "M1_gain": {
+     "rms_pct": 12.041626855087076,
+     "rms_startup_pct": 32.25182759467228,
+     "rms_shutoff_pct": 23.003382934479628,
+     "volume_total_pct": 1.539523941689236,
+     "volume_window_mean_abs_pct": 1.7932508439271546,
+     "steady_flow": 370.09282277305556
+    },
+    "M2_refit": {
+     "rms_pct": 8.540560806688324,
+     "rms_startup_pct": 20.534387937229997,
+     "rms_shutoff_pct": 16.47582630277124,
+     "volume_total_pct": 1.1491172047750853,
+     "volume_window_mean_abs_pct": 1.5667733480089232,
+     "steady_flow": 370.09282277305556
+    },
+    "M3_table": {
+     "rms_pct": 8.695060129513232,
+     "rms_startup_pct": 20.995177895292596,
+     "rms_shutoff_pct": 16.837744228424604,
+     "volume_total_pct": 1.2254969395347537,
+     "volume_window_mean_abs_pct": 1.5881007420139295,
+     "steady_flow": 370.09282277305556
+    },
+    "M4_learned_alone": {
+     "rms_pct": 8.486809375457659,
+     "rms_startup_pct": 20.663850178885784,
+     "rms_shutoff_pct": 15.832012080324132,
+     "volume_total_pct": 1.2694375137327185,
+     "volume_window_mean_abs_pct": 1.6208187647899144,
+     "steady_flow": 370.09282277305556
+    },
+    "M5_hybrid": {
+     "rms_pct": 8.668186797145692,
+     "rms_startup_pct": 21.186122595248804,
+     "rms_shutoff_pct": 15.933749999985443,
+     "volume_total_pct": 1.8907222812322155,
+     "volume_window_mean_abs_pct": 2.088085287325376,
+     "steady_flow": 370.09282277305556
+    },
+    "M5_shutoff_only": {
+     "rms_pct": 11.037570118675788,
+     "rms_startup_pct": 32.25182759467228,
+     "rms_shutoff_pct": 15.803317831232567,
+     "volume_total_pct": 0.34001143573105796,
+     "volume_window_mean_abs_pct": 1.2305953414674324,
+     "steady_flow": 370.09282277305556
+    },
+    "M5_startup_only": {
+     "rms_pct": 9.898658563011567,
+     "rms_startup_pct": 21.186122595248804,
+     "rms_shutoff_pct": 23.007698152451304,
+     "volume_total_pct": 3.0876980419638267,
+     "volume_window_mean_abs_pct": 3.416993256181404,
+     "steady_flow": 370.09282277305556
+    }
+   },
+   "params": {
+    "M1": {
+     "gain": 1.012820937191595,
+     "d_on": 0.04710281111670114,
+     "d_off": 0.06647285802769559,
+     "tau": 0.17420384622033735,
+     "A": 0.05791063513443541,
+     "tau_o": 0.02,
+     "meter": "mean"
+    },
+    "M2": {
+     "gain": 1.0058876176391278,
+     "d_on": 0.06936539797370422,
+     "d_off": 0.04883090211472339,
+     "tau": 0.0,
+     "A": 0.4915024070196846,
+     "tau_o": 0.14961714846870006,
+     "meter": "mean"
+    }
+   },
+   "n_eval_windows": 50,
+   "hybrid_minus_refit_90": [
+    -0.06948768420783347,
+    0.3155607969233348
+   ],
+   "hybrid_minus_table_90": [
+    -0.20340395181413287,
+    0.16023579246732592
+   ]
+  }
+ },
+ "learner_2018": {
+  "1": {
+   "scores": {
+    "M0_prior": {
+     "rms_pct": 14.285612474525916,
+     "rms_startup_pct": 28.064065216543455,
+     "rms_shutoff_pct": 25.450700089342252,
+     "volume_total_pct": -1.3702948046717234,
+     "volume_window_mean_abs_pct": 1.4189963184208818,
+     "steady_flow": 318.50260075428565
+    },
+    "M1_gain": {
+     "rms_pct": 14.285615811575767,
+     "rms_startup_pct": 28.07936812498167,
+     "rms_shutoff_pct": 25.442641803581996,
+     "volume_total_pct": -1.3430576273554595,
+     "volume_window_mean_abs_pct": 1.3917725903161267,
+     "steady_flow": 318.50260075428565
+    },
+    "M2_refit": {
+     "rms_pct": 8.01287216415556,
+     "rms_startup_pct": 18.114358563798344,
+     "rms_shutoff_pct": 11.897911390395636,
+     "volume_total_pct": -1.3009314672157157,
+     "volume_window_mean_abs_pct": 1.5309762190639422,
+     "steady_flow": 318.50260075428565
+    },
+    "M3_table": {
+     "rms_pct": 10.843626514374762,
+     "rms_startup_pct": 21.07643472701944,
+     "rms_shutoff_pct": 19.561445072983897,
+     "volume_total_pct": -0.2754924504951073,
+     "volume_window_mean_abs_pct": 1.5236419807671864,
+     "steady_flow": 318.50260075428565
+    },
+    "M4_learned_alone": {
+     "rms_pct": 8.25209677181117,
+     "rms_startup_pct": 13.01552656939757,
+     "rms_shutoff_pct": 3.926911353671683,
+     "volume_total_pct": -2.076007710916028,
+     "volume_window_mean_abs_pct": 2.080508456767507,
+     "steady_flow": 318.50260075428565
+    },
+    "M5_hybrid": {
+     "rms_pct": 5.544547352729251,
+     "rms_startup_pct": 12.897043942526292,
+     "rms_shutoff_pct": 7.435450738389636,
+     "volume_total_pct": -0.8962052979981316,
+     "volume_window_mean_abs_pct": 1.011748687387585,
+     "steady_flow": 318.50260075428565
+    },
+    "M5_shutoff_only": {
+     "rms_pct": 10.423578155025202,
+     "rms_startup_pct": 28.07936812498167,
+     "rms_shutoff_pct": 7.435450738389636,
+     "volume_total_pct": 1.8174524311552531,
+     "volume_window_mean_abs_pct": 1.8336113037100674,
+     "steady_flow": 318.50260075428565
+    },
+    "M5_startup_only": {
+     "rms_pct": 11.232535017024516,
+     "rms_startup_pct": 12.897043942526292,
+     "rms_shutoff_pct": 25.442641803581996,
+     "volume_total_pct": -4.056715356508855,
+     "volume_window_mean_abs_pct": 4.1371636153971565,
+     "steady_flow": 318.50260075428565
+    }
+   },
+   "params": {
+    "M1": {
+     "gain": 0.9969352989357245,
+     "d_on": 0.029999526557855608,
+     "d_off": -0.007146036210079419,
+     "tau": 0.0686496942325995,
+     "A": 0.5858569409716468,
+     "tau_o": 0.1447141092334559,
+     "meter": "mean"
+    },
+    "M2": {
+     "gain": 1.0093807421262704,
+     "d_on": 0.2350503223427114,
+     "d_off": 0.10008498804593974,
+     "tau": 0.0017993224344929086,
+     "A": 0.0,
+     "tau_o": 0.20671496665307937,
+     "meter": "mean"
+    }
+   },
+   "n_eval_windows": 9,
+   "hybrid_minus_refit_90": [
+    -2.9776595178133634,
+    -1.917543268354807
+   ],
+   "hybrid_minus_table_90": [
+    -6.070381381347407,
+    -4.427209370765914
+   ]
+  },
+  "2": {
+   "scores": {
+    "M0_prior": {
+     "rms_pct": 14.26405828635391,
+     "rms_startup_pct": 28.738217921392287,
+     "rms_shutoff_pct": 25.396667254133714,
+     "volume_total_pct": -1.2221233560491318,
+     "volume_window_mean_abs_pct": 1.2284784840838212,
+     "steady_flow": 317.75190485802466
+    },
+    "M1_gain": {
+     "rms_pct": 14.275843597586686,
+     "rms_startup_pct": 29.048054526488247,
+     "rms_shutoff_pct": 25.238560090123293,
+     "volume_total_pct": -0.6805596813959536,
+     "volume_window_mean_abs_pct": 0.7643428698803884,
+     "steady_flow": 317.75190485802466
+    },
+    "M2_refit": {
+     "rms_pct": 5.085040618143197,
+     "rms_startup_pct": 13.65026159440365,
+     "rms_shutoff_pct": 3.9920072565833684,
+     "volume_total_pct": 0.9962344983615923,
+     "volume_window_mean_abs_pct": 1.0188026618463242,
+     "steady_flow": 317.75190485802466
+    },
+    "M3_table": {
+     "rms_pct": 4.3460169602282575,
+     "rms_startup_pct": 12.11704459084788,
+     "rms_shutoff_pct": 1.5230764141517652,
+     "volume_total_pct": 0.7424805309454996,
+     "volume_window_mean_abs_pct": 0.8677747386913126,
+     "steady_flow": 317.75190485802466
+    },
+    "M4_learned_alone": {
+     "rms_pct": 3.2916854309935544,
+     "rms_startup_pct": 8.805850123574817,
+     "rms_shutoff_pct": 2.091572404095225,
+     "volume_total_pct": 0.583759571428355,
+     "volume_window_mean_abs_pct": 0.7255287377857106,
+     "steady_flow": 317.75190485802466
+    },
+    "M5_hybrid": {
+     "rms_pct": 4.523846281641293,
+     "rms_startup_pct": 10.409808250528604,
+     "rms_shutoff_pct": 6.490338946747359,
+     "volume_total_pct": -0.014619566047169297,
+     "volume_window_mean_abs_pct": 0.4988255577848835,
+     "steady_flow": 317.75190485802466
+    },
+    "M5_shutoff_only": {
+     "rms_pct": 10.54145065337131,
+     "rms_startup_pct": 29.048054526488247,
+     "rms_shutoff_pct": 6.490338946747359,
+     "volume_total_pct": 1.7904798986507098,
+     "volume_window_mean_abs_pct": 1.7997845869840656,
+     "steady_flow": 317.75190485802466
+    },
+    "M5_startup_only": {
+     "rms_pct": 10.57262809367645,
+     "rms_startup_pct": 9.831063843629687,
+     "rms_shutoff_pct": 25.238560090123293,
+     "volume_total_pct": -2.617860056886423,
+     "volume_window_mean_abs_pct": 2.6298820308073387,
+     "steady_flow": 317.75190485802466
+    }
+   },
+   "params": {
+    "M1": {
+     "gain": 1.0021243950785665,
+     "d_on": 0.029999526557855608,
+     "d_off": -0.007146036210079419,
+     "tau": 0.0686496942325995,
+     "A": 0.5858569409716468,
+     "tau_o": 0.1447141092334559,
+     "meter": "mean"
+    },
+    "M2": {
+     "gain": 1.0091721341331166,
+     "d_on": 0.0821008485124719,
+     "d_off": 0.09903309497410345,
+     "tau": 0.1045223301019168,
+     "A": 0.0,
+     "tau_o": 0.02,
+     "meter": "mean"
+    }
+   },
+   "n_eval_windows": 8,
+   "hybrid_minus_refit_90": [
+    -1.302565315295575,
+    0.1288389713536364
+   ],
+   "hybrid_minus_table_90": [
+    -0.2212616432857214,
+    0.6702356536842534
+   ]
+  },
+  "3": {
+   "scores": {
+    "M0_prior": {
+     "rms_pct": 14.037808186679046,
+     "rms_startup_pct": 27.603228445585962,
+     "rms_shutoff_pct": 25.602857828352303,
+     "volume_total_pct": -1.2202025284159035,
+     "volume_window_mean_abs_pct": 1.227551493429362,
+     "steady_flow": 317.5514828723404
+    },
+    "M1_gain": {
+     "rms_pct": 14.038908576505795,
+     "rms_startup_pct": 27.527069129248535,
+     "rms_shutoff_pct": 25.64376904407959,
+     "volume_total_pct": -1.353903649399013,
+     "volume_window_mean_abs_pct": 1.3612426673900437,
+     "steady_flow": 317.5514828723404
+    },
+    "M2_refit": {
+     "rms_pct": 4.029380396690125,
+     "rms_startup_pct": 9.11189641678185,
+     "rms_shutoff_pct": 5.987370467948815,
+     "volume_total_pct": 0.9194050433655176,
+     "volume_window_mean_abs_pct": 0.9687371166377348,
+     "steady_flow": 317.5514828723404
+    },
+    "M3_table": {
+     "rms_pct": 4.469515896723219,
+     "rms_startup_pct": 12.569241106158266,
+     "rms_shutoff_pct": 1.5243910030403833,
+     "volume_total_pct": 0.6547657493428005,
+     "volume_window_mean_abs_pct": 1.0069319805950399,
+     "steady_flow": 317.5514828723404
+    },
+    "M4_learned_alone": {
+     "rms_pct": 3.1156009985708386,
+     "rms_startup_pct": 8.341821211737557,
+     "rms_shutoff_pct": 2.1239967004840374,
+     "volume_total_pct": 0.4726821102286616,
+     "volume_window_mean_abs_pct": 0.6642410419912902,
+     "steady_flow": 317.5514828723404
+    },
+    "M5_hybrid": {
+     "rms_pct": 4.612987662046538,
+     "rms_startup_pct": 11.19577291664084,
+     "rms_shutoff_pct": 5.552094188476683,
+     "volume_total_pct": -0.4822249476606144,
+     "volume_window_mean_abs_pct": 0.6293942796573582,
+     "steady_flow": 317.5514828723404
+    },
+    "M5_shutoff_only": {
+     "rms_pct": 9.891978570656532,
+     "rms_startup_pct": 27.527069129248535,
+     "rms_shutoff_pct": 5.552094188476683,
+     "volume_total_pct": 1.1467094790563515,
+     "volume_window_mean_abs_pct": 1.1574140960353299,
+     "steady_flow": 317.5514828723404
+    },
+    "M5_startup_only": {
+     "rms_pct": 10.650883644345372,
+     "rms_startup_pct": 8.164677583448722,
+     "rms_shutoff_pct": 25.64376904407959,
+     "volume_total_pct": -3.2631446112967866,
+     "volume_window_mean_abs_pct": 3.2793597756161703,
+     "steady_flow": 317.5514828723404
+    }
+   },
+   "params": {
+    "M1": {
+     "gain": 0.9953110590664138,
+     "d_on": 0.029999526557855608,
+     "d_off": -0.007146036210079419,
+     "tau": 0.0686496942325995,
+     "A": 0.5858569409716468,
+     "tau_o": 0.1447141092334559,
+     "meter": "mean"
+    },
+    "M2": {
+     "gain": 1.0097256694453198,
+     "d_on": 0.05417234785005427,
+     "d_off": 0.06590235746345177,
+     "tau": 0.1693845782728554,
+     "A": 0.0,
+     "tau_o": 1.0,
+     "meter": "mean"
+    }
+   },
+   "n_eval_windows": 7,
+   "hybrid_minus_refit_90": [
+    0.11300939660950261,
+    0.9183212110331693
+   ],
+   "hybrid_minus_table_90": [
+    -0.05190934443997243,
+    0.4327661694875702
+   ]
+  }
+ },
+ "learner_2024_thinned": {
+  "scores": {
+   "M0_prior": {
+    "rms_pct": 14.389776131729763,
+    "rms_startup_pct": 35.71299671087768,
+    "rms_shutoff_pct": 26.48403656357275,
+    "volume_total_pct": 1.102996773602749,
+    "volume_window_mean_abs_pct": 1.5793940171993013,
+    "steady_flow": 369.9449288416667
+   },
+   "M1_gain": {
+    "rms_pct": 14.410758830216263,
+    "rms_startup_pct": 35.659343507395405,
+    "rms_shutoff_pct": 26.578173850191437,
+    "volume_total_pct": 1.3127284899590475,
+    "volume_window_mean_abs_pct": 1.713426567693438,
+    "steady_flow": 369.9449288416667
+   },
+   "M2_refit": {
+    "rms_pct": 10.46160298087852,
+    "rms_startup_pct": 24.618482582947472,
+    "rms_shutoff_pct": 18.92476495337227,
+    "volume_total_pct": 1.2783442793027122,
+    "volume_window_mean_abs_pct": 1.7358724735264848,
+    "steady_flow": 369.9449288416667
+   },
+   "M3_table": {
+    "rms_pct": 10.767822701645702,
+    "rms_startup_pct": 25.426354804105582,
+    "rms_shutoff_pct": 19.527438225268543,
+    "volume_total_pct": 1.7361548353968637,
+    "volume_window_mean_abs_pct": 2.1453972708512277,
+    "steady_flow": 369.9449288416667
+   },
+   "M4_learned_alone": {
+    "rms_pct": 10.307910491301795,
+    "rms_startup_pct": 24.264507009795732,
+    "rms_shutoff_pct": 18.374189582999374,
+    "volume_total_pct": 1.5602702300809623,
+    "volume_window_mean_abs_pct": 1.914866536340359,
+    "steady_flow": 369.9449288416667
+   },
+   "M5_hybrid": {
+    "rms_pct": 10.300004797372523,
+    "rms_startup_pct": 24.13341498037855,
+    "rms_shutoff_pct": 18.40384077360219,
+    "volume_total_pct": 1.9669373710896165,
+    "volume_window_mean_abs_pct": 2.252721899766533,
+    "steady_flow": 369.9449288416667
+   },
+   "M5_shutoff_only": {
+    "rms_pct": 12.870238567820293,
+    "rms_startup_pct": 35.659343507395405,
+    "rms_shutoff_pct": 18.442475302445654,
+    "volume_total_pct": -0.14758869371448435,
+    "volume_window_mean_abs_pct": 1.416692557622049,
+    "steady_flow": 369.9449288416667
+   },
+   "M5_startup_only": {
+    "rms_pct": 12.177226783627287,
+    "rms_startup_pct": 24.13341498037855,
+    "rms_shutoff_pct": 26.57890913097044,
+    "volume_total_pct": 3.4444975509578146,
+    "volume_window_mean_abs_pct": 3.939149275628594,
+    "steady_flow": 369.9449288416667
+   }
+  },
+  "n_eval_windows": 51,
+  "rows_kept": 8119,
+  "rows_all": 15966,
+  "hybrid_minus_refit_90": [
+   -0.5338522662189754,
+   0.17661341443709366
+  ]
+ },
+ "best_method_k3": "M4_learned_alone",
+ "pass": {
+  "F1_learning_helps": false,
+  "F2_hybrid_beats_refit": false,
+  "F3_hybrid_no_worse_than_a_table": true,
+  "F4_volume_kept": false,
+  "F5_one_run_is_nearly_enough": true,
+  "F6_coarser_recording": true
+ }
+}
