@@ -104,40 +104,49 @@ if __name__ == '__main__':
             R['model'][k] = dict({kind: stats(run, kind, y, cov, dep, a, b, flip) for kind in ('cov_usda', 'cov_hill', 'vol_remaining', 'cov_legacy')},
                                  landed_tracer_share=run['landed_tracer_share'], liquid_left_share=run['liquid_left_share'], fate_sum=float(sum(run['fate'].values())))
         out['passes'][pid] = R
-    ids = list(P); prim = {i: out['passes'][i]['model'][PRIMARY]['cov_usda'] for i in ids}; meas = {i: out['passes'][i]['measured'] for i in ids}
-    s1 = [abs(prim[i]['w80_m'] / meas[i]['w80_m'] - 1) <= 0.30 for i in ids]
-    ratio = lambda f: np.mean([f(i) for i in ids if i.startswith('T510G')]) / np.mean([f(i) for i in ids if i.startswith('M18B')])
+    ids = list(P); meas = {i: out['passes'][i]['measured'] for i in ids}
     five = ['M18B_1', 'M18B_2', 'M18B_3', 'M18B_4', 'T510G_1']
     reach = {i: abs(out['passes'][i]['model'][f"{FINEST[P[i]['aircraft']]}|15|10|1"]['cov_usda']['centroid_m']) for i in five}
-    s3 = [abs(meas[i]['centroid_m']) <= reach[i] for i in five]
-    s5 = [0.5 <= prim[i]['aligned']['cv_volume_in_swath_pct'] / meas[i]['deposition_cv_pct'] <= 2.0 for i in ids]
-    sm = dict(S1_within_30pct=dict(zip(ids, map(bool, s1))), S2_ratio_measured=float(ratio(lambda i: meas[i]['w80_m'])), S2_ratio_model=float(ratio(lambda i: prim[i]['w80_m'])),
-              S3_reach_m=reach, S3_within_reach=dict(zip(five, map(bool, s3))), S4_median=float(np.median([prim[i]['aligned']['r'] for i in ids])),
-              S5_within_factor_two=dict(zip(ids, map(bool, s5))), unaligned_r_median=float(np.median([prim[i]['unaligned']['r'] for i in ids])))
-    for kind in ('cov_hill', 'vol_remaining', 'cov_legacy'):
-        w = [out['passes'][i]['model'][PRIMARY][kind]['w80_m'] for i in ids]
-        sm[f'S1_count_{kind}'] = int(sum(abs(w[k] / meas[i]['w80_m'] - 1) <= 0.30 for k, i in enumerate(ids)))
-    w2 = [out['passes'][i]['model']['primary|7.5|10|2']['cov_usda']['w80_m'] for i in ids]
-    sm['S1_count_second_seed'] = int(sum(abs(w2[k] / meas[i]['w80_m'] - 1) <= 0.30 for k, i in enumerate(ids)))
-    out['summary'] = sm
-    out['pass'] = dict(S1_width=bool(sum(s1) >= 6), S2_two_aircraft=bool(abs(sm['S2_ratio_model'] / sm['S2_ratio_measured'] - 1) <= 0.25), S3_displacement=bool(sum(s3) >= 4),
-                       S4_shape=bool(sm['S4_median'] >= 0.6), S5_uniformity=bool(sum(s5) >= 5))
+
+    def marks(case, kind='cov_usda'):
+        """the five marks of chapter 28c for one case (spectrum|angle|heads|seed) and one stain rule"""
+        q = {i: out['passes'][i]['model'][case][kind] for i in ids}
+        s1 = [abs(q[i]['w80_m'] / meas[i]['w80_m'] - 1) <= 0.30 for i in ids]
+        s1s = [abs(q[i]['unaligned']['w80_at_stations_m'] / meas[i]['w80_m'] - 1) <= 0.30 for i in ids]
+        ratio = lambda f: np.mean([f(i) for i in ids if i.startswith('T510G')]) / np.mean([f(i) for i in ids if i.startswith('M18B')])
+        rm, rc = float(ratio(lambda i: q[i]['w80_m'])), float(ratio(lambda i: meas[i]['w80_m']))
+        s3 = [abs(meas[i]['centroid_m']) <= reach[i] for i in five]
+        s5 = [0.5 <= q[i]['aligned']['cv_volume_in_swath_pct'] / meas[i]['deposition_cv_pct'] <= 2.0 for i in ids]
+        r_al, r_un = float(np.median([q[i]['aligned']['r'] for i in ids])), float(np.median([q[i]['unaligned']['r'] for i in ids]))
+        return dict(S1_width_full_profile=int(sum(s1)), S1_width_at_stations=int(sum(s1s)), S1_by_pass=dict(zip(ids, map(bool, s1))), S2_ratio_model=rm, S2_ratio_cards=rc, S3_within_reach=int(sum(s3)),
+                    S4_aligned_r_median=r_al, unaligned_r_median=r_un, S5_within_factor_two=int(sum(s5)), median_w80_m=float(np.median([q[i]['w80_m'] for i in ids])),
+                    met=dict(S1_width=bool(sum(s1) >= 6), S2_two_aircraft=bool(abs(rm / rc - 1) <= 0.25), S3_displacement=bool(sum(s3) >= 4), S4_shape=bool(r_al >= 0.6), S5_uniformity=bool(sum(s5) >= 5)))
+
+    common = [k for k in out['passes'][ids[0]]['model'] if all(k in out['passes'][i]['model'] for i in ids)]
+    out['cases'] = {k: {kind: marks(k, kind) for kind in ('cov_usda', 'cov_hill', 'vol_remaining', 'cov_legacy')} for k in common}
+    out['S3_reach_m'] = reach; out['cards_median_w80_m'] = float(np.median([meas[i]['w80_m'] for i in ids]))
+    out['thrush_layout'] = {i: {k: out['passes'][i]['model'][k]['cov_usda']['w80_m'] for k in out['passes'][i]['model'] if 'king' in k or k in ('primary|7.5|10|1', 'rr28c|7.5|10|1')} for i in ids if i.startswith('T510G')}
     json.dump(out, open(WR / 'chap28cR_results.json', 'w'))
+    print('cards: median W80 %.1f m' % out['cards_median_w80_m'])
+    print('%-22s %-14s  S1 full  at stations  median W80   S2 model/cards   S3   S4 r aligned  r as simulated  S5' % ('case', 'stain rule'))
+    for k in common:
+        for kind in ('cov_usda', 'cov_hill', 'vol_remaining', 'cov_legacy'):
+            m = out['cases'][k][kind]
+            print('%-22s %-14s  %d/8      %d/8          %6.1f       %.2f / %.2f      %d/5  %.2f          %.2f            %d/8' % (k, kind, m['S1_width_full_profile'], m['S1_width_at_stations'], m['median_w80_m'], m['S2_ratio_model'],
+                                                                                                                        m['S2_ratio_cards'], m['S3_within_reach'], m['S4_aligned_r_median'], m['unaligned_r_median'], m['S5_within_factor_two']))
     for i in ids:
-        M = out['passes'][i]['model']; q = prim[i]
-        print(i, '| cards W80 %.1f c %+.1f | model W80 %.1f (seed 2 %.1f) c %+.1f | aligned r %.2f cv %.0f (cards %.0f) | unaligned r %.2f centre err %+.1f | legacy W80 %.1f hill %.1f volume %.1f | left %.2f fate %.3f' % (
-            meas[i]['w80_m'], meas[i]['centroid_m'], q['w80_m'], M['primary|7.5|10|2']['cov_usda']['w80_m'], q['centroid_m'], q['aligned']['r'], q['aligned']['cv_volume_in_swath_pct'], meas[i]['deposition_cv_pct'],
-            q['unaligned']['r'], q['unaligned']['centre_error_m'], M[PRIMARY]['cov_legacy']['w80_m'], M[PRIMARY]['cov_hill']['w80_m'], M[PRIMARY]['vol_remaining']['w80_m'], M[PRIMARY]['liquid_left_share'], M[PRIMARY]['fate_sum']))
-        print('     others W80:', {k: round(v['cov_usda']['w80_m'], 1) for k, v in M.items() if k not in (PRIMARY, 'primary|7.5|10|2')})
-    print({k: v for k, v in sm.items() if not isinstance(v, dict)}); print('pass', out['pass'])
+        M = out['passes'][i]['model']
+        print(i, 'cards W80 %.1f c %+.1f |' % (meas[i]['w80_m'], meas[i]['centroid_m']), {k: round(v['cov_usda']['w80_m'], 1) for k, v in M.items()}, '| liquid left', round(M[PRIMARY]['liquid_left_share'], 2), 'fate sum', round(M[PRIMARY]['fate_sum'], 4))
+    PRIM = 'rr28c|7.5|10|1'
 
     fig, ax = plt.subplots(2, 4, figsize=(19, 8.5))
     for a_, i in zip(ax.ravel(), ids):
-        R = out['passes'][i]; y = np.array(R['stations']); q = R['model'][PRIMARY]['cov_usda']
+        R = out['passes'][i]; y = np.array(R['stations']); q = R['model'][PRIM]['cov_usda']; q2 = R['model'][PRIMARY]['cov_usda']
         a_.bar(y, R['coverage'], width=2.2, color='0.75', label='cards: coverage (%)')
-        a_.plot(y, q['aligned']['at_stations'], 'o-', ms=3, lw=1.5, color='tab:blue', label=f"model, moved to the cards' centre ({R['spectra']['primary']})")
-        a_.plot(y, q['unaligned']['at_stations'], ':', lw=1.3, color='tab:blue', label='model as simulated')
-        a_.plot(y, R['model'][PRIMARY]['cov_legacy']['aligned']['at_stations'], '-', lw=0.9, color='tab:red', label='the stand-in of chapter 28c')
+        a_.plot(y, q['aligned']['at_stations'], 'o-', ms=3, lw=1.5, color='tab:blue', label='stain rule repaired, inputs of 28c (moved to the cards\' centre)')
+        a_.plot(y, q['unaligned']['at_stations'], ':', lw=1.3, color='tab:blue', label='the same, as simulated')
+        a_.plot(y, q2['aligned']['at_stations'], '-', lw=1.1, color='tab:green', label=f"measured spectrum {R['spectra']['primary']}")
+        a_.plot(y, R['model'][PRIM]['cov_legacy']['aligned']['at_stations'], '-', lw=0.9, color='tab:red', label='the stand-in of chapter 28c')
         a_.set_title(f"{i.replace('_', ' pass ')}: wind {R['wind_m_s']} m/s · W80 {R['measured']['w80_m']:.0f} m cards, {q['w80_m']:.0f} m model · r {q['aligned']['r']:.2f} aligned, {q['unaligned']['r']:.2f} as simulated", fontsize=8.5)
         a_.grid(alpha=.3); a_.set_xlabel('across the flight line (m)')
         if i == ids[0]: a_.legend(fontsize=6.5)
