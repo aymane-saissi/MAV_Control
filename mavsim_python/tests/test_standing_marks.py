@@ -97,3 +97,9 @@ def test_32_flow_learning_three_of_six():
 def test_33_wider_surrogate_seven_of_seven():
     r = J('chap33_results.json')
     assert all(r['pass'].values()) and len(r['pass']) == 7 and r['flags'] == dict(outside_flagged=40, test_flagged=0)
+
+
+def test_30R_repaired_estimation_five_of_six_and_chapter_30_untouched():
+    r = J('chap30R_results.json')['pass']
+    assert sum(r.values()) == 5 and len(r) == 6 and r['R5_better_than_an_assumed_spectrum'] is False
+    assert J('chap30_results.json')['pass'] == dict(B1_method_recovers_known_inputs=False, B2_predicts_a_pass_it_did_not_use=False, B3_better_than_an_assumed_spectrum=True, B4_cards_fit_the_estimate=True)

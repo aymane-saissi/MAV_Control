@@ -222,6 +222,16 @@ Next
     inside; outside, the surrogate is twice as wrong and its error bars
     still held on 80 %. Report: water_release/chap33_report.md.
 
+30-R The estimation of chapter 30, repaired (done)
+    Four repairs after a review: the leave-one-out leak removed, cards
+    that read nothing treated as below detection, the surrogate's own
+    error carried into the likelihood, a recalibration step (not needed).
+    Five of six marks: on 80 held-out made-up card lines the 90 % ranges
+    now hold 88 % and 94 % of the time (chapter 30's rule: 68 %); a pass
+    predicted from the other three falls inside its range on 6 of 8.
+    Not met: the predictions are still no better than assuming 200 um.
+    Chapter 30's verdicts stand. Report: water_release/chap30R_report.md.
+
 28d Blind end-to-end validation (waiting for data)
     Needs matched flight, controller, weather and collector records with
     the collector measurements withheld until predictions are frozen.

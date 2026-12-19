@@ -1,0 +1,39 @@
+What it is
+  Chapter 30 repaired (water_release/infer_inputs_r.py; chapter 30's own
+  code is kept as it was). Four repairs: the leave-one-out leak removed;
+  a card that reads nothing treated as "below detection", not as an
+  exact zero; the surrogate's own error averaged into the likelihood;
+  and a recalibration step set on separate cases, which turned out not
+  to be needed. The surrogate is the twelve-input one of chapter 33.
+  Every estimate assumes the spray model is right.
+
+Run the demo
+  python launch_files/chap30R/mavsim_chap30R.py
+  Needs water_release/chap30R_results.json and chap33_surrogate.json.
+  Choose a pass; hollow dots are cards below detection. Move the three
+  sliders and compare the fit of your setting under the repaired rule
+  and under chapter 30's. Right: the aircraft's drop size, chapter 30
+  against 30-R.
+
+Run the test
+  python tools/test_inference_r.py      # about 40 minutes on 4 cores; each case is saved
+  Plan, frozen beforehand: water_release/chap30R_plan.json
+  Five of six marks: on 80 held-out made-up card lines the 90 % ranges
+  held the truth 88 % (drop size) and 94 % (centre) of the time, against
+  68 % with chapter 30's rule; ranges 120 um wide; a pass predicted from
+  the other three fell inside its range on 6 of 8 (was 4). Not met: the
+  predicted widths are no better than assuming 200 um (6.1 m off against
+  4.6 m).
+
+Limits
+  The error bars are checked for one pass at a time; the combination of
+  an aircraft's four passes is not, and is visibly noisy. The answer
+  still moves with the assumed mass, head layout and spectrum spread.
+  The verdicts of chapter 30 stand as recorded.
+
+Record the video
+  xvfb-run -a python launch_files/chap30R/record_chap30R_video.py out.mp4
+  The result is chap30R_estimate_repaired.mp4 at the top of the repository.
+
+Report
+  water_release/chap30R_report.md

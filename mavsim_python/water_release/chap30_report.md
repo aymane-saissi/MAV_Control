@@ -24,15 +24,15 @@ is right, through a surrogate with ten heads, one shape of drop-size
 spectrum and flight within 15 degrees of the wind. Every card reading
 had been seen in earlier chapters.
 
-## Found in review, not yet rerun
+## Found in review (rerun in chapter 30-R)
 
 The leave-one-out prediction (marks B2 and B3) set the overall level of
 coverage from an estimate that had used all eight passes, including the
 one being predicted. That is an indirect leak. Recomputed with the
 level taken from the training passes' own estimate, the result is the
 same: 4 of 8 inside, median error 4.481 m instead of 4.483 m. The
-verdicts stand; the code is to be corrected in a rerun (30-R) together
-with the overconfidence found by B1.
+verdicts stand. The corrected method, with the overconfidence found by
+B1 repaired, is in `chap30R_report.md`.
 
 ## Results against the marks
 
