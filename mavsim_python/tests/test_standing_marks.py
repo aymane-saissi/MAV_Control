@@ -80,3 +80,11 @@ def test_29_surrogate_eight_of_eight():
 
 def test_30_estimation_two_of_four():
     assert J('chap30_results.json')['pass'] == dict(B1_method_recovers_known_inputs=False, B2_predicts_a_pass_it_did_not_use=False, B3_better_than_an_assumed_spectrum=True, B4_cards_fit_the_estimate=True)
+
+
+def test_31_measurements_none_of_three():
+    d = J('chap31_results.json'); assert d['pass'] == dict(V1_holds_on_the_spray_model=False, V2_the_winner_is_clear=False, V3_no_nonsense=False)
+    for k in ('simulated', 'physics'):                                    # the one result that holds on both versions
+        assert d[k]['T1_drop_size']['best_single'] == 'drop_size'
+    assert d['simulated']['T1_drop_size']['options']['drop_size']['reduction_90'][0] > 0
+    assert d['simulated']['T2_width_elsewhere']['options']['weight_and_drop_size']['reduction_90'][0] > 0
