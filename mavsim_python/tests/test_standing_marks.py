@@ -72,3 +72,7 @@ def test_28cR_cases_as_reported_and_28c_verdict_untouched():
 def test_24g_card_check_with_landed_liquid_still_met():
     d = J('chap28cR', 'chap24g_results.json')
     assert d['trial_2008']['pass_mark'] is True and d['trial_2008']['within_one_sd'] == 8 and d['trial_2009']['pass_mark']['four_of_five'] is False
+
+
+def test_29_surrogate_eight_of_eight():
+    assert all(J('chap29_results.json')['pass'].values()) and len(J('chap29_results.json')['pass']) == 8

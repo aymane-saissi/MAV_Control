@@ -227,3 +227,23 @@ def test_liquid_never_exceeds_tracer_and_fate_sums_to_one_with_a_measured_spectr
     r = spray(U=60.0, height_m=3.4, P_pa=1.0, pass_length_m=60.0, wind=(-1.0, -0.3), RH=0.6, spectrum=sp, flow_m3s=5e-3, n_drops=6000, seed=1, solids=0.03, nozzle_y=[-4.0, -2.0, 2.0, 4.0], span_m=8.0, y_stop=-200.0)
     assert (r['w'] <= r['w_tracer'] * (1 + 1e-9)).all() and (r['w'] >= 0.03 * r['w_tracer'] * (1 - 1e-6)).all()
     assert abs(sum(r['fate'].values()) - 1.0) < 1e-9
+
+
+# ---- chapter 29: the surrogate
+from water_release import surrogate as SG
+
+
+def test_surrogate_learns_a_known_function_and_its_error_bars_hold():
+    rng = np.random.default_rng(0); B = [(0, 1)] * 3; X = SG.latin_hypercube(80, B, 1)
+    f = lambda X: np.stack([np.sin(3 * X[:, 0]) + q * X[:, 1] for q in np.linspace(-2, 2, 19)], 1)
+    s = SG.Surrogate(B).fit(X, f(X) + 0.02 * rng.standard_normal((80, 19)))
+    Xt = SG.latin_hypercube(60, B, 2); m, d = s.predict(Xt, 300); truth = f(Xt) + 0.02 * rng.standard_normal((60, 19))
+    assert np.sqrt(np.mean((m - f(Xt)) ** 2)) < 0.02
+    lo, hi = np.quantile(d, 0.05, 0), np.quantile(d, 0.95, 0); assert 0.8 < np.mean((truth >= lo) & (truth <= hi)) < 0.98
+    assert s.length_scales()[2] > 5 * s.length_scales()[0]              # the input that does nothing is found to do nothing
+    assert np.allclose(SG.Surrogate.from_json(s.to_json()).predict(Xt), m)
+
+
+def test_quantile_positions_of_a_flat_profile():
+    y = np.arange(-9.75, 10, 0.5); q = SG.quantile_positions(y, np.ones(len(y)))
+    assert np.allclose(q, -10 + 20 * SG.LEVELS) and abs(SG.width_and_centre(q)[0][0] - 16.0) < 1e-9
