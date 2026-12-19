@@ -1,0 +1,29 @@
+{
+ "title": "Chapter 31: which missing measurement to ask for first",
+ "written": "before any of the simulations below was run",
+ "question": "Chapter 30 showed that a line of cards cannot separate drop size from aircraft weight, or crosswind from track offset. If one more thing could be measured at a field trial, or asked of the people who ran one, which would reduce the error most? And the second?",
+ "how": "By simulation, where the truth is known. Many imaginary passes are drawn; cards are simulated for each; the estimate of chapter 30 is made with and without each extra measurement; and the actual error of the estimate against the truth is recorded. Error against truth is used, not the method's own error bars, because chapter 30 showed those are too narrow. Aircraft weight is now treated as unknown too (within 15 % of a nominal value).",
+ "targets": {
+  "T1_drop_size": "median drop size (um)",
+  "T2_width_elsewhere": "the width (W80) the same aircraft and atomizers would give at a reference condition (wind 2 m/s, 7.5 degrees, 4 m, 60 m/s, 75 % humidity, 12 C): what an operator needs. It depends on drop size and weight together.",
+  "T3_drift": "how far the wind carried the centre of the pattern from the aircraft's track (m): the quantity that tests the spray model's drift, which chapter 28c-R left in doubt."
+ },
+ "measurements_and_assumed_accuracy": {
+  "weight": "aircraft weight at the pass, to 2 % (a load sheet)",
+  "drop_size": "median drop size to 10 % (a laser measurement or the maker's chart with a recorded rotation speed)",
+  "track": "the aircraft's track over the card line to 1 m (GPS)",
+  "wind_direction": "angle between flight and wind at the pass to 3 degrees (an anemometer on site)",
+  "second_card_line": "a second, independent line of 24 cards on the same pass",
+  "denser_cards": "cards every 1.5 m instead of 3 m on the one line",
+  "pairs_and_all": "track with wind direction; weight with drop size; all four instrument measurements together"
+ },
+ "simulated_passes": "120 passes, 60 with the M-18B's settings and 60 with the Thrush's, wind speed uniform 1 to 4 m/s. Truth: median drop size uniform 120 to 280 um; weight within 15 % of nominal; signed angle uniform -15 to 15 degrees; track offset normal with 5 m standard deviation; card scatter 0.6. Cards are simulated from a draw of the surrogate (its own error included), 24 cards at 3 m.",
+ "pass_marks": {
+  "V1_holds_on_the_spray_model": "the same experiment on cards made from the 60 test runs of the spray model itself (chapter 29), not the surrogate: for at least 2 of the 3 targets the best single measurement is the same, and the rank correlation between the two orderings of the six single measurements is at least 0.7 for each target",
+  "V2_the_winner_is_clear": "for each target, the best single measurement reduces the median error, and the 90 % bootstrap interval of the reduction excludes zero",
+  "V3_no_nonsense": "no measurement makes any target clearly worse (the 90 % interval of its change excludes zero on the wrong side for none), and all four instruments together do at least as well as the best single one, within noise"
+ },
+ "output": "a ranked list for each target and a short, concrete data request (water_release/chap31_data_request.md). Nothing is sent to anyone.",
+ "limits_known_beforehand": "everything is inside the spray model and its surrogate: the ranking says what would pin down the model's inputs, not whether the model is right. The assumed accuracies are judgements; a ranking can change if, say, weight were only known to 10 %.",
+ "expectation_recorded_beforehand": "T3 drift: the track first by a wide margin, wind direction second, nothing else helps. T1 drop size: measuring it directly first; among the rest, weight first, then a second card line. T2 width elsewhere: drop size and weight about equal, the pair much better than either. Denser cards help little anywhere. V1 met, V2 met, V3 met."
+}
