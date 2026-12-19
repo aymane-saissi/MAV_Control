@@ -328,3 +328,29 @@ def test_gaussian_process_gradient_matches_the_likelihood():
     rng = np.random.default_rng(0); X = rng.random((40, 4)); g = SG.GP.__new__(SG.GP); g.X = X; g.y = rng.standard_normal(40); th = rng.normal(0, 0.4, 6)
     f, grad = g._nll_grad(th); num = np.array([(g._nll(th + 1e-5 * e) - g._nll(th - 1e-5 * e)) / 2e-5 for e in np.eye(6)])
     assert abs(f - g._nll(th)) < 1e-9 and np.allclose(grad, num, atol=1e-5)
+
+
+# ---- chapter 30-R: the repaired likelihood
+from water_release import infer_inputs_r as IR
+
+
+def test_a_card_below_detection_is_a_probability_not_a_density():
+    sh = np.array([[0.0, 0.5, 0.5]]); cards = np.array([0.0, 2.0, 2.0])
+    old, _ = IR.loglik(cards, sh, 0.5, 0.0, censor=False); new, _ = IR.loglik(cards, sh, 0.5, 0.0)
+    assert old[0] - new[0] > 1.0                                                  # the old rule rewarded the zero card with a density above 1
+    assert np.allclose(IN.loglik(cards, sh, 0.5)[0], old)                         # and with the repair off it is chapter 30's rule
+
+
+def test_background_stops_a_stray_reading_from_being_punished_without_limit():
+    sh = np.array([[0.0, 0.5, 0.5]]); cards = np.array([0.4, 2.0, 2.0])
+    assert IR.loglik(cards, sh, 0.5, 0.3)[0][0] > IR.loglik(cards, sh, 0.5, 0.0)[0][0] + 3.0
+
+
+def test_vectorised_shares_match_one_at_a_time_and_sum_to_at_most_one():
+    Q = np.linspace(-10.0, 20.0, 19); PG = np.tile(IR.with_tails(Q), (len(IR.D_GRID), len(IR.ANG_ABS), 1)); st = np.arange(-30.0, 39.1, 3.0); S_ = IR.shares_grid(PG, st)
+    assert np.allclose(S_[3, 2, 30], IR.cell_shares(PG[3, IR.IDX[2]], st, IR.SIGN[2], IR.OFF[30])) and S_.sum(-1).max() <= 1.0 + 1e-9
+
+
+def test_tempering_factor_is_the_largest_that_reaches_the_target():
+    cov = {t: (0.95 - 0.2 * t, 0.99 - 0.1 * t) for t in IR.T_GRID}
+    assert IR.choose_t(cov) == 0.3 and IR.choose_t({t: (0.5, 0.5) for t in IR.T_GRID}) == 0.1
