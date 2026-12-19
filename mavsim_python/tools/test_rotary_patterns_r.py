@@ -17,7 +17,7 @@ import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, os.fspath(ROOT)); sys.path.insert(0, os.fspath(ROOT / 'tools'))
 from water_release import physics_config as PC, wsp_cards as CARD
-from water_release.spray_boom import spray, tabulated
+from water_release.spray_boom import spray, tabulated, rosin_rammler
 from water_release.parallel import run_cases
 import test_rotary_patterns as TR
 
@@ -29,17 +29,20 @@ CDF = {}
 for r in csv.DictReader(open(WR / 'agri' / 'au5000' / 'AU5000_water_volume_cdf.csv')):
     CDF.setdefault(r['case_id'], []).append((float(r['upper_um']), float(r['cumulative_volume_pct'])))
 SPECTRA = {'M-18B': dict(primary='W72', finer='W73', finest='W74'), 'Thrush 510G': dict(primary='W78', finer='W76', coarser='W72')}
+KING = np.array([-5.0, -4.0, -3.0, -2.0, -1.0, 1.0, 2.0, 3.0, 4.0, 5.0])      # King et al. (2022): ten cages on a Thrush
 FINEST = {'M-18B': 'finest', 'Thrush 510G': 'finer'}
 # (spectrum, angle, atomizers, seed)
 VARIANTS = {'M-18B': [('primary', 7.5, 10, 1), ('primary', 7.5, 10, 2), ('primary', 0.0, 10, 1), ('primary', 15.0, 10, 1), ('finer', 7.5, 10, 1), ('finest', 7.5, 10, 1), ('finest', 15.0, 10, 1),
-                      ('primary', 7.5, 8, 1), ('primary', 7.5, 14, 1)],
+                      ('primary', 7.5, 8, 1), ('primary', 7.5, 14, 1), ('rr28c', 7.5, 10, 1), ('rr28c', 7.5, 10, 2)],
             'Thrush 510G': [('primary', 7.5, 10, 1), ('primary', 7.5, 10, 2), ('primary', 0.0, 10, 1), ('primary', 15.0, 10, 1), ('finer', 7.5, 10, 1), ('coarser', 7.5, 10, 1), ('finer', 15.0, 10, 1),
-                            ('primary', 7.5, 8, 1), ('primary', 7.5, 14, 1)]}
+                            ('primary', 7.5, 8, 1), ('primary', 7.5, 14, 1), ('rr28c', 7.5, 10, 1), ('rr28c', 7.5, 10, 2), ('primary', 7.5, 'king', 1), ('rr28c', 7.5, 'king', 1)]}
 PRIMARY = 'primary|7.5|10|1'
 KINDS = ('cov_usda', 'cov_hill', 'vol_remaining', 'vol_tracer', 'cov_legacy')
 
 
 def spectrum(case):
+    if case == 'rr28c':                                         # the assumed spectrum of chapter 28c
+        return rosin_rammler(100e-6, 320e-6)
     e = CDF[case]
     return tabulated([a for a, _ in e], [b for _, b in e])
 
@@ -51,7 +54,7 @@ def one(span, mass, U, height, wind_speed, angle_deg, case, n_units, temp_C, rh,
         return json.load(open(f))
     head, cross = wind_speed * np.cos(np.radians(angle_deg)), wind_speed * np.sin(np.radians(angle_deg)); wind = (-head, -cross)
     r = spray(U=U, height_m=height, P_pa=1.0, deflection_deg=0.0, pass_length_m=LEN, wind=wind, T_a=273.15 + temp_C, RH=rh / 100.0, wake=PC.make_model(span, mass, U, wind)[0], solids=0.03,
-              y_stop=-300.0, nozzle_y=TR.atomizers(span, n_units), span_m=0.78 * span, spectrum=spectrum(case), flow_m3s=flow_L_min / 6e4, n_drops=N, seed=seed, **PC.flight_kwargs())
+              y_stop=-300.0, nozzle_y=KING if n_units == 'king' else TR.atomizers(span, n_units), span_m=0.78 * span, spectrum=spectrum(case), flow_m3s=flow_L_min / 6e4, n_drops=N, seed=seed, **PC.flight_kwargs())
     m = (r['x_release'] >= BAND[0]) & (r['x_release'] <= BAND[1]); d = r['d_land'][m].clip(5e-6); wr, wt = r['w'][m], r['w_tracer'][m]
     edges = np.arange(-150.25, 150.3, 0.5); released = r['applied_m3'] * (BAND[1] - BAND[0]) / LEN
     W = dict(cov_usda=CARD.coverage_weight(wr, d, 'usda'), cov_hill=CARD.coverage_weight(wr, d, 'hill'), vol_remaining=wr, vol_tracer=wt, cov_legacy=wt / d)
@@ -85,7 +88,7 @@ if __name__ == '__main__':
         for spec, ang, n, seed in VARIANTS[ac]:
             keys.append(f'{pid}|{spec}|{ang:g}|{n}|{seed}')
             jobs.append(dict(span=float(p['wingspan_m']), mass=TR.MASS[ac], U=float(p['speed_km_h']) / 3.6, height=float(p['flight_height_m']) - 0.6, wind_speed=float(p['weather_wind_m_s']), angle_deg=ang,
-                             case=SPECTRA[ac][spec], n_units=n, temp_C=float(p['weather_temp_C']), rh=float(p['weather_rh_pct']), flow_L_min=float(p['flow_L_min']), seed=seed, key=keys[-1]))
+                             case=SPECTRA[ac].get(spec, spec), n_units=n, temp_C=float(p['weather_temp_C']), rh=float(p['weather_rh_pct']), flow_L_min=float(p['flow_L_min']), seed=seed, key=keys[-1]))
     print(len(jobs), 'runs', flush=True)
     runs = dict(zip(keys, run_cases(one, jobs, progress=lambda k, n: print(f'  {k}/{n}', flush=True) if k % 4 == 0 else None)))
     out = dict(plan=PLAN, model=PC.describe(), spectra={c: {k: v for k, v in spectrum(c).items() if k.startswith('Dv')} for c in ('W72', 'W73', 'W74', 'W76', 'W78')}, passes={}, runs=runs)
