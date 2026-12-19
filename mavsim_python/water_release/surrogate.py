@@ -1,4 +1,4 @@
-"""A fast surrogate of the spray model (chapter 30): Gaussian processes on the
+"""A fast surrogate of the spray model (chapter 29): Gaussian processes on the
 principal components of the deposit's quantile positions. numpy and scipy only.
 
 It copies the physics model, faults included. It is for exploring inputs

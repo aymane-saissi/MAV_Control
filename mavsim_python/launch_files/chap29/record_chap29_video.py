@@ -1,4 +1,4 @@
-"""Record the chapter 30 video: an aircraft with rotary atomizers flies one long
+"""Record the chapter 29 video: an aircraft with rotary atomizers flies one long
 pass while the conditions are changed under it (wind, drop size, angle to the
 wind, height). The band of deposit laid on the ground behind it is drawn from
 the surrogate, which answers at once; at three places the spray model itself
@@ -8,7 +8,7 @@ Everything shown is model output: the surrogate copies the spray model, and
 neither is evidence about a real field here. The scenery is invented and the
 aircraft is a schematic.
 
-usage: xvfb-run -a python launch_files/chap30/record_chap30_video.py out.mp4
+usage: xvfb-run -a python launch_files/chap29/record_chap29_video.py out.mp4
 """
 import os, sys, json, subprocess
 from pathlib import Path
@@ -27,7 +27,7 @@ import make_surrogate_runs as MR
 
 out = sys.argv[1]
 W, H, FPS = 1600, 900, 25
-D = json.load(open(ROOT / 'water_release' / 'chap30_surrogate.json')); RES = json.load(open(ROOT / 'water_release' / 'chap30_results.json'))
+D = json.load(open(ROOT / 'water_release' / 'chap29_surrogate.json')); RES = json.load(open(ROOT / 'water_release' / 'chap29_results.json'))
 SUR = SG.Surrogate.from_json(D['coverage']); BOUNDS = np.array(D['bounds']); LEV = np.array(D['levels'])
 LABELS = ['wing span', 'mass', 'airspeed', 'height', 'wind speed', 'angle to the wind', 'median drop size', 'humidity', 'temperature']
 UNITS = ['m', 'kg', 'm/s', 'm', 'm/s', '°', 'µm', '%', '°C']
@@ -113,7 +113,7 @@ def card(lines, secs):
 
 def hud(img, t, x, k_now, say, check_now):
     im = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im); j = int(np.clip(round(t / 0.2), 0, len(ts) - 1))
-    d.rounded_rectangle((14, 12, 900, 82), radius=10, fill=PANEL); d.text((28, 19), 'CHAPTER 30 · A SURROGATE OF THE SPRAY MODEL', fill='white', font=F(21, True))
+    d.rounded_rectangle((14, 12, 900, 82), radius=10, fill=PANEL); d.text((28, 19), 'CHAPTER 29 · A SURROGATE OF THE SPRAY MODEL', fill='white', font=F(21, True))
     d.text((28, 52), 'the band on the ground is predicted at once as the conditions change; the spray model would need a minute for each', fill=SOFT, font=F(13))
     x0, y0 = 14, 96; d.rounded_rectangle((x0, y0, x0 + 390, y0 + 262), radius=10, fill=PANEL); d.text((x0 + 12, y0 + 8), 'conditions (the one in yellow is being changed)', fill='white', font=F(12, True))
     for k in range(9):

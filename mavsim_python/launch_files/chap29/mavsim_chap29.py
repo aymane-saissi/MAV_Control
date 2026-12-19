@@ -1,6 +1,6 @@
 """
 mavsim_python
-    - Chapter 30: a fast surrogate of the spray model
+    - Chapter 29: a fast surrogate of the spray model
 
     Move any slider and the deposit across the flight line is redrawn at
     once: the surrogate answers in well under a millisecond where the spray
@@ -12,8 +12,8 @@ mavsim_python
 
     The surrogate is a copy of the physics model, faults included; it says
     nothing about the field. It was trained on 240 runs and judged on 60 it
-    never saw: water_release/chap30_report.md. Needs
-    water_release/chap30_surrogate.json (tools/test_surrogate.py).
+    never saw: water_release/chap29_report.md. Needs
+    water_release/chap29_surrogate.json (tools/test_surrogate.py).
 """
 import os, sys, json
 from pathlib import Path
@@ -24,7 +24,7 @@ import matplotlib.pyplot as plt
 from matplotlib.widgets import Slider, Button
 from water_release import surrogate as SG
 
-D = json.load(open(ROOT / 'water_release' / 'chap30_surrogate.json'))
+D = json.load(open(ROOT / 'water_release' / 'chap29_surrogate.json'))
 SUR = SG.Surrogate.from_json(D['coverage']); BOUNDS = D['bounds']; LEV = np.array(D['levels'])
 LABELS = ['wing span (m)', 'mass (kg)', 'airspeed (m/s)', 'height above the cards (m)', 'wind speed (m/s)', 'angle to the wind (deg)', 'median drop size (um)', 'relative humidity (%)', 'temperature (C)']
 START = [17.7, 4200, 50, 4.4, 1.1, 7.5, 200, 85, 12]

@@ -1,10 +1,10 @@
 """
 test_surrogate
-    - chapter 30: fit the surrogate on the training runs and judge it on the
+    - chapter 29: fit the surrogate on the training runs and judge it on the
       test runs, on the higher-fidelity runs of chapter 28c-R and on speed.
-      Plan: water_release/chap30_plan.json. Needs water_release/chap30_runs.json
-      (tools/make_surrogate_runs.py). Writes chap30_results.json,
-      chap30_surrogate.json (the fitted surrogate) and chap30_surrogate.png.
+      Plan: water_release/chap29_plan.json. Needs water_release/chap29_runs.json
+      (tools/make_surrogate_runs.py). Writes chap29_results.json,
+      chap29_surrogate.json (the fitted surrogate) and chap29_surrogate.png.
 
     usage: python tools/test_surrogate.py
 """
@@ -18,8 +18,8 @@ from water_release import surrogate as SG
 import test_rotary_patterns as TR
 
 WR = ROOT / 'water_release'
-PLAN = json.load(open(WR / 'chap30_plan.json')); BOUNDS = [PLAN['inputs_and_ranges'][k] for k in SG.INPUTS]
-RUNS = json.load(open(WR / 'chap30_runs.json'))
+PLAN = json.load(open(WR / 'chap29_plan.json')); BOUNDS = [PLAN['inputs_and_ranges'][k] for k in SG.INPUTS]
+RUNS = json.load(open(WR / 'chap29_runs.json'))
 get = lambda pre, k: np.array([RUNS[n][k] for n in sorted(RUNS) if n.startswith(pre)])
 Xtr, Xte = get('train', 'x'), get('test', 'x')
 
@@ -54,7 +54,7 @@ def judge(kind):
 if __name__ == '__main__':
     out = dict(plan=PLAN, n_train=len(Xtr), n_test=len(Xte), physics_seconds_mean_test=float(np.mean(get('test', 'seconds'))), physics_seconds_total=float(sum(r['seconds'] for r in RUNS.values())))
     sur, out['coverage'] = judge('q_cov'); sur_v, out['volume'] = judge('q_vol')
-    json.dump(dict(coverage=sur.to_json(), volume=sur_v.to_json(), bounds=BOUNDS, inputs=SG.INPUTS, levels=SG.LEVELS.tolist()), open(WR / 'chap30_surrogate.json', 'w'))
+    json.dump(dict(coverage=sur.to_json(), volume=sur_v.to_json(), bounds=BOUNDS, inputs=SG.INPUTS, levels=SG.LEVELS.tolist()), open(WR / 'chap29_surrogate.json', 'w'))
     # landed share, as a scalar process
     g = SG.GP((Xtr - np.array(BOUNDS)[:, 0]) / np.ptp(np.array(BOUNDS), axis=1), get('train', 'liquid_left')); m, s = g.predict((Xte - np.array(BOUNDS)[:, 0]) / np.ptp(np.array(BOUNDS), axis=1))
     out['liquid_left'] = dict(rms=float(np.sqrt(np.mean((m - get('test', 'liquid_left')) ** 2))), range=[float(get('test', 'liquid_left').min()), float(get('test', 'liquid_left').max())])
@@ -86,7 +86,7 @@ if __name__ == '__main__':
                        E4_honest_error_bars=bool(0.80 <= c['interval_90_contains'] <= 0.97), E5_better_than_simple=bool(c['rms_width_m']['surrogate'] < min(c['rms_width_m']['nearest_run'], c['rms_width_m']['ridge'])),
                        E6_higher_fidelity=bool(min(hf['1']['within_10pct'], hf['2']['within_10pct']) >= 6),
                        E7_same_conclusion=bool(abs(f['surrogate_count_within_30pct_of_cards'] - hf['1']['physics_count_within_30pct_of_cards']) <= 1), E8_speed=bool(out['speed_up'] >= 1e4))
-    json.dump(out, open(WR / 'chap30_results.json', 'w'), indent=1)
+    json.dump(out, open(WR / 'chap29_results.json', 'w'), indent=1)
     for kind in ('coverage', 'volume'):
         k = out[kind]; print(kind, {a: (round(b, 3) if isinstance(b, float) else b) for a, b in k.items() if a not in ('test', 'length_scales')}); print('   length scales', {a: round(b, 2) for a, b in k['length_scales'].items()})
     print('liquid left', out['liquid_left']); print('speed: physics %.1f s, surrogate %.2e s, x%.0f' % (out['physics_seconds_mean_test'], per, out['speed_up']))
@@ -107,4 +107,4 @@ if __name__ == '__main__':
     a = ax[3]; x = np.arange(8); a.bar(x - 0.27, cards, 0.27, color='0.8', label='cards'); a.bar(x, hf['1']['physics_w80'], 0.27, color='tab:orange', label='physics, 80,000 drops')
     a.bar(x + 0.27, w8, 0.27, color='tab:blue', label='surrogate'); a.set_xticks(x); a.set_xticklabels([i.replace('M18B_', 'M-18B ').replace('T510G_', 'Thrush ') for i in ids], rotation=30, fontsize=7)
     a.set_ylabel('W80 (m)'); a.legend(fontsize=7); a.set_title('the eight field passes of 28c-R (stain rule repaired)', fontsize=9); a.grid(alpha=.3, axis='y')
-    fig.suptitle('Chapter 30: a surrogate of the spray model against physics runs it never saw', fontsize=11); fig.tight_layout(); fig.savefig(WR / 'chap30_surrogate.png', dpi=110)
+    fig.suptitle('Chapter 29: a surrogate of the spray model against physics runs it never saw', fontsize=11); fig.tight_layout(); fig.savefig(WR / 'chap29_surrogate.png', dpi=110)

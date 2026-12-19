@@ -1,9 +1,9 @@
 """
 make_surrogate_runs
-    - chapter 30: the physics runs the surrogate is trained and tested on.
-      Plan: water_release/chap30_plan.json. Each finished run is saved in
-      water_release/chap30_runs/ (or $CHAP30_CACHE), so a restart loses
-      nothing. Writes water_release/chap30_runs.json when all are done.
+    - chapter 29: the physics runs the surrogate is trained and tested on.
+      Plan: water_release/chap29_plan.json. Each finished run is saved in
+      water_release/chap29_runs/ (or $CHAP29_CACHE), so a restart loses
+      nothing. Writes water_release/chap29_runs.json when all are done.
 
     usage: python tools/make_surrogate_runs.py
 """
@@ -18,9 +18,9 @@ from water_release.parallel import run_cases
 import test_rotary_patterns as TR
 
 WR = ROOT / 'water_release'
-PLAN = json.load(open(WR / 'chap30_plan.json'))
+PLAN = json.load(open(WR / 'chap29_plan.json'))
 BOUNDS = [PLAN['inputs_and_ranges'][k] for k in SG.INPUTS]
-CACHE = Path(os.environ.get('CHAP30_CACHE', WR / 'chap30_runs'))
+CACHE = Path(os.environ.get('CHAP29_CACHE', WR / 'chap29_runs'))
 N, LEN, BAND = 20000, 100.0, (30.0, 70.0)
 EDGES = np.arange(-200.25, 200.3, 0.5); Y = 0.5 * (EDGES[1:] + EDGES[:-1])
 
@@ -56,5 +56,5 @@ def design():
 if __name__ == '__main__':
     jobs = design(); print(len(jobs), 'runs', flush=True)
     res = run_cases(one, jobs, progress=lambda k, n: print(f'  {k}/{n}', flush=True) if k % 20 == 0 else None)
-    json.dump({j['key']: r for j, r in zip(jobs, res)}, open(WR / 'chap30_runs.json', 'w'))
+    json.dump({j['key']: r for j, r in zip(jobs, res)}, open(WR / 'chap29_runs.json', 'w'))
     print('done; mean seconds per run %.1f' % np.mean([r['seconds'] for r in res]))
