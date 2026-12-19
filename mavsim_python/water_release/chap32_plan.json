@@ -1,0 +1,28 @@
+{
+ "title": "Chapter 32: learning one aircraft's flow behaviour from its first few spray runs",
+ "written": "before any of the methods below was run on the 2024 aircraft as a learner",
+ "question": "Chapter 28b found that a flow model built on one Air Tractor 502B carried over to another for volume and steady flow but not for start-up: each aircraft's valve behaves differently. Can a model learn the new aircraft from its first one, two or three spray runs, and does a learned correction on top of the physical model do better than refitting the physical model, or than a plain table?",
+ "what_is_already_known": "An outside exploratory run in one direction (model from the 2024 aircraft, adapted on the first three runs of the 2018 aircraft, scored on its other seven): unadapted 14.04 %, physical refit 4.03 % (both reproduced here), a lookup table 3.51 %, physical model plus a learned shut-off correction 3.29 %. So that direction is not a test any more. The other direction has not been run by anyone: a model from the 2018 aircraft, adapted on the first runs of the 2024 aircraft, scored on its remaining fifty-odd windows. That is the test here. What is known of the 2024 log: a physical model fitted to all of it reaches 8.08 % (chapter 28b), which is roughly the floor.",
+ "data": "the two AT-502B recorder logs of chapter 28b (water_release/agri/chap28/), read with the rules of chapter 27c; scored rows and windows as in chapter 28b; windows that are mostly zero applied flow excluded as there.",
+ "methods": {
+  "M0_prior": "the physical model of chapter 28b with the parameters fitted to the other aircraft, unchanged",
+  "M1_gain": "M0 with its gain refitted on the calibration windows (one number): ordinary calibration",
+  "M2_refit": "all six physical parameters refitted on the calibration windows, starting from M0",
+  "M3_table": "no physics: the mean of applied over required flow in bins of time since the spray was switched on (edges 0.05, 0.15, 0.3, 0.5, 0.8, 1.2, 2 s; one steady value beyond) and since it was switched off (same edges; zero beyond 2 s), from the calibration windows. An empty bin falls back to M1.",
+  "M4_learned_alone": "no physics: kernel ridge regression of applied over required flow against time since switch-on, and another against time since switch-off; a steady value beyond 2 s",
+  "M5_hybrid": "M1, plus kernel ridge regression of what M1 leaves over (as a fraction of required flow), separately for start-up and for shut-off. Run three ways: both corrections, shut-off only, start-up only.",
+  "kernel_ridge_settings": "squared-exponential kernel in time. Length scale from 0.1, 0.2, 0.4, 0.8 s and ridge from 0.001, 0.01, 0.1, chosen by leaving one calibration window out in turn; with a single calibration window, 0.2 s and 0.01."
+ },
+ "protocol": "calibration windows are the first k non-excluded windows of the learner's log, k = 1, 2, 3; evaluation is on all its later windows, never used for fitting or for any choice. Primary: k = 3. Errors as in chapter 28b: RMS over the scored rows as a percentage of steady flow; volume per window and in total; start-up and shut-off separately. Intervals by resampling the evaluation windows 2000 times.",
+ "pass_marks_2018_model_learning_the_2024_aircraft": {
+  "F1_learning_helps": "at k = 3, every adapted method (M1 to M5) has a lower RMS error than M0",
+  "F2_hybrid_beats_refit": "at k = 3, M5 with both corrections has a lower RMS error than M2, and the 90 % interval of the difference excludes zero",
+  "F3_hybrid_no_worse_than_a_table": "at k = 3, M5 with both corrections has an RMS error no higher than M3",
+  "F4_volume_kept": "the method with the lowest RMS error at k = 3 has total volume within 1 % and mean absolute volume error per window within 2 %",
+  "F5_one_run_is_nearly_enough": "M5 with both corrections at k = 1 has an RMS error no more than 1.5 times its own at k = 3",
+  "F6_coarser_recording": "with every second row of the log removed (rows about 0.4 s apart, the switch rows kept), M5 with both corrections still beats M2, and its RMS error is no more than 1.5 times its own on the full log"
+ },
+ "also_reported": "the same table in the other direction (2024 model learning the 2018 aircraft), labelled as already seen; which correction, start-up or shut-off, carries the gain; the cost in volume error of each method.",
+ "not_tested": "anything on the ground; a prescription change (the logs have none); the meter itself; whether what is learned on one flight holds on another day. The applied channel is the recorder's own.",
+ "expectation_recorded_beforehand": "F1 met. F4 met. F5 met. F6 met. F2: the hybrid will be better than the refit by a small margin, perhaps half a point; whether the interval excludes zero is uncertain, more likely yes with fifty windows. F3 doubtful: a plain table is hard to beat when the behaviour is simply a function of time since the switch; expected about equal, could fall either side. M0 on the 2024 aircraft about 10 to 12 %, adapted methods 8 to 9 %."
+}
