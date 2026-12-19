@@ -1,0 +1,24 @@
+{
+ "title": "Chapter 30: estimating the inputs nobody recorded for the eight field passes",
+ "written": "before any estimate was computed",
+ "question": "The paper behind chapters 28c and 28c-R does not give the drop sizes, the exact angle between flight and wind, or where the aircraft flew relative to the middle card. Given the cards, what can be said about each, and with what uncertainty? And does estimating them from some passes help predict another?",
+ "not_blind": "every card reading has been seen and compared with the model in two earlier chapters. What has not been computed: any estimate of these inputs, and any prediction of one pass from the others.",
+ "tools": "the surrogate of chapter 29 stands in for the spray model (card coverage, USDA-ARS stain rule). So every estimate is conditional on the spray model being right, and on the surrogate's family: ten heads, one shape of drop-size spectrum, flight within 15 degrees of the wind.",
+ "unknowns_and_priors": {
+  "median_drop_size_um": "one value per aircraft, shared by its four passes (same atomizers and settings). Prior: uniform from 100 to 300.",
+  "signed_angle_deg": "one per pass: angle between flight and wind, positive when the crosswind carries towards positive card positions. Prior: uniform from -15 to 15, the paper's statement.",
+  "flight_line_offset_m": "one per pass: how far the aircraft's track lay from the middle card. Prior: normal, mean 0, standard deviation 5 m, cut at 20 m either way.",
+  "card_scatter": "card-to-card scatter as a fraction of the expected reading, one value overall. Prior: uniform over 0.3, 0.4, ..., 1.0. A floor of 0.1 % coverage is added for reading resolution.",
+  "amount": "the overall level of coverage is not predicted by the surrogate; for each trial setting it is set to the value that fits best."
+ },
+ "known_inputs": "wing span, speed, height, wind speed, humidity, temperature as printed; mass as assumed in 28c (4200 and 3500 kg), with 3600/4800 and 3000/4000 kg run as a sensitivity.",
+ "method": "water_release/infer_inputs.py. For a trial drop size, angle and offset the surrogate gives the share of coverage expected on each 3 m card cell; the cards are taken to scatter about that with a normal error whose size grows with the expected reading. Everything is evaluated on a grid (drop size 41 values, angle 61, offset 81, scatter 8), so no sampler has to converge. Given the drop size the passes are independent; the posterior for an aircraft's drop size multiplies its passes.",
+ "pass_marks": {
+  "B1_method_recovers_known_inputs": "synthetic cards are made from the 60 test runs of the spray model itself (not the surrogate), each with a hidden drop size, angle sign and offset, 24 cards, scatter 0.5. Estimating each pass alone: the true drop size lies inside the 90 % interval in 80 to 100 % of the 60, and the true centre of the pattern likewise.",
+  "B2_predicts_a_pass_it_did_not_use": "for each real pass, the drop size is estimated from the other three passes of the same aircraft only; the width (W80) that a card line would then show is predicted, card scatter included. The measured W80 lies inside the 90 % predictive interval on at least 6 of the 8 passes.",
+  "B3_better_than_an_assumed_spectrum": "the median error of those eight leave-one-out width predictions (predictive median against measured) is no larger than the median error of the repair-only case of 28c-R, which assumed 200 um (computed the same way from that chapter's stored results).",
+  "B4_cards_fit_the_estimate": "with all four passes of an aircraft used, at least 80 % of all card readings lie inside their 90 % predictive intervals."
+ },
+ "reported_without_a_mark": "the posterior for each aircraft's drop size against the measured wind-tunnel cases of 28c-R; how much each posterior is narrower than its prior; angle and offset per pass, and the fact that these two trade against each other; whether the offsets needed are ordinary (a few metres) or not; the sensitivity to mass; the estimate repeated with draws from the surrogate's own error.",
+ "expectation_recorded_beforehand": "B1 met for the centre; for drop size met but with wide intervals (100 um or more from one card line). B4 met. B2 met on 6 or 7 of 8, with wide intervals. B3 doubtful: with three passes the drop size will be poorly pinned, so the gain over simply assuming 200 um may be nil. Drop size for the M-18B near 200 um; for the Thrush coarser than its nearest wind-tunnel case (111 um), probably 170 to 250. Angle and offset cannot be separated; their sum (the shift) will be well determined. Offsets of 5 to 15 m will be needed on the M-18B passes 2 to 4, which is more than a 5 m prior likes."
+}
