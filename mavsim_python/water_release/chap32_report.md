@@ -109,7 +109,7 @@ total, including the unadapted model (+1.1 %). The learned methods do
 not conserve volume any better than the physical ones, and the hybrid
 is the worst of them (+1.9 %). F4 fails on this.
 
-**Coarser recording** costs every method about 1.8 points (rows 0.4 s
+**Coarser recording** costs every method 1.6 to 2.1 points (rows 0.4 s
 apart instead of 0.2 s) and changes no ordering that matters.
 
 ## Expectations recorded beforehand

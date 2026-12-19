@@ -202,9 +202,15 @@ Next
     simulation. A short data request is drafted, not sent.
     Report: water_release/chap31_report.md.
 
---  Flow learning on the AT-502B logs (side chapter, to do)
-    Corrections learned from one to three calibration intervals; needs a
-    second independent flight to show more than 28b already does.
+32  Learning an aircraft's flow from its first spray runs (done)
+    The 2024 AT-502B learned from its first one to three spray windows,
+    starting from the 2018 aircraft's model; scored on fifty later
+    windows. Six marks, three met. Error falls from 12.0 % to 8.5-8.7 %
+    after three runs whichever full method is used (physical refit,
+    table, learned alone, hybrid); the hybrid does not beat the physical
+    refit, and every method over-predicts volume by 1.2 to 1.9 %. An
+    earlier exploratory ranking on seven windows of the other aircraft
+    is not supported. Report: water_release/chap32_report.md.
 
 28d Blind end-to-end validation (waiting for data)
     Needs matched flight, controller, weather and collector records with

@@ -86,8 +86,9 @@ def predicted_flow(T):
 
 
 class SprayReplayViewer:
-    def __init__(self, app, name, size=(1600, 900), plane_scale=2.0, plots=True, flow_window_s=None, view_only=False):
-        """view_only=True: the 3D view alone, at exactly `size` (used to record videos)"""
+    def __init__(self, app, name, size=(1600, 900), plane_scale=2.0, plots=True, flow_window_s=None, view_only=False, pred=None, pred_label=None, other=None, other_label=None):
+        """view_only=True: the 3D view alone, at exactly `size` (used to record videos).
+        pred: a predicted flow for every row of the track, in place of the frozen model of chapter 28b; other: a second one to compare (chapter 32)."""
         self.app, self.name = app, name
         for prog in gl.shaders.Shaders:            # a second viewer has a new GL context: its shader programs must be compiled afresh
             prog.prog = None
@@ -96,7 +97,8 @@ class SprayReplayViewer:
         label, span = AIRCRAFT[name]
         self.span, self.plane_scale = span, plane_scale
         self.phi, self.theta, self.psi = attitude(T)
-        self.pred = predicted_flow(T) if 'applied' in T else None
+        self.pred = (np.asarray(pred, float) if pred is not None else predicted_flow(T)) if 'applied' in T else None
+        self.other = None if other is None else np.asarray(other, float)
         self.window = pg.QtWidgets.QWidget()
         self.window.setWindowTitle(f'Chapter 28 - real spray flight replay: {label}')
         self.window.resize(*size)
@@ -161,7 +163,9 @@ class SprayReplayViewer:
             if self.pred is not None:
                 p = plot('boom flow', 'L/min', (0, 520))
                 self.curves['required'] = p.plot(pen=pg.mkPen((170, 175, 180), width=1), name='asked for')
-                self.curves['pred'] = p.plot(pen=pg.mkPen((90, 170, 255), width=2), name='model frozen on the 2024 aircraft')
+                if self.other is not None:
+                    self.curves['other'] = p.plot(pen=pg.mkPen((255, 120, 120), width=1.5), name=other_label or 'comparison')
+                self.curves['pred'] = p.plot(pen=pg.mkPen((90, 170, 255), width=2), name=pred_label or 'model frozen on the 2024 aircraft')
                 self.curves['applied'] = p.plot(pen=None, symbol='o', symbolSize=5, symbolBrush=(255, 210, 100), name='reported by the recorder')
                 p = plot('model minus reported', 'L/min', (-200, 200))
                 self.curves['err'] = p.plot(pen=pg.mkPen((255, 120, 120), width=1.5), name='error')
@@ -219,6 +223,7 @@ class SprayReplayViewer:
             if self.pred is not None:
                 self.curves['required'].setData(x, T['required'][m]); self.curves['applied'].setData(x, T['applied'][m])
                 self.curves['pred'].setData(x, self.pred[m]); self.curves['err'].setData(x, (self.pred - T['applied'])[m])
+                if self.other is not None: self.curves['other'].setData(x, self.other[m])
             else:
                 self.curves['on'].setData(x, T['on'][m])
         return i, on

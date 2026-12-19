@@ -1,0 +1,35 @@
+What it is
+  Learning one aircraft's boom-flow behaviour from its first one to three
+  spray runs (water_release/flow_learning.py): refitting the physical
+  model of chapter 28b, a plain table, kernel ridge regression alone, and
+  a hybrid of physics plus a learned correction. Tested on the 2024 Air
+  Tractor 502B, starting from the 2018 aircraft's model.
+
+Run the demo
+  python launch_files/chap32/mavsim_chap32.py
+  At the top of the file: METHOD, CALIBRATION_RUNS, REPLAY_SPEED,
+  FOLLOW_AIRCRAFT. The 2024 aircraft replayed in the 3D world from just
+  after its calibration runs. Right: flow asked for, reported, the other
+  aircraft's model unchanged (red) and the learned model (blue).
+
+Run the test (about a minute)
+  python tools/test_flow_learning.py
+  Plan, frozen beforehand: water_release/chap32_plan.json
+  Writes chap32_results.json and chap32_flow_learning.png.
+  Six marks, three met. After three runs the error on fifty unseen windows
+  falls from 12.0 % to 8.5-8.7 % whichever full method is used. Not met:
+  refitting the gain alone did not help; the hybrid did not beat the
+  physical refit (8.67 against 8.54 %); the best method over-predicts
+  volume by 1.3 %. Met: hybrid no worse than a table; one run is nearly
+  enough; the result holds with rows twice as far apart.
+
+What to use
+  Refit the physical model. It is as accurate as anything else here and
+  its six numbers have meanings.
+
+Record the video
+  xvfb-run -a python launch_files/chap32/record_chap32_video.py out.mp4
+  The result is chap32_flow_learning.mp4 at the top of the repository.
+
+Report
+  water_release/chap32_report.md
