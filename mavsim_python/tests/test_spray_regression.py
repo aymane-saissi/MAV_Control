@@ -294,3 +294,37 @@ def test_thinning_keeps_the_switch_rows():
     log, _ = _toy_log(0.1); th = LE.thin(log)
     assert len(th['t']) < 0.6 * len(log['t']) and len(FM.windows(th)) == len(FM.windows(log))
     assert [w['events'] for w in FM.windows(th)] == [w['events'] for w in FM.windows(log)]
+
+
+# ---- chapter 33: the wider family and the unsupported-input check
+def test_family_spectrum_has_the_median_and_spread_asked_for():
+    s = SG.spectrum(180.0, 2.7)
+    assert abs(s['Dv50'] * 1e6 - 180.0) < 1e-6 and abs(s['Dv90'] / s['Dv10'] - 2.7) < 1e-9
+
+
+def test_a_family_curve_is_described_as_itself_and_a_two_humped_one_is_not():
+    s = SG.spectrum(150.0, 3.0); d = np.linspace(25, 600, 60); c = 100 * (1 - np.exp(-(d * 1e-6 / s['X']) ** s['q']))
+    got = SG.describe_spectrum(d, c)
+    assert abs(got['median_um'] - 150.0) < 3 and abs(got['spread'] - 3.0) < 0.1 and got['mismatch'] < 0.03
+    two = 50 * (d > 60) + 50 * (d > 400)                                         # half the volume near 60 um, half near 400 um
+    assert SG.describe_spectrum(d, two)['mismatch'] > 0.10
+
+
+def test_head_positions_reduce_to_the_layout_of_chapter_29():
+    half = np.linspace(0.12, 0.78, 5) * 17.7 / 2
+    assert np.allclose(SG.head_positions(17.7, 10, 0.78), np.concatenate((-half[::-1], half)))
+    assert len(SG.head_positions(14.5, 14, 0.9)) == 14 and abs(SG.head_positions(14.5, 14, 0.9).max() - 0.9 * 7.25) < 1e-9
+
+
+def test_unsupported_names_the_input_that_is_outside():
+    B = [[0, 1]] * 12; x = [0.5] * 12
+    assert SG.unsupported(x, B) == []
+    x[6] = 1.3; why = SG.unsupported(x, B)
+    assert len(why) == 1 and 'median_drop_size_um' in why[0]
+    assert len(SG.unsupported([0.5] * 12, B, spectrum_mismatch=0.2)) == 1
+
+
+def test_gaussian_process_gradient_matches_the_likelihood():
+    rng = np.random.default_rng(0); X = rng.random((40, 4)); g = SG.GP.__new__(SG.GP); g.X = X; g.y = rng.standard_normal(40); th = rng.normal(0, 0.4, 6)
+    f, grad = g._nll_grad(th); num = np.array([(g._nll(th + 1e-5 * e) - g._nll(th - 1e-5 * e)) / 2e-5 for e in np.eye(6)])
+    assert abs(f - g._nll(th)) < 1e-9 and np.allclose(grad, num, atol=1e-5)
