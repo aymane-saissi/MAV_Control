@@ -825,6 +825,50 @@
   "pass": {
    "F1_a_common_shift_moves_the_map_but_not_the_amounts": false,
    "F2_recording_wind_and_nozzles_doubles_what_is_settled": true
+  },
+  "added_afterwards_everything_recorded_and_no_sideways_allowance": {
+   "by_truth": {
+    "1.5 m/s along the lanes": {
+     "settled_share": 0.811373092926491,
+     "settled_as": {
+      "under": 0.028191940206503313,
+      "as_asked": 0.7770168747110495,
+      "over": 0.006164278008938203
+     },
+     "share_under": [
+      0.06409982277700724,
+      0.08525003852673756,
+      0.11196640468485128
+     ]
+    },
+    "3 m/s at 45 degrees": {
+     "settled_share": 0.8046212821698259,
+     "settled_as": {
+      "under": 0.06929033749422099,
+      "as_asked": 0.7287332408691632,
+      "over": 0.00659770380644167
+     },
+     "share_under": [
+      0.0849283402681461,
+      0.14298717059639388,
+      0.18525003852673758
+     ]
+    },
+    "5 m/s across the lanes": {
+     "settled_share": 0.7923986746802281,
+     "settled_as": {
+      "under": 0.10704654029896749,
+      "as_asked": 0.6796694405917707,
+      "over": 0.005682693789489906
+     },
+     "share_under": [
+      0.1662313145322854,
+      0.19522942672214516,
+      0.2280821390044691
+     ]
+    }
+   },
+   "mean": 0.8027976832588483
   }
  }
 }
