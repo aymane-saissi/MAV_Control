@@ -1,0 +1,2239 @@
+{
+ "plan": {
+  "title": "Chapter 32-R: learning an aircraft's flow from its first spray runs, rerun on consistent windows, with a volume constraint and robustness checks",
+  "written": "before any of the new comparisons below was run. Chapter 32's own results had been seen, and one repeat of its one-, two- and three-run comparison on the same 50 windows (physical refit 9.60, 9.16, 8.54 %; hybrid 10.15, 8.80, 8.67 %), which is therefore not a test here.",
+  "why": "A review of chapter 32 found that its comparison between one, two and three calibration runs was scored on 52, 51 and 50 windows; that every method over-predicted volume by 1.2 to 1.9 % (mark F4 not met) without a reason being found; and that its conclusion rests on one choice of calibration runs (the first three). The verdicts of chapter 32 stand; this chapter does not replace them.",
+  "data": "as chapter 32: the 2024 AT-502B recorder log as learner (53 usable spray windows), starting from the model fitted to the 2018 aircraft. Methods M0 to M5 exactly as in water_release/flow_learning.py, unchanged.",
+  "parts": {
+   "A_consistent_windows": "calibration on the first k windows, k = 1 to 8, every k scored on the same 45 windows (the 9th onwards).",
+   "B_volume": "a volume-matched version of every method: after fitting, its prediction is multiplied by one number, the ratio of reported volume to predicted volume over the calibration windows. Calibration on the first three windows, scored on the 50 after them. Also reported: the volume error split into start-up (first 2 s after switch-on), steady, and shut-off rows; and the volume error of each evaluation window against its position in the flight, with the slope of a straight line through it.",
+   "C_which_runs": "the last 25 usable windows are set aside as one fixed evaluation set. Calibration is on each of nine separate triples of consecutive windows taken from the first 27 (windows 1-3, 4-6, ... 25-27). Every method is fitted on each triple and scored on the fixed 25.",
+   "D_coarser_recording": "the log with only every third row kept (rows about 0.6 s apart, the switch rows kept), calibration on the first three windows, scored on the 50 after them, beside every second row (chapter 32) and the full log."
+  },
+  "pass_marks": {
+   "G1_three_runs_are_enough": "part A: the physical refit (M2) at k = 3 is within 0.5 points of its own error at k = 8, and its error never rises by more than 0.3 points from one k to the next.",
+   "G2_volume_can_be_kept": "part B: the volume-matched physical refit has total volume within 1 % and mean absolute volume error per window within 2 %, and an RMS error no more than 0.2 points above the unmatched refit.",
+   "G3_not_an_accident_of_the_first_three_runs": "part C: over the nine triples, the worst RMS error of M2 on the fixed 25 windows is within 1.5 points of its best.",
+   "G4_no_method_beats_the_physical_refit": "part C: none of M3, M4, M5 has a lower RMS error than M2 on 8 or 9 of the nine triples, and M2's mean error over the triples is within 0.3 points of the best method's mean.",
+   "G5_coarser_still": "part D: with every third row, M2's RMS error is no more than 1.5 times its error on the full log."
+  },
+  "reported_without_a_mark": "all methods in every part; 90 % intervals for hybrid minus refit by resampling evaluation windows; the 2018 aircraft as learner (ten usable windows, already seen in chapter 32) for part A with k = 1 to 3 on its common seven windows.",
+  "not_tested": "as chapter 32: nothing on the ground, no prescription change, the applied channel is the recorder's own, one flight per aircraft.",
+  "expectation_recorded_beforehand": "G1 met: the curve flattens after three runs, near 8.3 to 8.6 %; a small rise somewhere is possible but under 0.3. G2 doubtful, more likely not met: refitting the gain made the volume error larger in chapter 32 (1.07 to 1.54 %), which suggests the first windows report relatively more flow than later ones, so matching volume on them will not remove the excess; I expect the per-window volume error to show a downward slope through the flight. Most of the excess volume will be in the shut-off rows. G3 doubtful: I expect M2 between about 8 and 10.5 % across triples, a spread of 1.5 to 2.5 points. G4 met. G5 doubtful: every second row cost 1.9 points; every third may reach 12 to 13 %, close to the 12.8 % limit."
+ },
+ "A_consistent_windows": {
+  "n_eval_windows": 45,
+  "by_k": {
+   "1": {
+    "scores": {
+     "M0_prior": {
+      "rms_pct": 12.086843388361963,
+      "rms_startup_pct": 32.345904758036305,
+      "rms_shutoff_pct": 22.875902503146055,
+      "volume_total_pct": 1.1363375227612327,
+      "volume_window_mean_abs_pct": 1.5218084154272236,
+      "steady_flow": 370.93006409762046
+     },
+     "M1_gain": {
+      "rms_pct": 12.124385977297203,
+      "rms_startup_pct": 32.23208984870658,
+      "rms_shutoff_pct": 23.041217479513097,
+      "volume_total_pct": 1.5600816382907556,
+      "volume_window_mean_abs_pct": 1.814336654051926,
+      "steady_flow": 370.93006409762046
+     },
+     "M2_refit": {
+      "rms_pct": 9.65818014805781,
+      "rms_startup_pct": 25.350705438071046,
+      "rms_shutoff_pct": 16.715369026579026,
+      "volume_total_pct": 1.4569725138049439,
+      "volume_window_mean_abs_pct": 1.7616175475539662,
+      "steady_flow": 370.93006409762046
+     },
+     "M3_table": {
+      "rms_pct": 11.093906089578631,
+      "rms_startup_pct": 31.69164478604061,
+      "rms_shutoff_pct": 16.889777237352252,
+      "volume_total_pct": 0.7602076945617542,
+      "volume_window_mean_abs_pct": 1.3891849490881614,
+      "steady_flow": 370.93006409762046
+     },
+     "M4_learned_alone": {
+      "rms_pct": 10.18149452680193,
+      "rms_startup_pct": 28.003901959745434,
+      "rms_shutoff_pct": 15.46949825364474,
+      "volume_total_pct": 1.2971538400741167,
+      "volume_window_mean_abs_pct": 1.615068295500961,
+      "steady_flow": 370.93006409762046
+     },
+     "M5_hybrid": {
+      "rms_pct": 10.21068268526304,
+      "rms_startup_pct": 28.34737404591543,
+      "rms_shutoff_pct": 15.604494418733566,
+      "volume_total_pct": 1.805555257455671,
+      "volume_window_mean_abs_pct": 1.9691564063760671,
+      "steady_flow": 370.93006409762046
+     }
+    },
+    "hybrid_minus_refit_90": [
+     0.32926814797133336,
+     0.8181057000400344
+    ]
+   },
+   "2": {
+    "scores": {
+     "M0_prior": {
+      "rms_pct": 12.086843388361963,
+      "rms_startup_pct": 32.345904758036305,
+      "rms_shutoff_pct": 22.875902503146055,
+      "volume_total_pct": 1.1363375227612327,
+      "volume_window_mean_abs_pct": 1.5218084154272236,
+      "steady_flow": 370.93006409762046
+     },
+     "M1_gain": {
+      "rms_pct": 12.117676476672132,
+      "rms_startup_pct": 32.24967993475865,
+      "rms_shutoff_pct": 23.0153091339773,
+      "volume_total_pct": 1.494005127509146,
+      "volume_window_mean_abs_pct": 1.768336076172087,
+      "steady_flow": 370.93006409762046
+     },
+     "M2_refit": {
+      "rms_pct": 9.24792386348135,
+      "rms_startup_pct": 23.558565515181748,
+      "rms_shutoff_pct": 16.51884062576164,
+      "volume_total_pct": 1.2979655521517586,
+      "volume_window_mean_abs_pct": 1.6456751576723785,
+      "steady_flow": 370.93006409762046
+     },
+     "M3_table": {
+      "rms_pct": 9.347906873301348,
+      "rms_startup_pct": 23.681643907004016,
+      "rms_shutoff_pct": 17.003792832297037,
+      "volume_total_pct": 1.3471941080007932,
+      "volume_window_mean_abs_pct": 1.6682267820144332,
+      "steady_flow": 370.93006409762046
+     },
+     "M4_learned_alone": {
+      "rms_pct": 8.666150746025297,
+      "rms_startup_pct": 20.85579571019283,
+      "rms_shutoff_pct": 16.034416769037712,
+      "volume_total_pct": 1.3966436735505239,
+      "volume_window_mean_abs_pct": 1.7089134055874433,
+      "steady_flow": 370.93006409762046
+     },
+     "M5_hybrid": {
+      "rms_pct": 8.881099997181474,
+      "rms_startup_pct": 21.590262661175984,
+      "rms_shutoff_pct": 16.213179755980985,
+      "volume_total_pct": 1.8898050448871606,
+      "volume_window_mean_abs_pct": 2.07564891162303,
+      "steady_flow": 370.93006409762046
+     }
+    },
+    "hybrid_minus_refit_90": [
+     -0.797121316360067,
+     0.02734500016759996
+    ]
+   },
+   "3": {
+    "scores": {
+     "M0_prior": {
+      "rms_pct": 12.086843388361963,
+      "rms_startup_pct": 32.345904758036305,
+      "rms_shutoff_pct": 22.875902503146055,
+      "volume_total_pct": 1.1363375227612327,
+      "volume_window_mean_abs_pct": 1.5218084154272236,
+      "steady_flow": 370.93006409762046
+     },
+     "M1_gain": {
+      "rms_pct": 12.128832260971524,
+      "rms_startup_pct": 32.22089519196596,
+      "rms_shutoff_pct": 23.057775946523567,
+      "volume_total_pct": 1.6022487576560218,
+      "volume_window_mean_abs_pct": 1.843692197124402,
+      "steady_flow": 370.93006409762046
+     },
+     "M2_refit": {
+      "rms_pct": 8.635370286391023,
+      "rms_startup_pct": 20.668314624986476,
+      "rms_shutoff_pct": 16.325291181400708,
+      "volume_total_pct": 1.2144232902907337,
+      "volume_window_mean_abs_pct": 1.6056085505451587,
+      "steady_flow": 370.93006409762046
+     },
+     "M3_table": {
+      "rms_pct": 8.780020120590963,
+      "rms_startup_pct": 21.020973543278057,
+      "rms_shutoff_pct": 16.76135962062833,
+      "volume_total_pct": 1.3128111773655915,
+      "volume_window_mean_abs_pct": 1.6404626996038716,
+      "steady_flow": 370.93006409762046
+     },
+     "M4_learned_alone": {
+      "rms_pct": 8.572241070503443,
+      "rms_startup_pct": 20.7252951649644,
+      "rms_shutoff_pct": 15.696797878392426,
+      "volume_total_pct": 1.334995874761491,
+      "volume_window_mean_abs_pct": 1.6583430740879999,
+      "steady_flow": 370.93006409762046
+     },
+     "M5_hybrid": {
+      "rms_pct": 8.753340276988288,
+      "rms_startup_pct": 21.230369496700806,
+      "rms_shutoff_pct": 15.800345310665529,
+      "volume_total_pct": 1.9582941124897335,
+      "volume_window_mean_abs_pct": 2.1211303705299493,
+      "steady_flow": 370.93006409762046
+     }
+    },
+    "hybrid_minus_refit_90": [
+     -0.09282369097372158,
+     0.31414247118860755
+    ]
+   },
+   "4": {
+    "scores": {
+     "M0_prior": {
+      "rms_pct": 12.086843388361963,
+      "rms_startup_pct": 32.345904758036305,
+      "rms_shutoff_pct": 22.875902503146055,
+      "volume_total_pct": 1.1363375227612327,
+      "volume_window_mean_abs_pct": 1.5218084154272236,
+      "steady_flow": 370.93006409762046
+     },
+     "M1_gain": {
+      "rms_pct": 12.10215442279033,
+      "rms_startup_pct": 32.294308024444966,
+      "rms_shutoff_pct": 22.950170990635414,
+      "volume_total_pct": 1.327334845664474,
+      "volume_window_mean_abs_pct": 1.6523049905479301,
+      "steady_flow": 370.93006409762046
+     },
+     "M2_refit": {
+      "rms_pct": 8.886749786927977,
+      "rms_startup_pct": 21.97443440105307,
+      "rms_shutoff_pct": 16.376536381537697,
+      "volume_total_pct": 1.3523806335494326,
+      "volume_window_mean_abs_pct": 1.7208384690495842,
+      "steady_flow": 370.93006409762046
+     },
+     "M3_table": {
+      "rms_pct": 9.058680605689794,
+      "rms_startup_pct": 22.49861463959776,
+      "rms_shutoff_pct": 16.77727684175453,
+      "volume_total_pct": 1.5499114272827796,
+      "volume_window_mean_abs_pct": 1.852684787431377,
+      "steady_flow": 370.93006409762046
+     },
+     "M4_learned_alone": {
+      "rms_pct": 8.674587083394334,
+      "rms_startup_pct": 21.26076395739696,
+      "rms_shutoff_pct": 15.798153049546713,
+      "volume_total_pct": 1.5067795827781616,
+      "volume_window_mean_abs_pct": 1.8135033004861536,
+      "steady_flow": 370.93006409762046
+     },
+     "M5_hybrid": {
+      "rms_pct": 8.774434578454999,
+      "rms_startup_pct": 21.516804348408023,
+      "rms_shutoff_pct": 15.889779399582839,
+      "volume_total_pct": 2.009315200138828,
+      "volume_window_mean_abs_pct": 2.2017786947821043,
+      "steady_flow": 370.93006409762046
+     }
+    },
+    "hybrid_minus_refit_90": [
+     -0.2602011370012329,
+     0.027959690430318433
+    ]
+   },
+   "5": {
+    "scores": {
+     "M0_prior": {
+      "rms_pct": 12.086843388361963,
+      "rms_startup_pct": 32.345904758036305,
+      "rms_shutoff_pct": 22.875902503146055,
+      "volume_total_pct": 1.1363375227612327,
+      "volume_window_mean_abs_pct": 1.5218084154272236,
+      "steady_flow": 370.93006409762046
+     },
+     "M1_gain": {
+      "rms_pct": 12.109098454950919,
+      "rms_startup_pct": 32.27357825801146,
+      "rms_shutoff_pct": 22.98032245351238,
+      "volume_total_pct": 1.404581140512784,
+      "volume_window_mean_abs_pct": 1.7060816527848637,
+      "steady_flow": 370.93006409762046
+     },
+     "M2_refit": {
+      "rms_pct": 8.613947096039166,
+      "rms_startup_pct": 20.64694307373056,
+      "rms_shutoff_pct": 16.291412204177853,
+      "volume_total_pct": 1.17028931223766,
+      "volume_window_mean_abs_pct": 1.580703163756966,
+      "steady_flow": 370.93006409762046
+     },
+     "M3_table": {
+      "rms_pct": 8.80941305883877,
+      "rms_startup_pct": 21.419800284858454,
+      "rms_shutoff_pct": 16.536590463812875,
+      "volume_total_pct": 1.4213861618766588,
+      "volume_window_mean_abs_pct": 1.7262468159016158,
+      "steady_flow": 370.93006409762046
+     },
+     "M4_learned_alone": {
+      "rms_pct": 8.5416735482966,
+      "rms_startup_pct": 20.713574005441117,
+      "rms_shutoff_pct": 15.632235207176066,
+      "volume_total_pct": 1.3452721864567696,
+      "volume_window_mean_abs_pct": 1.6791849512797035,
+      "steady_flow": 370.93006409762046
+     },
+     "M5_hybrid": {
+      "rms_pct": 8.690078131473772,
+      "rms_startup_pct": 21.105964595561844,
+      "rms_shutoff_pct": 15.711534415733823,
+      "volume_total_pct": 1.911807217554773,
+      "volume_window_mean_abs_pct": 2.0988088729039203,
+      "steady_flow": 370.93006409762046
+     }
+    },
+    "hybrid_minus_refit_90": [
+     -0.09526876052454099,
+     0.24670442340462898
+    ]
+   },
+   "6": {
+    "scores": {
+     "M0_prior": {
+      "rms_pct": 12.086843388361963,
+      "rms_startup_pct": 32.345904758036305,
+      "rms_shutoff_pct": 22.875902503146055,
+      "volume_total_pct": 1.1363375227612327,
+      "volume_window_mean_abs_pct": 1.5218084154272236,
+      "steady_flow": 370.93006409762046
+     },
+     "M1_gain": {
+      "rms_pct": 12.07710792328922,
+      "rms_startup_pct": 32.38489275992847,
+      "rms_shutoff_pct": 22.82050583111232,
+      "volume_total_pct": 0.9931881664243525,
+      "volume_window_mean_abs_pct": 1.4429949527093275,
+      "steady_flow": 370.93006409762046
+     },
+     "M2_refit": {
+      "rms_pct": 8.554152153619908,
+      "rms_startup_pct": 20.55919796614826,
+      "rms_shutoff_pct": 16.14289131904146,
+      "volume_total_pct": 0.6316331653529961,
+      "volume_window_mean_abs_pct": 1.3634906960627329,
+      "steady_flow": 370.93006409762046
+     },
+     "M3_table": {
+      "rms_pct": 8.460269894792933,
+      "rms_startup_pct": 21.094836274692266,
+      "rms_shutoff_pct": 14.633914112153962,
+      "volume_total_pct": 1.0720386929096826,
+      "volume_window_mean_abs_pct": 1.4568868611064016,
+      "steady_flow": 370.93006409762046
+     },
+     "M4_learned_alone": {
+      "rms_pct": 8.2103910492567,
+      "rms_startup_pct": 20.587362824186556,
+      "rms_shutoff_pct": 13.528218051322566,
+      "volume_total_pct": 0.9919316528561151,
+      "volume_window_mean_abs_pct": 1.4219412959543447,
+      "steady_flow": 370.93006409762046
+     },
+     "M5_hybrid": {
+      "rms_pct": 8.22796680310729,
+      "rms_startup_pct": 20.60053985852401,
+      "rms_shutoff_pct": 13.600838129572937,
+      "volume_total_pct": 1.1846530001722755,
+      "volume_window_mean_abs_pct": 1.5331865966714735,
+      "steady_flow": 370.93006409762046
+     }
+    },
+    "hybrid_minus_refit_90": [
+     -0.4903572099153799,
+     -0.1764911912858542
+    ]
+   },
+   "7": {
+    "scores": {
+     "M0_prior": {
+      "rms_pct": 12.086843388361963,
+      "rms_startup_pct": 32.345904758036305,
+      "rms_shutoff_pct": 22.875902503146055,
+      "volume_total_pct": 1.1363375227612327,
+      "volume_window_mean_abs_pct": 1.5218084154272236,
+      "steady_flow": 370.93006409762046
+     },
+     "M1_gain": {
+      "rms_pct": 12.074775533153968,
+      "rms_startup_pct": 32.39528323733483,
+      "rms_shutoff_pct": 22.805845522127324,
+      "volume_total_pct": 0.9552051574956089,
+      "volume_window_mean_abs_pct": 1.4232296287691069,
+      "steady_flow": 370.93006409762046
+     },
+     "M2_refit": {
+      "rms_pct": 8.580229362668591,
+      "rms_startup_pct": 20.636767629230217,
+      "rms_shutoff_pct": 16.177693997209236,
+      "volume_total_pct": 0.7076810757559837,
+      "volume_window_mean_abs_pct": 1.3791320823485356,
+      "steady_flow": 370.93006409762046
+     },
+     "M3_table": {
+      "rms_pct": 8.437965267815644,
+      "rms_startup_pct": 21.102453729149353,
+      "rms_shutoff_pct": 14.44028468950138,
+      "volume_total_pct": 1.1278082950028079,
+      "volume_window_mean_abs_pct": 1.4809751810741374,
+      "steady_flow": 370.93006409762046
+     },
+     "M4_learned_alone": {
+      "rms_pct": 8.18205886236478,
+      "rms_startup_pct": 20.590470737884313,
+      "rms_shutoff_pct": 13.285936674165889,
+      "volume_total_pct": 0.9454077018509865,
+      "volume_window_mean_abs_pct": 1.399066696597681,
+      "steady_flow": 370.93006409762046
+     },
+     "M5_hybrid": {
+      "rms_pct": 8.27757510946592,
+      "rms_startup_pct": 20.919107092714405,
+      "rms_shutoff_pct": 13.439930002170614,
+      "volume_total_pct": 1.0878249062646894,
+      "volume_window_mean_abs_pct": 1.4800029828785652,
+      "steady_flow": 370.93006409762046
+     }
+    },
+    "hybrid_minus_refit_90": [
+     -0.5521927953910997,
+     -0.05151564869857169
+    ]
+   },
+   "8": {
+    "scores": {
+     "M0_prior": {
+      "rms_pct": 12.086843388361963,
+      "rms_startup_pct": 32.345904758036305,
+      "rms_shutoff_pct": 22.875902503146055,
+      "volume_total_pct": 1.1363375227612327,
+      "volume_window_mean_abs_pct": 1.5218084154272236,
+      "steady_flow": 370.93006409762046
+     },
+     "M1_gain": {
+      "rms_pct": 12.07332349831334,
+      "rms_startup_pct": 32.402011697258324,
+      "rms_shutoff_pct": 22.79637502292222,
+      "volume_total_pct": 0.9306459137419454,
+      "volume_window_mean_abs_pct": 1.4109392049758929,
+      "steady_flow": 370.93006409762046
+     },
+     "M2_refit": {
+      "rms_pct": 8.556828013646612,
+      "rms_startup_pct": 20.51939759341194,
+      "rms_shutoff_pct": 16.195840763337205,
+      "volume_total_pct": 0.7126957739446604,
+      "volume_window_mean_abs_pct": 1.3803581592932717,
+      "steady_flow": 370.93006409762046
+     },
+     "M3_table": {
+      "rms_pct": 8.417136749608401,
+      "rms_startup_pct": 20.875499333081823,
+      "rms_shutoff_pct": 14.629157152643897,
+      "volume_total_pct": 1.1039548342661964,
+      "volume_window_mean_abs_pct": 1.4688428802047453,
+      "steady_flow": 370.93006409762046
+     },
+     "M4_learned_alone": {
+      "rms_pct": 8.189705311459731,
+      "rms_startup_pct": 20.51504932746736,
+      "rms_shutoff_pct": 13.480287355485089,
+      "volume_total_pct": 0.9371391934333007,
+      "volume_window_mean_abs_pct": 1.3985595853332489,
+      "steady_flow": 370.93006409762046
+     },
+     "M5_hybrid": {
+      "rms_pct": 8.18714136734742,
+      "rms_startup_pct": 20.446718998769487,
+      "rms_shutoff_pct": 13.569409425018387,
+      "volume_total_pct": 1.0567766741411466,
+      "volume_window_mean_abs_pct": 1.466678945258331,
+      "steady_flow": 370.93006409762046
+     }
+    },
+    "hybrid_minus_refit_90": [
+     -0.5525408551376736,
+     -0.19718109536016057
+    ]
+   }
+  }
+ },
+ "A_2018_already_seen": {
+  "n_eval_windows": 7,
+  "by_k": {
+   "1": {
+    "M0_prior": {
+     "rms_pct": 14.037808186679046,
+     "rms_startup_pct": 27.603228445585962,
+     "rms_shutoff_pct": 25.602857828352303,
+     "volume_total_pct": -1.2202025284159035,
+     "volume_window_mean_abs_pct": 1.227551493429362,
+     "steady_flow": 317.5514828723404
+    },
+    "M1_gain": {
+     "rms_pct": 14.037711762532025,
+     "rms_startup_pct": 27.61878806896797,
+     "rms_shutoff_pct": 25.594535076871423,
+     "volume_total_pct": -1.192923902228482,
+     "volume_window_mean_abs_pct": 1.2002748967021502,
+     "steady_flow": 317.5514828723404
+    },
+    "M2_refit": {
+     "rms_pct": 7.380218969855105,
+     "rms_startup_pct": 16.78998906063432,
+     "rms_shutoff_pct": 11.221770632396522,
+     "volume_total_pct": -1.0471304974166817,
+     "volume_window_mean_abs_pct": 1.2485388690261294,
+     "steady_flow": 317.5514828723404
+    },
+    "M3_table": {
+     "rms_pct": 10.377729155463003,
+     "rms_startup_pct": 21.18858775461386,
+     "rms_shutoff_pct": 18.292802667046644,
+     "volume_total_pct": 0.013895623213722175,
+     "volume_window_mean_abs_pct": 1.545298406399601,
+     "steady_flow": 317.5514828723404
+    },
+    "M4_learned_alone": {
+     "rms_pct": 7.413956814481577,
+     "rms_startup_pct": 12.442728712406257,
+     "rms_shutoff_pct": 3.8471306285111466,
+     "volume_total_pct": -1.6656765807247287,
+     "volume_window_mean_abs_pct": 1.6158436464588952,
+     "steady_flow": 317.5514828723404
+    },
+    "M5_hybrid": {
+     "rms_pct": 5.1811209905384015,
+     "rms_startup_pct": 12.23329932120025,
+     "rms_shutoff_pct": 6.987493737527083,
+     "volume_total_pct": -0.8419733971087862,
+     "volume_window_mean_abs_pct": 0.9582068339197407,
+     "steady_flow": 317.5514828723404
+    }
+   },
+   "2": {
+    "M0_prior": {
+     "rms_pct": 14.037808186679046,
+     "rms_startup_pct": 27.603228445585962,
+     "rms_shutoff_pct": 25.602857828352303,
+     "volume_total_pct": -1.2202025284159035,
+     "volume_window_mean_abs_pct": 1.227551493429362,
+     "steady_flow": 317.5514828723404
+    },
+    "M1_gain": {
+     "rms_pct": 14.044017149374158,
+     "rms_startup_pct": 27.91345845991897,
+     "rms_shutoff_pct": 25.43917241051207,
+     "volume_total_pct": -0.6786283225536316,
+     "volume_window_mean_abs_pct": 0.774466970805987,
+     "steady_flow": 317.5514828723404
+    },
+    "M2_refit": {
+     "rms_pct": 4.499956615293707,
+     "rms_startup_pct": 11.876726831179889,
+     "rms_shutoff_pct": 4.15238141021365,
+     "volume_total_pct": 0.9866557770073614,
+     "volume_window_mean_abs_pct": 1.0128766341113846,
+     "steady_flow": 317.5514828723404
+    },
+    "M3_table": {
+     "rms_pct": 4.27477911780035,
+     "rms_startup_pct": 12.057393557513336,
+     "rms_shutoff_pct": 1.1453063016072051,
+     "volume_total_pct": 0.754270139039015,
+     "volume_window_mean_abs_pct": 0.8969359066845308,
+     "steady_flow": 317.5514828723404
+    },
+    "M4_learned_alone": {
+     "rms_pct": 3.159338096627779,
+     "rms_startup_pct": 8.508307352033347,
+     "rms_shutoff_pct": 1.9354370097334221,
+     "volume_total_pct": 0.6042326467655901,
+     "volume_window_mean_abs_pct": 0.7653383329971198,
+     "steady_flow": 317.5514828723404
+    },
+    "M5_hybrid": {
+     "rms_pct": 4.442950525112397,
+     "rms_startup_pct": 10.185723571667932,
+     "rms_shutoff_pct": 6.475533155365922,
+     "volume_total_pct": -0.03294713884047784,
+     "volume_window_mean_abs_pct": 0.5546674902981631,
+     "steady_flow": 317.5514828723404
+    }
+   },
+   "3": {
+    "M0_prior": {
+     "rms_pct": 14.037808186679046,
+     "rms_startup_pct": 27.603228445585962,
+     "rms_shutoff_pct": 25.602857828352303,
+     "volume_total_pct": -1.2202025284159035,
+     "volume_window_mean_abs_pct": 1.227551493429362,
+     "steady_flow": 317.5514828723404
+    },
+    "M1_gain": {
+     "rms_pct": 14.038908576505795,
+     "rms_startup_pct": 27.527069129248535,
+     "rms_shutoff_pct": 25.64376904407959,
+     "volume_total_pct": -1.353903649399013,
+     "volume_window_mean_abs_pct": 1.3612426673900437,
+     "steady_flow": 317.5514828723404
+    },
+    "M2_refit": {
+     "rms_pct": 4.029380396690125,
+     "rms_startup_pct": 9.11189641678185,
+     "rms_shutoff_pct": 5.987370467948815,
+     "volume_total_pct": 0.9194050433655176,
+     "volume_window_mean_abs_pct": 0.9687371166377348,
+     "steady_flow": 317.5514828723404
+    },
+    "M3_table": {
+     "rms_pct": 4.469515896723219,
+     "rms_startup_pct": 12.569241106158266,
+     "rms_shutoff_pct": 1.5243910030403833,
+     "volume_total_pct": 0.6547657493428005,
+     "volume_window_mean_abs_pct": 1.0069319805950399,
+     "steady_flow": 317.5514828723404
+    },
+    "M4_learned_alone": {
+     "rms_pct": 3.1156009985708386,
+     "rms_startup_pct": 8.341821211737557,
+     "rms_shutoff_pct": 2.1239967004840374,
+     "volume_total_pct": 0.4726821102286616,
+     "volume_window_mean_abs_pct": 0.6642410419912902,
+     "steady_flow": 317.5514828723404
+    },
+    "M5_hybrid": {
+     "rms_pct": 4.612987662046538,
+     "rms_startup_pct": 11.19577291664084,
+     "rms_shutoff_pct": 5.552094188476683,
+     "volume_total_pct": -0.4822249476606144,
+     "volume_window_mean_abs_pct": 0.6293942796573582,
+     "steady_flow": 317.5514828723404
+    }
+   }
+  }
+ },
+ "B_volume": {
+  "n_eval_windows": 50,
+  "methods": {
+   "M0_prior": {
+    "plain": {
+     "rms_pct": 12.000585115346302,
+     "rms_startup_pct": 32.37663030669697,
+     "rms_shutoff_pct": 22.8195982968551,
+     "volume_total_pct": 1.07390034015713,
+     "volume_window_mean_abs_pct": 1.4695860002725967,
+     "steady_flow": 370.09282277305556
+    },
+    "matched": {
+     "rms_pct": 12.012466660906721,
+     "rms_startup_pct": 32.33483208879392,
+     "rms_shutoff_pct": 22.880413344728904,
+     "volume_total_pct": 1.2286446583947397,
+     "volume_window_mean_abs_pct": 1.5737173831889977,
+     "steady_flow": 370.09282277305556
+    },
+    "factor": 1.0015310017493813,
+    "excess_volume_by_phase_pct": {
+     "startup": -1.4289872853583814,
+     "steady": 0.8817600653289224,
+     "shutoff": 1.6211275601866189
+    },
+    "matched_excess_volume_by_phase_pct": {
+     "startup": -1.410003875997441,
+     "steady": 1.011965347787482,
+     "shutoff": 1.6266831866046865
+    },
+    "excess_per_window_pct": [
+     -0.31252736927596203,
+     0.9372509808650784,
+     3.2969281356638973,
+     0.3000822999380588,
+     0.15113253366178145,
+     -2.018200119086562,
+     0.8125124100490434,
+     -0.004098660366426569,
+     -0.7840358448349495,
+     1.508456900488888,
+     1.2984562054958124,
+     1.3609686107657666,
+     -0.7727496088740016,
+     1.444363392279442,
+     2.2138112135818284,
+     -0.015679347303565922,
+     0.09725477037293143,
+     1.2407432859607186,
+     1.5929225023308529,
+     1.4404789765636454,
+     1.431826332583338,
+     0.2398786426880982,
+     0.6242863788493949,
+     -0.03580376600751459,
+     1.9165874794516091,
+     0.78501850100077,
+     10.586864972357393,
+     1.0278559044916806,
+     2.556039081345437,
+     0.24973574410561478,
+     1.3119312618474483,
+     1.738381436545492,
+     0.3509866867524624,
+     1.5446577247737623,
+     1.4841427938007985,
+     2.7106761161308013,
+     0.3195611492876561,
+     3.4972073429646087,
+     0.8127380726043154,
+     -2.2393975348645854,
+     2.748291439809653,
+     0.9378795088144758,
+     -1.2927332751337197,
+     -2.5934956618532214,
+     3.7607854145846282,
+     -0.8407232130361996,
+     0.1927579436387071,
+     2.013603961722817,
+     1.3307225172806052,
+     0.7020769875438269
+    ],
+    "matched_excess_per_window_pct": [
+     -0.15990567428692806,
+     1.0917860886945183,
+     3.4550759133453086,
+     0.45364190140234834,
+     0.3044640927733313,
+     -1.868189812061361,
+     0.9668565429083481,
+     0.1489952395155083,
+     -0.6321360301468434,
+     1.6638665255805278,
+     1.453544319156046,
+     1.5161524310278276,
+     -0.6208325149388962,
+     1.5996748900978899,
+     2.370300737360747,
+     0.13739682252640842,
+     0.2505038425346332,
+     1.3957430410401828,
+     1.748461444406676,
+     1.595784527334836,
+     1.5871186361414578,
+     0.39334607224781815,
+     0.7783423373256529,
+     0.11724159330221859,
+     2.072621953173618,
+     0.939320540637224,
+     10.75617365608866,
+     1.182529728617695,
+     2.7130525565885892,
+     0.40321826490484963,
+     1.467040005842531,
+     1.8941430765040614,
+     0.5046242229220155,
+     1.7001227733907116,
+     1.6395151939525632,
+     2.867926340944729,
+     0.4731505729043744,
+     3.6556617484627627,
+     0.9670825509533864,
+     -2.0897258814698976,
+     2.9055992537499375,
+     1.092415578921306,
+     -1.1416122771013077,
+     -2.4443661333104068,
+     3.9196433585715327,
+     -0.6889101868079762,
+     0.34615323132575027,
+     2.1697869678489026,
+     1.4858600307206264,
+     0.8562520435780819
+    ],
+    "slope_pct_per_window": 0.008027201246472418,
+    "first_half_pct": 0.7185938534336482,
+    "second_half_pct": 1.347822595060609
+   },
+   "M1_gain": {
+    "plain": {
+     "rms_pct": 12.041626855087076,
+     "rms_startup_pct": 32.25182759467228,
+     "rms_shutoff_pct": 23.003382934479628,
+     "volume_total_pct": 1.539523941689236,
+     "volume_window_mean_abs_pct": 1.7932508439271546,
+     "steady_flow": 370.09282277305556
+    },
+    "matched": {
+     "rms_pct": 12.012466660906695,
+     "rms_startup_pct": 32.33483208879402,
+     "rms_shutoff_pct": 22.88041334472884,
+     "volume_total_pct": 1.2286446583943844,
+     "volume_window_mean_abs_pct": 1.5737173831887437,
+     "steady_flow": 370.09282277305556
+    },
+    "factor": 0.9969383421230792,
+    "excess_volume_by_phase_pct": {
+     "startup": -1.3718664583278968,
+     "steady": 1.2735460336110094,
+     "shutoff": 1.6378443664061269
+    },
+    "matched_excess_volume_by_phase_pct": {
+     "startup": -1.4100038759974878,
+     "steady": 1.0119653477871904,
+     "shutoff": 1.6266831866046751
+    },
+    "excess_per_window_pct": [
+     0.14670928704907876,
+     1.4022450710533458,
+     3.772792701529413,
+     0.7621411044095588,
+     0.6125051617182206,
+     -1.5668210945149081,
+     1.2769318590848027,
+     0.45655885421974207,
+     -0.3269713167627469,
+     1.9760824015222034,
+     1.7651142828954445,
+     1.8279146680611686,
+     -0.3156330877766889,
+     1.9116936296491585,
+     2.684686115444912,
+     0.4449248177912924,
+     0.5583791962911286,
+     1.7071354935625709,
+     2.060937116454878,
+     1.9077913193467797,
+     1.899098814678176,
+     0.7016601031211792,
+     1.0878387149878046,
+     0.4247076906404962,
+     2.386093141727861,
+     1.249311292087265,
+     11.096312556523728,
+     1.4932673901767772,
+     3.0284905462159757,
+     0.7115626138784358,
+     1.7786514156509157,
+     2.2070661456454177,
+     0.8132799957188276,
+     2.012449994459682,
+     1.9516562854839272,
+     3.183839957320554,
+     0.7817096882206737,
+     3.973994547864561,
+     1.2771585612144416,
+     -1.7890375145767266,
+     3.221628565916935,
+     1.402876494482893,
+     -0.8380121960504927,
+     -2.1447668880555955,
+     4.238786861446306,
+     -0.38391983028885573,
+     0.6543223301338694,
+     2.483556556033147,
+     1.7975292379630274,
+     1.1659876866550805
+    ],
+    "matched_excess_per_window_pct": [
+     -0.15990567428731337,
+     1.0917860886941007,
+     3.4550759133447038,
+     0.4536419014018377,
+     0.30446409277310926,
+     -1.8681898120612417,
+     0.9668565429080639,
+     0.14899523951536117,
+     -0.6321360301473342,
+     1.6638665255800573,
+     1.4535443191554713,
+     1.516152431027279,
+     -0.620832514939361,
+     1.5996748900976034,
+     2.3703007373604184,
+     0.13739682252618354,
+     0.25050384253441477,
+     1.3957430410396536,
+     1.7484614444063642,
+     1.5957845273342983,
+     1.5871186361410845,
+     0.3933460722474566,
+     0.7783423373251618,
+     0.11724159330197642,
+     2.0726219531733423,
+     0.9393205406370392,
+     10.756173656088187,
+     1.182529728617212,
+     2.713052556587893,
+     0.4032182649046513,
+     1.4670400058418114,
+     1.8941430765036376,
+     0.5046242229217113,
+     1.7001227733901545,
+     1.6395151939523522,
+     2.867926340944286,
+     0.4731505729041874,
+     3.6556617484621703,
+     0.967082550953341,
+     -2.089725881470196,
+     2.9055992537495,
+     1.092415578921131,
+     -1.1416122771015798,
+     -2.444366133310702,
+     3.9196433585712875,
+     -0.6889101868084253,
+     0.34615323132568854,
+     2.169786967848511,
+     1.4858600307205434,
+     0.8562520435777586
+    ],
+    "slope_pct_per_window": 0.00806418066788818,
+    "first_half_pct": 1.182580641847395,
+    "second_half_pct": 1.8147080917648308
+   },
+   "M2_refit": {
+    "plain": {
+     "rms_pct": 8.540560806688324,
+     "rms_startup_pct": 20.534387937229997,
+     "rms_shutoff_pct": 16.47582630277124,
+     "volume_total_pct": 1.1491172047750853,
+     "volume_window_mean_abs_pct": 1.5667733480089232,
+     "steady_flow": 370.09282277305556
+    },
+    "matched": {
+     "rms_pct": 8.544363945600903,
+     "rms_startup_pct": 20.536352642571,
+     "rms_shutoff_pct": 16.484613842978415,
+     "volume_total_pct": 1.175350875548431,
+     "volume_window_mean_abs_pct": 1.5848159358159988,
+     "steady_flow": 370.09282277305556
+    },
+    "factor": 1.0002593563987339,
+    "excess_volume_by_phase_pct": {
+     "startup": 0.14028658475153627,
+     "steady": 0.6997531187684376,
+     "shutoff": 0.30907750125511
+    },
+    "matched_excess_volume_by_phase_pct": {
+     "startup": 0.14390943382336882,
+     "steady": 0.7217630888691635,
+     "shutoff": 0.30967835285589224
+    },
+    "excess_per_window_pct": [
+     -0.3585893257898063,
+     1.7113149646200312,
+     3.531558638683538,
+     0.15558579122678667,
+     0.32923390559385113,
+     -2.128336084918222,
+     0.7582345442514467,
+     0.15245018479570638,
+     -0.2134401032566332,
+     1.4612259354277122,
+     1.644598053471415,
+     1.8744918416139649,
+     -0.8141669075427459,
+     1.661702095529439,
+     2.1048558905397448,
+     0.03935399307609258,
+     0.04682498109823336,
+     1.3918558499824583,
+     1.9331179300733778,
+     1.535126642907072,
+     1.3679563254537794,
+     0.3753426638962512,
+     0.7755578522451558,
+     0.087283409462756,
+     2.0131953648221703,
+     0.9155051444975973,
+     10.522738312178811,
+     0.9174659818801508,
+     2.7613604994015475,
+     0.2075016480984765,
+     1.670073618515824,
+     2.094845562666852,
+     0.23553301786844963,
+     1.9273744431538082,
+     1.8605027822241733,
+     2.6684211340937023,
+     0.34911366132093385,
+     3.961079454663797,
+     0.6764749525613538,
+     -2.1156666969324673,
+     3.276005809385054,
+     0.7388931327868394,
+     -0.8802117446868652,
+     -1.968594318029251,
+     4.23016587002809,
+     -0.9167856136630089,
+     0.08847757560371532,
+     2.502640025565424,
+     1.7911102465037498,
+     0.596726873857927
+    ],
+    "matched_excess_per_window_pct": [
+     -0.3327466883525803,
+     1.7376944449797391,
+     3.558410210887371,
+     0.18156178327067998,
+     0.3552549343873334,
+     -2.1029524426271142,
+     0.7843668371056256,
+     0.17842536360000752,
+     -0.18755982043977207,
+     1.4875405535974489,
+     1.6709602303733138,
+     1.9009136429408464,
+     -0.7884424270664676,
+     1.6880687084740909,
+     2.131337438256755,
+     0.0652998396593998,
+     0.07277276533008853,
+     1.418152476576653,
+     1.9595549364514353,
+     1.561460427698163,
+     1.3942467535533605,
+     0.40137565129123753,
+     0.8016946380101104,
+     0.11324168684688955,
+     2.0396531397953246,
+     0.9416782264882826,
+     10.551403091565664,
+     0.9436395724265585,
+     2.788012315789665,
+     0.23349110485204452,
+     1.6964424026685303,
+     2.121324514141275,
+     0.2615297447371338,
+     1.9538099599217822,
+     1.8869209553989925,
+     2.695048846062733,
+     0.3751398460562697,
+     3.988042425839643,
+     0.7025860405422703,
+     -2.090279768754517,
+     3.302791102327395,
+     0.7650204093221958,
+     -0.8545043933617038,
+     -1.9431692456887566,
+     4.257198630487577,
+     -0.891087748004794,
+     0.1144361627024788,
+     2.529224741143168,
+     1.8175104222804044,
+     0.6228172786643457
+    ],
+    "slope_pct_per_window": 0.009533724139065716,
+    "first_half_pct": 0.8574533774905432,
+    "second_half_pct": 1.5244300549417873
+   },
+   "M3_table": {
+    "plain": {
+     "rms_pct": 8.695060129513232,
+     "rms_startup_pct": 20.995177895292596,
+     "rms_shutoff_pct": 16.837744228424604,
+     "volume_total_pct": 1.2254969395347537,
+     "volume_window_mean_abs_pct": 1.5881007420139295,
+     "steady_flow": 370.09282277305556
+    },
+    "matched": {
+     "rms_pct": 8.69307002529889,
+     "rms_startup_pct": 20.994488728609095,
+     "rms_shutoff_pct": 16.83331030003074,
+     "volume_total_pct": 1.2115473902544638,
+     "volume_window_mean_abs_pct": 1.5790622638521676,
+     "steady_flow": 370.09282277305556
+    },
+    "factor": 0.9998621933237964,
+    "excess_volume_by_phase_pct": {
+     "startup": 0.07739179627532206,
+     "steady": 0.7726230300292486,
+     "shutoff": 0.37548211323021435
+    },
+    "matched_excess_volume_by_phase_pct": {
+     "startup": 0.07547549551680284,
+     "steady": 0.7609181895688191,
+     "shutoff": 0.37515370516887253
+    },
+    "excess_per_window_pct": [
+     -0.5108321235517456,
+     1.0184736783568582,
+     3.619751896920536,
+     -0.013666624097188995,
+     0.42149129559590304,
+     0.10653136922742086,
+     0.6196869041085951,
+     0.24750757995837266,
+     -0.7546803899220962,
+     1.3109469261122615,
+     1.8833183073104005,
+     1.9726128031389996,
+     -0.6899997501956158,
+     1.815502489867391,
+     2.1919916551696352,
+     1.018543670581368,
+     -0.09489553405972007,
+     1.1911005392635465,
+     1.8392618396128382,
+     1.261676306749615,
+     1.1119418008482782,
+     -0.09699863599790425,
+     0.9495995596425595,
+     0.5358610628251759,
+     2.0761118832309142,
+     0.8549771339419956,
+     11.450083282180486,
+     1.012023942819582,
+     2.8525692212077463,
+     0.3394424635967651,
+     1.782003331146792,
+     2.2197663445624682,
+     0.3271675163871108,
+     2.039898645858092,
+     1.9895390853232189,
+     2.726763503428479,
+     0.22336241628321152,
+     4.093016748412234,
+     0.6886746368271109,
+     -2.0191336856130966,
+     3.4016966892534373,
+     0.7794883965997076,
+     -0.6747167937477102,
+     -1.8687105238552195,
+     4.282166691429957,
+     2.088795597474091,
+     0.1800445012828437,
+     2.463590526232009,
+     1.0106370179257809,
+     0.6837837789623163
+    ],
+    "matched_excess_per_window_pct": [
+     -0.5245423950950552,
+     1.0045526582640885,
+     3.6054724033225836,
+     -0.027445408365502688,
+     0.40765254366104986,
+     0.09273602087316099,
+     0.6058208394956982,
+     0.23369280414108928,
+     -0.7683570575463239,
+     1.2969856012533398,
+     1.8692781058538817,
+     1.958560296304811,
+     -0.7036853312438158,
+     1.8014716338832675,
+     2.1779089164650154,
+     1.004622640843202,
+     -0.10866312444193928,
+     1.17715573003685,
+     1.8252277094316982,
+     1.2477217717109803,
+     1.0980079002242173,
+     -0.11076593655863701,
+     0.9356880308631648,
+     0.5220065499728443,
+     2.062045113532504,
+     0.8410786447645822,
+     11.434724716640758,
+     0.9981038115434279,
+     2.8383954505043767,
+     0.32561501853873837,
+     1.767977091570387,
+     2.205679778320221,
+     0.3133417628987607,
+     2.0258368665855584,
+     1.9754842459343385,
+     2.712607069592922,
+     0.20955096783068045,
+     4.078672035758135,
+     0.6747990652440683,
+     -2.032636103131426,
+     3.387447245118885,
+     0.7656003102742757,
+     -0.6884044808893404,
+     -1.8822336706894967,
+     4.2677959126509055,
+     2.074727079875176,
+     0.1662390223281981,
+     2.449470359389706,
+     0.9967170777771365,
+     0.6699088813721399
+    ],
+    "slope_pct_per_window": 0.013498216185042487,
+    "first_half_pct": 0.9212335404278559,
+    "second_half_pct": 1.7170772187167762
+   },
+   "M4_learned_alone": {
+    "plain": {
+     "rms_pct": 8.486809375457659,
+     "rms_startup_pct": 20.663850178885784,
+     "rms_shutoff_pct": 15.832012080324132,
+     "volume_total_pct": 1.2694375137327185,
+     "volume_window_mean_abs_pct": 1.6208187647899144,
+     "steady_flow": 370.09282277305556
+    },
+    "matched": {
+     "rms_pct": 8.473814596726923,
+     "rms_startup_pct": 20.656408074647267,
+     "rms_shutoff_pct": 15.804029037891468,
+     "volume_total_pct": 1.179106049527534,
+     "volume_window_mean_abs_pct": 1.558020219167833,
+     "steady_flow": 370.09282277305556
+    },
+    "factor": 0.9991080086310055,
+    "excess_volume_by_phase_pct": {
+     "startup": 0.15732585909140634,
+     "steady": 0.7726230300292486,
+     "shutoff": 0.3394886246120726
+    },
+    "matched_excess_volume_by_phase_pct": {
+     "startup": 0.1448507782864395,
+     "steady": 0.6968602516661782,
+     "shutoff": 0.3373950195749274
+    },
+    "excess_per_window_pct": [
+     -0.2922179802832293,
+     1.2994626139618304,
+     3.849615856751964,
+     0.353703270824967,
+     0.6205001837137386,
+     -1.4392921612285032,
+     0.8331121424690915,
+     0.43847173979439347,
+     -0.5300922759595168,
+     1.5328498241823332,
+     1.56878666989255,
+     1.5829985029806788,
+     -0.786529616391847,
+     1.7591372378791676,
+     2.2452587225072023,
+     0.30255166046108545,
+     0.12616592428359588,
+     1.5451475372962613,
+     1.9288784451193308,
+     1.740698604507066,
+     1.7593054497091312,
+     0.5558251604558789,
+     0.7426186373503492,
+     0.38373291844252005,
+     2.1566191174767324,
+     1.1313276509712598,
+     10.935287544061076,
+     1.0730642389090648,
+     2.776231294920432,
+     0.24638950241001606,
+     1.4725651978100283,
+     1.9032500484728025,
+     0.3940398650421593,
+     1.7132132617872546,
+     1.6619760228196792,
+     2.7505526634163933,
+     0.7538528394823252,
+     3.7181282479068947,
+     0.895520426304986,
+     -1.8514502795398873,
+     2.9959561204507796,
+     1.0275426666167204,
+     -0.9806117331676685,
+     -2.3057918702896396,
+     4.664035778750145,
+     0.017449969761344185,
+     0.24046228514916212,
+     2.5480514764866427,
+     1.8547781838578599,
+     0.7558368171885712
+    ],
+    "matched_excess_per_window_pct": [
+     -0.3811564612664058,
+     1.2091043676263886,
+     3.75698289573434,
+     0.2641886336607538,
+     0.5307475660059494,
+     -1.5272074619426834,
+     0.7431698767291509,
+     0.34888148988749074,
+     -0.6188185751240489,
+     1.442283398469742,
+     1.4781881888237631,
+     1.4923873450794398,
+     -0.8750271756620231,
+     1.6683689657466525,
+     2.1540568342061093,
+     0.2130826500918211,
+     0.03685424846861944,
+     1.4545701421297115,
+     1.8379587652949925,
+     1.6499467794763685,
+     1.6685370275331113,
+     0.46613023231062695,
+     0.6527570910359262,
+     0.2941914950918138,
+     2.06549629493828,
+     1.041119379571631,
+     10.836334225054845,
+     0.9829079379701251,
+     2.684555783667575,
+     0.15697058820099935,
+     1.3820525454638484,
+     1.8123532289570736,
+     0.3044892479840481,
+     1.6224859534450413,
+     1.5712944176523946,
+     2.658900057281205,
+     0.6639812723565606,
+     3.6256125727014914,
+     0.8055224929145066,
+     -1.9389979387698701,
+     2.9040846165499956,
+     0.9374269705273663,
+     -1.068936172864804,
+     -2.3929342607421,
+     4.570676362191368,
+     -0.07176473236052859,
+     0.151048657966783,
+     2.4565794996624066,
+     1.7639246008270035,
+     0.6659634803718134
+    ],
+    "slope_pct_per_window": 0.00994456090553611,
+    "first_half_pct": 0.9710923274478709,
+    "second_half_pct": 1.615666328783136
+   },
+   "M5_hybrid": {
+    "plain": {
+     "rms_pct": 8.668186797145692,
+     "rms_startup_pct": 21.186122595248804,
+     "rms_shutoff_pct": 15.933749999985443,
+     "volume_total_pct": 1.8907222812322155,
+     "volume_window_mean_abs_pct": 2.088085287325376,
+     "steady_flow": 370.09282277305556
+    },
+    "matched": {
+     "rms_pct": 8.558979658314904,
+     "rms_startup_pct": 21.138661726667653,
+     "rms_shutoff_pct": 15.733716706448595,
+     "volume_total_pct": 1.2329464146112912,
+     "volume_window_mean_abs_pct": 1.5948685683360435,
+     "steady_flow": 370.09282277305556
+    },
+    "factor": 0.9935443006792579,
+    "excess_volume_by_phase_pct": {
+     "startup": 0.17630764194667975,
+     "steady": 1.2735460336110094,
+     "shutoff": 0.4408686056744932
+    },
+    "matched_excess_volume_by_phase_pct": {
+     "startup": 0.08589793764535202,
+     "steady": 0.7219866093782686,
+     "shutoff": 0.4250618675876909
+    },
+    "excess_per_window_pct": [
+     0.3149180343418266,
+     2.1460405125845305,
+     4.445592502546255,
+     0.9092386751109206,
+     1.1376079678375428,
+     -0.98461434005251,
+     1.4150338772262148,
+     0.9932884762400388,
+     0.2688559408072162,
+     2.129401960847857,
+     2.395608401270205,
+     2.3901539317322715,
+     -0.12384716955670669,
+     2.4617173202035776,
+     2.86720754459603,
+     0.9368864285068664,
+     0.7122280043625775,
+     2.0999154909480278,
+     2.6415171237451913,
+     2.235440904889658,
+     2.219648840183739,
+     1.0540982830744159,
+     1.4322682312817017,
+     1.0047161105344355,
+     2.703718946160386,
+     2.3324648608408056,
+     11.506207768382358,
+     1.630032324180218,
+     3.446600498273937,
+     0.8740381555006977,
+     2.2360994943722163,
+     2.6110037847394127,
+     0.9482451239231537,
+     2.456004031366515,
+     2.3657205271480874,
+     3.32807366584375,
+     1.2057447487657034,
+     4.459856732548367,
+     1.4169577198536139,
+     -1.3434996526021243,
+     3.76181298998855,
+     1.5622410433859901,
+     -0.19266598314856326,
+     -1.4636338672752123,
+     5.183490672527977,
+     0.4415732182265729,
+     0.8021670644655906,
+     3.0806079501697776,
+     2.407882049465354,
+     1.324075420633586
+    ],
+    "matched_excess_per_window_pct": [
+     -0.3326849138727716,
+     1.4866163882309453,
+     3.771323161973062,
+     0.2577989715394065,
+     0.48469398077809434,
+     -1.6238278980004488,
+     0.7603289119119704,
+     0.34130617242446715,
+     -0.37844964438143913,
+     1.4700852499814159,
+     1.7345731416671528,
+     1.7291538845445102,
+     -0.7686175815425316,
+     1.8002552812974726,
+     2.2031277827237474,
+     0.28526823935253354,
+     0.062060142444392286,
+     1.4407891358652896,
+     1.9788943513694923,
+     1.5754396384841938,
+     1.5597495225996707,
+     0.4017234094301691,
+     0.7774520061596876,
+     0.35266003334791174,
+     2.040694617521972,
+     1.671837236948813,
+     10.786357218633485,
+     0.9739393935380116,
+     2.7787803497041517,
+     0.22282569589972065,
+     1.5760939763110782,
+     1.9485779973056072,
+     0.2965536064465378,
+     1.7945788757352745,
+     1.7048782146737034,
+     2.661018690865575,
+     0.5523908911358996,
+     3.7854953063952386,
+     0.7622403347898266,
+     -1.9803963548816126,
+     3.091957924350114,
+     0.90658575286916,
+     -0.8369921215662295,
+     -2.0997550191866368,
+     4.504457683240057,
+     -0.20684737777259893,
+     0.15141858301819128,
+     2.415150539444186,
+     1.7467675548799826,
+     0.6699576557657827
+    ],
+    "slope_pct_per_window": 0.009103120803923812,
+    "first_half_pct": 1.5922656799768908,
+    "second_half_pct": 2.2552440136630536
+   }
+  },
+  "excess_on_the_calibration_windows_pct": {
+   "M0_prior": [
+    -0.03364827659886487,
+    -0.5173496769295949,
+    -0.28588490322886395
+   ],
+   "M1_gain": [
+    0.42687310988043925,
+    -0.059056588629911096,
+    0.1734744886487427
+   ],
+   "M2_refit": [
+    -0.07959058268584972,
+    -0.20257178777192245,
+    0.40488203693746505
+   ],
+   "M3_table": [
+    -0.027362835114386124,
+    -0.10161067663374072,
+    0.32228149567300884
+   ],
+   "M4_learned_alone": [
+    -0.005865437107889387,
+    0.16552437795079528,
+    0.4291226334511204
+   ],
+   "M5_hybrid": [
+    0.5732705717240119,
+    0.6913138630148098,
+    0.9444957445899078
+   ]
+  }
+ },
+ "C_which_runs": {
+  "n_eval_windows": 25,
+  "triples": [
+   {
+    "first_window": 1,
+    "scores": {
+     "M0_prior": {
+      "rms_pct": 12.576619488972367,
+      "rms_startup_pct": 31.680323818967437,
+      "rms_shutoff_pct": 23.290850111134933,
+      "volume_total_pct": 1.4767784839436304,
+      "volume_window_mean_abs_pct": 1.905130569851627,
+      "steady_flow": 369.9989689517028
+     },
+     "M1_gain": {
+      "rms_pct": 12.627947572092577,
+      "rms_startup_pct": 31.560094857640067,
+      "rms_shutoff_pct": 23.473624707566866,
+      "volume_total_pct": 1.9442580499894113,
+      "volume_window_mean_abs_pct": 2.2271670060825643,
+      "steady_flow": 369.9989689517028
+     },
+     "M2_refit": {
+      "rms_pct": 9.496507497031962,
+      "rms_startup_pct": 20.51763943667663,
+      "rms_shutoff_pct": 16.817461950003903,
+      "volume_total_pct": 1.5438416173661151,
+      "volume_window_mean_abs_pct": 1.9949307248067125,
+      "steady_flow": 369.9989689517028
+     },
+     "M3_table": {
+      "rms_pct": 9.595857108053549,
+      "rms_startup_pct": 20.253817068399936,
+      "rms_shutoff_pct": 17.711645659486262,
+      "volume_total_pct": 1.6889285283955946,
+      "volume_window_mean_abs_pct": 2.0820820989740594,
+      "steady_flow": 369.9989689517028
+     },
+     "M4_learned_alone": {
+      "rms_pct": 9.458283521804566,
+      "rms_startup_pct": 20.5027666778739,
+      "rms_shutoff_pct": 16.418631458926697,
+      "volume_total_pct": 1.658659472837165,
+      "volume_window_mean_abs_pct": 2.026694639422912,
+      "steady_flow": 369.9989689517028
+     },
+     "M5_hybrid": {
+      "rms_pct": 9.645794746557106,
+      "rms_startup_pct": 21.157374189946825,
+      "rms_shutoff_pct": 16.415500356991497,
+      "volume_total_pct": 2.297600983621617,
+      "volume_window_mean_abs_pct": 2.4952279739051257,
+      "steady_flow": 369.9989689517028
+     }
+    },
+    "hybrid_minus_refit_90": [
+     -0.16960854471582787,
+     0.4586623934063115
+    ]
+   },
+   {
+    "first_window": 4,
+    "scores": {
+     "M0_prior": {
+      "rms_pct": 12.576619488972367,
+      "rms_startup_pct": 31.680323818967437,
+      "rms_shutoff_pct": 23.290850111134933,
+      "volume_total_pct": 1.4767784839436304,
+      "volume_window_mean_abs_pct": 1.905130569851627,
+      "steady_flow": 369.9989689517028
+     },
+     "M1_gain": {
+      "rms_pct": 12.525976664153097,
+      "rms_startup_pct": 31.878267326315683,
+      "rms_shutoff_pct": 23.00373238356285,
+      "volume_total_pct": 0.7308190210135068,
+      "volume_window_mean_abs_pct": 1.5411548343990296,
+      "steady_flow": 369.9989689517028
+     },
+     "M2_refit": {
+      "rms_pct": 9.449776402246194,
+      "rms_startup_pct": 20.86400892420231,
+      "rms_shutoff_pct": 16.468200439615625,
+      "volume_total_pct": 0.4452613016242557,
+      "volume_window_mean_abs_pct": 1.6593283146975581,
+      "steady_flow": 369.9989689517028
+     },
+     "M3_table": {
+      "rms_pct": 9.386818478896421,
+      "rms_startup_pct": 21.293335101412172,
+      "rms_shutoff_pct": 15.214486035207136,
+      "volume_total_pct": 1.1305239054727911,
+      "volume_window_mean_abs_pct": 1.6876386288706346,
+      "steady_flow": 369.9989689517028
+     },
+     "M4_learned_alone": {
+      "rms_pct": 9.042781416459196,
+      "rms_startup_pct": 20.363860755204005,
+      "rms_shutoff_pct": 13.818536730011711,
+      "volume_total_pct": 1.0424983546106548,
+      "volume_window_mean_abs_pct": 1.6215709261678484,
+      "steady_flow": 369.9989689517028
+     },
+     "M5_hybrid": {
+      "rms_pct": 9.154447821190328,
+      "rms_startup_pct": 21.07301073213126,
+      "rms_shutoff_pct": 13.82563571579766,
+      "volume_total_pct": 0.8665544202327791,
+      "volume_window_mean_abs_pct": 1.583031668876395,
+      "steady_flow": 369.9989689517028
+     }
+    },
+    "hybrid_minus_refit_90": [
+     -0.7664800617709859,
+     0.18495186620537168
+    ]
+   },
+   {
+    "first_window": 7,
+    "scores": {
+     "M0_prior": {
+      "rms_pct": 12.576619488972367,
+      "rms_startup_pct": 31.680323818967437,
+      "rms_shutoff_pct": 23.290850111134933,
+      "volume_total_pct": 1.4767784839436304,
+      "volume_window_mean_abs_pct": 1.905130569851627,
+      "steady_flow": 369.9989689517028
+     },
+     "M1_gain": {
+      "rms_pct": 12.574715540640453,
+      "rms_startup_pct": 31.685654904745736,
+      "rms_shutoff_pct": 23.2828979352252,
+      "volume_total_pct": 1.4563128732821395,
+      "volume_window_mean_abs_pct": 1.8910322588206938,
+      "steady_flow": 369.9989689517028
+     },
+     "M2_refit": {
+      "rms_pct": 9.617434291505338,
+      "rms_startup_pct": 20.779983678198857,
+      "rms_shutoff_pct": 17.588448537260458,
+      "volume_total_pct": 1.5094619799914,
+      "volume_window_mean_abs_pct": 1.9756787923966357,
+      "steady_flow": 369.9989689517028
+     },
+     "M3_table": {
+      "rms_pct": 9.50879174374949,
+      "rms_startup_pct": 21.553594962715728,
+      "rms_shutoff_pct": 15.582488939411146,
+      "volume_total_pct": 1.6498152164214908,
+      "volume_window_mean_abs_pct": 1.9314759273438695,
+      "steady_flow": 369.9989689517028
+     },
+     "M4_learned_alone": {
+      "rms_pct": 9.508247207926269,
+      "rms_startup_pct": 21.366628393460015,
+      "rms_shutoff_pct": 15.80628530471769,
+      "volume_total_pct": 1.821977705450073,
+      "volume_window_mean_abs_pct": 2.119718849745873,
+      "steady_flow": 369.9989689517028
+     },
+     "M5_hybrid": {
+      "rms_pct": 9.637592105974322,
+      "rms_startup_pct": 21.23110658853451,
+      "rms_shutoff_pct": 16.775105109097854,
+      "volume_total_pct": 2.058270558194586,
+      "volume_window_mean_abs_pct": 2.3407232990534608,
+      "steady_flow": 369.9989689517028
+     }
+    },
+    "hybrid_minus_refit_90": [
+     -0.324206775603006,
+     0.43085348526266365
+    ]
+   },
+   {
+    "first_window": 10,
+    "scores": {
+     "M0_prior": {
+      "rms_pct": 12.576619488972367,
+      "rms_startup_pct": 31.680323818967437,
+      "rms_shutoff_pct": 23.290850111134933,
+      "volume_total_pct": 1.4767784839436304,
+      "volume_window_mean_abs_pct": 1.905130569851627,
+      "steady_flow": 369.9989689517028
+     },
+     "M1_gain": {
+      "rms_pct": 12.540053775350374,
+      "rms_startup_pct": 31.804833977079205,
+      "rms_shutoff_pct": 23.108337981674183,
+      "volume_total_pct": 1.0043034273540252,
+      "volume_window_mean_abs_pct": 1.640015852804001,
+      "steady_flow": 369.9989689517028
+     },
+     "M2_refit": {
+      "rms_pct": 10.413101262313537,
+      "rms_startup_pct": 26.038390909419938,
+      "rms_shutoff_pct": 16.47264042589762,
+      "volume_total_pct": 1.009153168864052,
+      "volume_window_mean_abs_pct": 1.8375772419224217,
+      "steady_flow": 369.9989689517028
+     },
+     "M3_table": {
+      "rms_pct": 10.281965505799686,
+      "rms_startup_pct": 25.58120438861921,
+      "rms_shutoff_pct": 16.09759157355444,
+      "volume_total_pct": 1.1436679640709713,
+      "volume_window_mean_abs_pct": 1.8423650695532596,
+      "steady_flow": 369.9989689517028
+     },
+     "M4_learned_alone": {
+      "rms_pct": 9.93279737272423,
+      "rms_startup_pct": 24.475032360617018,
+      "rms_shutoff_pct": 15.056311796301035,
+      "volume_total_pct": 1.2013951624681107,
+      "volume_window_mean_abs_pct": 1.8333064397389216,
+      "steady_flow": 369.9989689517028
+     },
+     "M5_hybrid": {
+      "rms_pct": 10.170369588129898,
+      "rms_startup_pct": 25.42391339680538,
+      "rms_shutoff_pct": 15.261792802091165,
+      "volume_total_pct": 1.6286574656182218,
+      "volume_window_mean_abs_pct": 2.0729059336360165,
+      "steady_flow": 369.9989689517028
+     }
+    },
+    "hybrid_minus_refit_90": [
+     -0.5189157385052308,
+     -0.022500304104052304
+    ]
+   },
+   {
+    "first_window": 13,
+    "scores": {
+     "M0_prior": {
+      "rms_pct": 12.576619488972367,
+      "rms_startup_pct": 31.680323818967437,
+      "rms_shutoff_pct": 23.290850111134933,
+      "volume_total_pct": 1.4767784839436304,
+      "volume_window_mean_abs_pct": 1.905130569851627,
+      "steady_flow": 369.9989689517028
+     },
+     "M1_gain": {
+      "rms_pct": 12.523007976099638,
+      "rms_startup_pct": 31.898725372848183,
+      "rms_shutoff_pct": 22.974975151369062,
+      "volume_total_pct": 0.6552794302086884,
+      "volume_window_mean_abs_pct": 1.5217427267097103,
+      "steady_flow": 369.9989689517028
+     },
+     "M2_refit": {
+      "rms_pct": 9.585501682025106,
+      "rms_startup_pct": 22.117423523199218,
+      "rms_shutoff_pct": 15.80740800982633,
+      "volume_total_pct": -0.18750852590779798,
+      "volume_window_mean_abs_pct": 1.5996134369223531,
+      "steady_flow": 369.9989689517028
+     },
+     "M3_table": {
+      "rms_pct": 9.483901188563708,
+      "rms_startup_pct": 21.06304850012547,
+      "rms_shutoff_pct": 16.32057293665018,
+      "volume_total_pct": 0.23949727052579028,
+      "volume_window_mean_abs_pct": 1.4960807943492043,
+      "steady_flow": 369.9989689517028
+     },
+     "M4_learned_alone": {
+      "rms_pct": 9.238889763867668,
+      "rms_startup_pct": 20.97943063488397,
+      "rms_shutoff_pct": 14.642957723213378,
+      "volume_total_pct": 0.11232255220936516,
+      "volume_window_mean_abs_pct": 1.448546841702158,
+      "steady_flow": 369.9989689517028
+     },
+     "M5_hybrid": {
+      "rms_pct": 9.400115612967651,
+      "rms_startup_pct": 21.562784847476816,
+      "rms_shutoff_pct": 15.108498351021456,
+      "volume_total_pct": 0.10397991135828732,
+      "volume_window_mean_abs_pct": 1.4247249810725986,
+      "steady_flow": 369.9989689517028
+     }
+    },
+    "hybrid_minus_refit_90": [
+     -0.5809034440044042,
+     0.2368592081167714
+    ]
+   },
+   {
+    "first_window": 16,
+    "scores": {
+     "M0_prior": {
+      "rms_pct": 12.576619488972367,
+      "rms_startup_pct": 31.680323818967437,
+      "rms_shutoff_pct": 23.290850111134933,
+      "volume_total_pct": 1.4767784839436304,
+      "volume_window_mean_abs_pct": 1.905130569851627,
+      "steady_flow": 369.9989689517028
+     },
+     "M1_gain": {
+      "rms_pct": 12.513776119739251,
+      "rms_startup_pct": 32.0139000505619,
+      "rms_shutoff_pct": 22.816096306414586,
+      "volume_total_pct": 0.23507594984486513,
+      "volume_window_mean_abs_pct": 1.5057403796117028,
+      "steady_flow": 369.9989689517028
+     },
+     "M2_refit": {
+      "rms_pct": 10.842418591263428,
+      "rms_startup_pct": 28.193842056813512,
+      "rms_shutoff_pct": 16.414366733314974,
+      "volume_total_pct": 0.2599883713500173,
+      "volume_window_mean_abs_pct": 1.7236345718167523,
+      "steady_flow": 369.9989689517028
+     },
+     "M3_table": {
+      "rms_pct": 9.51123985478416,
+      "rms_startup_pct": 20.348736158510455,
+      "rms_shutoff_pct": 17.418709966528134,
+      "volume_total_pct": 0.234494644608918,
+      "volume_window_mean_abs_pct": 1.4587901788666642,
+      "steady_flow": 369.9989689517028
+     },
+     "M4_learned_alone": {
+      "rms_pct": 9.578943536086863,
+      "rms_startup_pct": 21.247129052563672,
+      "rms_shutoff_pct": 16.785188093280247,
+      "volume_total_pct": 0.3460422114349049,
+      "volume_window_mean_abs_pct": 1.4511255829860366,
+      "steady_flow": 369.9989689517028
+     },
+     "M5_hybrid": {
+      "rms_pct": 9.493777484398368,
+      "rms_startup_pct": 20.905747887955464,
+      "rms_shutoff_pct": 16.721137489559126,
+      "volume_total_pct": 0.29303272568506067,
+      "volume_window_mean_abs_pct": 1.4342876639365887,
+      "steady_flow": 369.9989689517028
+     }
+    },
+    "hybrid_minus_refit_90": [
+     -2.325194317668559,
+     -0.4848851588403073
+    ]
+   },
+   {
+    "first_window": 19,
+    "scores": {
+     "M0_prior": {
+      "rms_pct": 12.576619488972367,
+      "rms_startup_pct": 31.680323818967437,
+      "rms_shutoff_pct": 23.290850111134933,
+      "volume_total_pct": 1.4767784839436304,
+      "volume_window_mean_abs_pct": 1.905130569851627,
+      "steady_flow": 369.9989689517028
+     },
+     "M1_gain": {
+      "rms_pct": 12.558681841459034,
+      "rms_startup_pct": 31.734551069182206,
+      "rms_shutoff_pct": 23.21054368530923,
+      "volume_total_pct": 1.2696044982045462,
+      "volume_window_mean_abs_pct": 1.7633565156287077,
+      "steady_flow": 369.9989689517028
+     },
+     "M2_refit": {
+      "rms_pct": 9.403775180048541,
+      "rms_startup_pct": 20.77075230432312,
+      "rms_shutoff_pct": 16.18126346478052,
+      "volume_total_pct": 1.0560829128292148,
+      "volume_window_mean_abs_pct": 1.7374667130191292,
+      "steady_flow": 369.9989689517028
+     },
+     "M3_table": {
+      "rms_pct": 9.40425277186538,
+      "rms_startup_pct": 21.19879780038105,
+      "rms_shutoff_pct": 15.608901165656526,
+      "volume_total_pct": 1.2053720587852146,
+      "volume_window_mean_abs_pct": 1.795166847814234,
+      "steady_flow": 369.9989689517028
+     },
+     "M4_learned_alone": {
+      "rms_pct": 9.481997456939206,
+      "rms_startup_pct": 21.49734073428054,
+      "rms_shutoff_pct": 15.651833538876646,
+      "volume_total_pct": 1.1314388689436905,
+      "volume_window_mean_abs_pct": 1.7151092013167204,
+      "steady_flow": 369.9989689517028
+     },
+     "M5_hybrid": {
+      "rms_pct": 9.471795530537658,
+      "rms_startup_pct": 21.307565756333354,
+      "rms_shutoff_pct": 15.651250082579919,
+      "volume_total_pct": 1.6606362306382794,
+      "volume_window_mean_abs_pct": 2.018900257396437,
+      "steady_flow": 369.9989689517028
+     }
+    },
+    "hybrid_minus_refit_90": [
+     -0.044651166509990174,
+     0.16959936489214833
+    ]
+   },
+   {
+    "first_window": 22,
+    "scores": {
+     "M0_prior": {
+      "rms_pct": 12.576619488972367,
+      "rms_startup_pct": 31.680323818967437,
+      "rms_shutoff_pct": 23.290850111134933,
+      "volume_total_pct": 1.4767784839436304,
+      "volume_window_mean_abs_pct": 1.905130569851627,
+      "steady_flow": 369.9989689517028
+     },
+     "M1_gain": {
+      "rms_pct": 12.517660462600713,
+      "rms_startup_pct": 31.946430744312657,
+      "rms_shutoff_pct": 22.908552946021445,
+      "volume_total_pct": 0.4802013940142347,
+      "volume_window_mean_abs_pct": 1.5024956589583849,
+      "steady_flow": 369.9989689517028
+     },
+     "M2_refit": {
+      "rms_pct": 10.611768163564063,
+      "rms_startup_pct": 26.93411355062554,
+      "rms_shutoff_pct": 16.61970647485134,
+      "volume_total_pct": -0.11379893750141923,
+      "volume_window_mean_abs_pct": 1.5761605408500092,
+      "steady_flow": 369.9989689517028
+     },
+     "M3_table": {
+      "rms_pct": 9.40615907570714,
+      "rms_startup_pct": 21.500634139146072,
+      "rms_shutoff_pct": 15.3145114643351,
+      "volume_total_pct": 0.44227144965816034,
+      "volume_window_mean_abs_pct": 1.508298770198111,
+      "steady_flow": 369.9989689517028
+     },
+     "M4_learned_alone": {
+      "rms_pct": 11.305202106636658,
+      "rms_startup_pct": 31.724792323389305,
+      "rms_shutoff_pct": 13.810555456240744,
+      "volume_total_pct": -0.3076706939115992,
+      "volume_window_mean_abs_pct": 1.6654990696473466,
+      "steady_flow": 369.9989689517028
+     },
+     "M5_hybrid": {
+      "rms_pct": 10.95392846912493,
+      "rms_startup_pct": 30.135383729280587,
+      "rms_shutoff_pct": 13.789381654867421,
+      "volume_total_pct": -0.17944501402297197,
+      "volume_window_mean_abs_pct": 1.5528242019186957,
+      "steady_flow": 369.9989689517028
+     }
+    },
+    "hybrid_minus_refit_90": [
+     -0.055157329353309206,
+     0.7581056367778738
+    ]
+   },
+   {
+    "first_window": 25,
+    "scores": {
+     "M0_prior": {
+      "rms_pct": 12.576619488972367,
+      "rms_startup_pct": 31.680323818967437,
+      "rms_shutoff_pct": 23.290850111134933,
+      "volume_total_pct": 1.4767784839436304,
+      "volume_window_mean_abs_pct": 1.905130569851627,
+      "steady_flow": 369.9989689517028
+     },
+     "M1_gain": {
+      "rms_pct": 12.554035734515587,
+      "rms_startup_pct": 31.750383951511274,
+      "rms_shutoff_pct": 23.187336927946244,
+      "volume_total_pct": 1.2095276013496692,
+      "volume_window_mean_abs_pct": 1.7278588811150895,
+      "steady_flow": 369.9989689517028
+     },
+     "M2_refit": {
+      "rms_pct": 9.640218360424184,
+      "rms_startup_pct": 21.6518745549875,
+      "rms_shutoff_pct": 16.76329449341963,
+      "volume_total_pct": 1.1145093624812752,
+      "volume_window_mean_abs_pct": 1.8049858501548028,
+      "steady_flow": 369.9989689517028
+     },
+     "M3_table": {
+      "rms_pct": 9.422482529254705,
+      "rms_startup_pct": 21.684839350613146,
+      "rms_shutoff_pct": 15.103572555446144,
+      "volume_total_pct": 1.1574286778415432,
+      "volume_window_mean_abs_pct": 1.7067201096417393,
+      "steady_flow": 369.9989689517028
+     },
+     "M4_learned_alone": {
+      "rms_pct": 9.282915700367413,
+      "rms_startup_pct": 21.036447531122505,
+      "rms_shutoff_pct": 14.927588391313634,
+      "volume_total_pct": 1.063394778996063,
+      "volume_window_mean_abs_pct": 1.6754576760559483,
+      "steady_flow": 369.9989689517028
+     },
+     "M5_hybrid": {
+      "rms_pct": 9.350590157242152,
+      "rms_startup_pct": 21.131083179125067,
+      "rms_shutoff_pct": 15.052758955305261,
+      "volume_total_pct": 1.428616167887209,
+      "volume_window_mean_abs_pct": 1.842675043449695,
+      "steady_flow": 369.9989689517028
+     }
+    },
+    "hybrid_minus_refit_90": [
+     -0.5291841812527839,
+     -0.12609662195728175
+    ]
+   }
+  ]
+ },
+ "D_coarser_recording": {
+  "1": {
+   "rows": 15966,
+   "n_windows": 53,
+   "scores": {
+    "M0_prior": {
+     "rms_pct": 12.000585115346302,
+     "rms_startup_pct": 32.37663030669697,
+     "rms_shutoff_pct": 22.8195982968551,
+     "volume_total_pct": 1.07390034015713,
+     "volume_window_mean_abs_pct": 1.4695860002725967,
+     "steady_flow": 370.09282277305556
+    },
+    "M1_gain": {
+     "rms_pct": 12.041626855087076,
+     "rms_startup_pct": 32.25182759467228,
+     "rms_shutoff_pct": 23.003382934479628,
+     "volume_total_pct": 1.539523941689236,
+     "volume_window_mean_abs_pct": 1.7932508439271546,
+     "steady_flow": 370.09282277305556
+    },
+    "M2_refit": {
+     "rms_pct": 8.540560806688324,
+     "rms_startup_pct": 20.534387937229997,
+     "rms_shutoff_pct": 16.47582630277124,
+     "volume_total_pct": 1.1491172047750853,
+     "volume_window_mean_abs_pct": 1.5667733480089232,
+     "steady_flow": 370.09282277305556
+    },
+    "M3_table": {
+     "rms_pct": 8.695060129513232,
+     "rms_startup_pct": 20.995177895292596,
+     "rms_shutoff_pct": 16.837744228424604,
+     "volume_total_pct": 1.2254969395347537,
+     "volume_window_mean_abs_pct": 1.5881007420139295,
+     "steady_flow": 370.09282277305556
+    },
+    "M4_learned_alone": {
+     "rms_pct": 8.486809375457659,
+     "rms_startup_pct": 20.663850178885784,
+     "rms_shutoff_pct": 15.832012080324132,
+     "volume_total_pct": 1.2694375137327185,
+     "volume_window_mean_abs_pct": 1.6208187647899144,
+     "steady_flow": 370.09282277305556
+    },
+    "M5_hybrid": {
+     "rms_pct": 8.668186797145692,
+     "rms_startup_pct": 21.186122595248804,
+     "rms_shutoff_pct": 15.933749999985443,
+     "volume_total_pct": 1.8907222812322155,
+     "volume_window_mean_abs_pct": 2.088085287325376,
+     "steady_flow": 370.09282277305556
+    }
+   }
+  },
+  "2": {
+   "rows": 8119,
+   "n_windows": 54,
+   "scores": {
+    "M0_prior": {
+     "rms_pct": 14.389776131729763,
+     "rms_startup_pct": 35.71299671087768,
+     "rms_shutoff_pct": 26.48403656357275,
+     "volume_total_pct": 1.102996773602749,
+     "volume_window_mean_abs_pct": 1.5793940171993013,
+     "steady_flow": 369.9449288416667
+    },
+    "M1_gain": {
+     "rms_pct": 14.410758830216263,
+     "rms_startup_pct": 35.659343507395405,
+     "rms_shutoff_pct": 26.578173850191437,
+     "volume_total_pct": 1.3127284899590475,
+     "volume_window_mean_abs_pct": 1.713426567693438,
+     "steady_flow": 369.9449288416667
+    },
+    "M2_refit": {
+     "rms_pct": 10.46160298087852,
+     "rms_startup_pct": 24.618482582947472,
+     "rms_shutoff_pct": 18.92476495337227,
+     "volume_total_pct": 1.2783442793027122,
+     "volume_window_mean_abs_pct": 1.7358724735264848,
+     "steady_flow": 369.9449288416667
+    },
+    "M3_table": {
+     "rms_pct": 10.767822701645702,
+     "rms_startup_pct": 25.426354804105582,
+     "rms_shutoff_pct": 19.527438225268543,
+     "volume_total_pct": 1.7361548353968637,
+     "volume_window_mean_abs_pct": 2.1453972708512277,
+     "steady_flow": 369.9449288416667
+    },
+    "M4_learned_alone": {
+     "rms_pct": 10.307910491301795,
+     "rms_startup_pct": 24.264507009795732,
+     "rms_shutoff_pct": 18.374189582999374,
+     "volume_total_pct": 1.5602702300809623,
+     "volume_window_mean_abs_pct": 1.914866536340359,
+     "steady_flow": 369.9449288416667
+    },
+    "M5_hybrid": {
+     "rms_pct": 10.300004797372523,
+     "rms_startup_pct": 24.13341498037855,
+     "rms_shutoff_pct": 18.40384077360219,
+     "volume_total_pct": 1.9669373710896165,
+     "volume_window_mean_abs_pct": 2.252721899766533,
+     "steady_flow": 369.9449288416667
+    }
+   }
+  },
+  "3": {
+   "rows": 5511,
+   "n_windows": 54,
+   "scores": {
+    "M0_prior": {
+     "rms_pct": 16.40727000769231,
+     "rms_startup_pct": 37.862557232764885,
+     "rms_shutoff_pct": 28.044535225841145,
+     "volume_total_pct": 1.089965592013109,
+     "volume_window_mean_abs_pct": 1.753693078606607,
+     "steady_flow": 370.10813621841
+    },
+    "M1_gain": {
+     "rms_pct": 16.444444544250267,
+     "rms_startup_pct": 37.77978581036414,
+     "rms_shutoff_pct": 28.20622007336574,
+     "volume_total_pct": 1.4266429360084265,
+     "volume_window_mean_abs_pct": 1.9396366902749071,
+     "steady_flow": 370.10813621841
+    },
+    "M2_refit": {
+     "rms_pct": 12.11598804490938,
+     "rms_startup_pct": 27.712708831643578,
+     "rms_shutoff_pct": 19.841587448642525,
+     "volume_total_pct": 1.71604758821291,
+     "volume_window_mean_abs_pct": 2.331856620395092,
+     "steady_flow": 370.10813621841
+    },
+    "M3_table": {
+     "rms_pct": 13.607965090660203,
+     "rms_startup_pct": 33.358833313373154,
+     "rms_shutoff_pct": 20.498733223495062,
+     "volume_total_pct": 0.2504019273325886,
+     "volume_window_mean_abs_pct": 1.5900457407482287,
+     "steady_flow": 370.10813621841
+    },
+    "M4_learned_alone": {
+     "rms_pct": 11.101582413085271,
+     "rms_startup_pct": 23.144425390869596,
+     "rms_shutoff_pct": 19.269011862097262,
+     "volume_total_pct": 1.1725550547560415,
+     "volume_window_mean_abs_pct": 1.8323141571218653,
+     "steady_flow": 370.10813621841
+    },
+    "M5_hybrid": {
+     "rms_pct": 11.098542501747875,
+     "rms_startup_pct": 23.140857358856387,
+     "rms_shutoff_pct": 19.289122857438482,
+     "volume_total_pct": 1.619375906257381,
+     "volume_window_mean_abs_pct": 2.067352904158934,
+     "steady_flow": 370.10813621841
+    }
+   }
+  }
+ },
+ "checks": {
+  "G1": {
+   "refit_by_k": [
+    9.65818014805781,
+    9.24792386348135,
+    8.635370286391023,
+    8.886749786927977,
+    8.613947096039166,
+    8.554152153619908,
+    8.580229362668591,
+    8.556828013646612
+   ],
+   "k3_minus_k8": 0.07854227274441072,
+   "largest_rise": 0.2513795005369541
+  },
+  "G2": {
+   "total_pct": 1.175350875548431,
+   "per_window_pct": 1.5848159358159988,
+   "rms_matched": 8.544363945600903,
+   "rms_plain": 8.540560806688324
+  },
+  "G3": {
+   "refit_by_triple": [
+    9.496507497031962,
+    9.449776402246194,
+    9.617434291505338,
+    10.413101262313537,
+    9.585501682025106,
+    10.842418591263428,
+    9.403775180048541,
+    10.611768163564063,
+    9.640218360424184
+   ],
+   "worst_minus_best": 1.438643411214887
+  },
+  "G4": {
+   "triples_won_against_refit": {
+    "M3_table": 7,
+    "M4_learned_alone": 7,
+    "M5_hybrid": 5
+   },
+   "mean_by_method": {
+    "M0_prior": 12.576619488972367,
+    "M1_gain": 12.548428409627856,
+    "M2_refit": 9.89561127004693,
+    "M3_table": 9.555718695186027,
+    "M4_learned_alone": 9.647784231423564,
+    "M5_hybrid": 9.697601279569158
+   },
+   "refit_minus_best_mean": 0.33989257486090274
+  },
+  "G5": {
+   "full": 8.540560806688324,
+   "every_second": 10.46160298087852,
+   "every_third": 12.11598804490938
+  }
+ },
+ "pass": {
+  "G1_three_runs_are_enough": true,
+  "G2_volume_can_be_kept": false,
+  "G3_not_an_accident_of_the_first_three_runs": true,
+  "G4_no_method_beats_the_physical_refit": false,
+  "G5_coarser_still": true
+ },
+ "chapter_32": {
+  "F1_learning_helps": false,
+  "F2_hybrid_beats_refit": false,
+  "F3_hybrid_no_worse_than_a_table": true,
+  "F4_volume_kept": false,
+  "F5_one_run_is_nearly_enough": true,
+  "F6_coarser_recording": true
+ }
+}
