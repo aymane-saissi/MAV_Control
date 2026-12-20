@@ -292,6 +292,20 @@ Next
     speeds excepted); eleven of thirteen inputs are still guesses, and
     the ranges are wide. Report: water_release/chap35_report.md.
 
+36  The sideways error on field cards, and how far a field map can be
+    relied on (done)
+    Five marks, two met. On the eight card lines, a crossing wind larger
+    than stated predicts a pass from the aircraft's other three best
+    (2.0 m against 5.8 m as stated), but for the M-18B it needs the wind
+    fully across the track, which the record rules out, and is still
+    short on three passes of four; the cards cannot tell a wind from a
+    track offset. No cause is established. On the recorded AT-502B job
+    11 % of the field can be classed cell by cell from track and flow
+    alone, 25 % with wind and nozzle setup recorded, 42 % with
+    everything, and 80 % if there were no sideways error: that error
+    limits the map more than the missing records do.
+    Report: water_release/chap36_report.md.
+
 28d Blind end-to-end validation (waiting for data)
     Needs matched flight, controller, weather and collector records with
     the collector measurements withheld until predictions are frozen.

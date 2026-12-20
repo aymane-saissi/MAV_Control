@@ -1,0 +1,42 @@
+What it is
+  Two questions about the sideways error of the spray model on field
+  cards (4 to 18 m). Part A: what could cause it; four explanations,
+  each fitted on an aircraft's other three passes and judged on the one
+  left out (tools/test_lateral_shift.py). Part B: what it does to a map
+  of a whole field, and what recording more about a flight would buy
+  (tools/test_field_reliability.py).
+
+Run the demos
+  python launch_files/chap36/mavsim_chap36.py
+    The 2024 AT-502B replayed in the 3D world; each cell of the map is
+    red, pale or blue where 90 % of the draws agree, grey where they do
+    not. At the top of the file: RECORDED (0 to 3), MADE_UP_WIND,
+    SIDEWAYS_ALLOWANCE_M (15 or 0), START_AT_S, REPLAY_SPEED,
+    FOLLOW_AIRCRAFT. Building the map takes about twenty seconds.
+  python launch_files/chap36/mavsim_chap36_shift.py
+    A card line with the model's pattern; sliders turn the wind and
+    move the pattern sideways.
+
+Run the tests
+  python tools/test_lateral_shift.py       # 192 spray-model runs, about 25 minutes the first time
+  python tools/test_field_reliability.py   # about 5 minutes
+  Plan, frozen beforehand: water_release/chap36_plan.json
+  Five marks, two met. A crossing wind predicts a pass from the other
+  three best (2.0 m against 5.8 m as stated), but for the M-18B it
+  needs the wind fully across the track and is still short on three
+  passes of four; the cards cannot tell a wind from a track offset.
+  With nothing but track and flow recorded, 11 % of the field is
+  settled; with wind and nozzle setup, 25 %; with everything, 42 %;
+  with everything and no sideways error, 80 %.
+
+Limits
+  No cause is established: there is no track and no wind at the cards.
+  The conditions for RECORDED 1 to 3 are made up.
+
+Record the video
+  xvfb-run -a python launch_files/chap36/record_chap36_video.py out.mp4
+  The result is chap36_sideways_error_and_field_map.mp4 at the top of
+  the repository.
+
+Report
+  water_release/chap36_report.md

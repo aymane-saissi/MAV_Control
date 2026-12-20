@@ -492,3 +492,21 @@ def test_boom_family_copies_the_stored_test_runs_and_flags_what_is_outside():
     assert np.mean(np.abs(w / wt - 1) <= 0.10) >= 0.85 and np.max(np.abs(c - ct)) < 3.0
     x = list(te[0]['x']); assert not fam.unsupported(x)
     x[BF.INPUTS.index('boom_share_of_span')] = 0.85; assert fam.unsupported(x)
+
+
+# ---- chapter 36: the sideways error
+def test_card_centre_and_fit_of_a_track_offset():
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tools'))
+    import test_lateral_shift as LS
+    st = np.arange(-30.0, 39.1, 3.0); q = np.linspace(-9.0, 9.0, 19).tolist()
+    assert abs(LS.centre(LS.model_shares(q, st), st)) < 0.2 and abs(LS.centre(LS.model_shares(q, st, offset=6.0), st) - 6.0) < 0.3
+    lean = (np.linspace(-9.0, 9.0, 19) + np.linspace(0.0, 8.0, 19)).tolist()                # a pattern leaning to one side
+    assert LS.centre(LS.model_shares(lean, st, side=-1.0), st) < 0 < LS.centre(LS.model_shares(lean, st), st)
+
+
+def test_settled_cells_need_nine_draws_in_ten_to_agree():
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tools'))
+    import test_field_reliability as FR
+    R = np.ones((10, 1, 3)); R[:, 0, 0] = 0.5; R[:2, 0, 1] = 0.5; R[:, 0, 2] = [0.5] * 5 + [1.5] * 5
+    f, settled, cls = FR.classes(dict(summary=dict(ratio=R), assessed=np.ones((1, 3), bool)))
+    assert settled.tolist() == [[True, False, False]] and cls.tolist() == [[0, 3, 3]]
