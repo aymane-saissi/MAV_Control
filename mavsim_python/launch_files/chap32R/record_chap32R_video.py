@@ -109,7 +109,8 @@ card([('Chapter 32 said: three spray runs are enough to learn a new aircraft.', 
       ('Why does every method predict a little too much volume? Does it matter which three runs?', 21, SOFT, 405), ('The flight is real. The scenery around the treated crop is invented.', 16, (150, 165, 190), 470)], 5.5)
 segment(T_CAL + 1.0, T_CAL + 150.0, 22.0, 'LEARNED FROM THE FIRST THREE RUNS', PRIOR, REFIT1, ("other aircraft's model", 'physical refit'), 1)
 card([('Now a different three runs.', 40, BLUE, 330), (f'Two models learn from spray windows {GROUP} to {GROUP + 2}: the physical refit and a plain table.', 22, 'white', 405), ('Both are then tested on the runs after those.', 19, SOFT, 455)], 3.5)
-segment(T_CAL16 + 1.0, T_CAL16 + 150.0, 24.0, 'LEARNED FROM A LATER GROUP OF RUNS', REFIT16, TABLE16, ('physical refit', 'plain table'), 2)
+T2 = float(TRACK['t'][np.where((TRACK['t'] > T_CAL16 + 1.0) & (np.nan_to_num(TRACK['on']) == 1))[0][0]]) - 6.0      # the next spraying after that group (a ferry leg may come between)
+segment(T2, T2 + 150.0, 24.0, 'LEARNED FROM A LATER GROUP OF RUNS', REFIT16, TABLE16, ('physical refit', 'plain table'), 2)
 im = Image.new('RGB', (W, H), (11, 18, 32)); d = ImageDraw.Draw(im); d.text((90, 50), f'Five marks, fixed beforehand: {sum(PS.values())} met', fill='white', font=F(34, True))
 ok = lambda b: ('met', (110, 231, 160)) if b else ('not met', (255, 107, 107)); g1, g2, g3, g4, g5 = (CK[k] for k in ('G1', 'G2', 'G3', 'G4', 'G5'))
 rows = [('Three runs are enough, judged on the same 45 runs throughout', PS['G1_three_runs_are_enough'], f"physical refit: {g1['refit_by_k'][0]:.1f} % after one run, {g1['refit_by_k'][2]:.1f} % after three, {g1['refit_by_k'][7]:.1f} % after eight"),
