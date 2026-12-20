@@ -1,0 +1,6 @@
+# for the Aeris pilot (pilot/). The simulator's own needs are listed in mavsim_python/README.md
+numpy>=2.0
+scipy>=1.11
+matplotlib>=3.8
+flask>=3.0
+gunicorn>=22

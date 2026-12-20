@@ -1,0 +1,72 @@
+# The Aeris pilot
+
+A small web application for potential customers: upload the log of an
+aerial spray job, get back the job report of chapters 34 to 36-R. Flow
+faults found in the recorder, how much of the field is likely to have had
+too little or too much (as a range), a map, and a plain list of what was
+recorded, what was guessed and what the model does not cover.
+
+It says on every page that it is a simulation and not a measurement.
+
+## Run it on your own machine
+
+From the top of the repository:
+
+    pip install -r requirements.txt
+    python pilot/app.py                      # then open http://localhost:8000
+    python -m pytest -q pilot                # its tests, about half a minute
+
+## What a visitor uploads
+
+A CSV with a header row.
+
+| column | meaning |
+|---|---|
+| `t` | time in seconds |
+| `spray` | 1 while spraying, otherwise 0 |
+| `x`, `y` or `lat`, `lon` | position in metres, or in degrees |
+| `speed` (optional) | speed over the ground in m/s; worked out from the positions if absent |
+| `flow_asked`, `flow_reported` (optional) | boom flow in L/min; without them the flow cannot be checked |
+
+`sample_job.csv` is a made-up job in this format (`make_sample.py` writes
+it). Nothing in it comes from a real flight.
+
+Limits: 6 MB, 80,000 rows, 25,000 spraying rows. Larger jobs are mapped on
+coarser cells.
+
+## What it does with the file
+
+Reads it into memory, turns latitude and longitude into metres from the
+first point, makes the report, and keeps the report for half an hour so
+the page can be reloaded. Nothing is written to disk and no file is kept.
+
+## Putting it on Render
+
+1. In Render choose **New > Blueprint** and pick this repository.
+   `render.yaml` at the top of the repository describes the service: one
+   Python web service, started with
+   `gunicorn --workers 1 --threads 4 --timeout 180 --chdir pilot app:app`.
+   Keep it at one worker: reports in progress are held in memory.
+2. Render builds it and gives it an address ending in `.onrender.com`.
+   Open it and run the sample job.
+3. In the service's **Settings > Custom Domains** add `aeris.saysen.org`.
+   Render shows the record to create.
+4. Where the DNS of `saysen.org` is managed, add that record: a `CNAME`
+   for `aeris` pointing at the `.onrender.com` address. Render issues the
+   certificate by itself once the record is visible.
+
+A report on the sample job takes about five seconds on a laptop core; on
+the smallest paid instance allow up to a minute for a 100 ha job. The free
+instance sleeps when idle and takes a while to wake, which makes a poor
+first impression.
+
+## Before sending people to it
+
+- The recorded jobs of chapter 28 are **not** in the pilot, and should not
+  be added: their terms ask that raw tracks stay out of public
+  demonstrations.
+- The page tells visitors their file is not stored. If logging or
+  analytics are ever added, that sentence must change with them.
+- There is no sign-in and no limit on who can use it beyond two reports at
+  a time. That is fine for a link shared with a few people, not for
+  something advertised.
