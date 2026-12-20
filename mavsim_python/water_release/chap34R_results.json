@@ -1,0 +1,1617 @@
+{
+ "plan": {
+  "title": "Chapter 34-R: the job report of chapter 34, with six faults found in review corrected",
+  "written": "before any of the corrected code was run. Known beforehand: the reviewer's own rerun with whole head counts (the listed stretch on run 42 went from 126 m to 108 m, which I reproduced), and everything in chapter 34's results.",
+  "why": "A review of chapter 34 found: (1) 11 of the 17 stretches listed as over-dosed lie on two runs the report itself calls unsupported; (2) head counts were drawn as fractions though the surrogate was trained on even whole numbers; (3) recorded ground speed was used as airspeed; (4) all liquid released was placed on the ground; (5) only 149 of 194 real cards fell inside their 90 % ranges; (6) the rehearsal of the blind procedure had the card readings in memory before the predictions were sealed. The verdicts of chapter 34 stand; this chapter does not replace them.",
+  "found_while_planning": "On (3): in the spray model the speed given is the aircraft's speed over the ground, and the wind is the air's motion over the ground, always from ahead (a headwind within 15 degrees). So the surrogate's input called 'airspeed' since chapter 29 is in fact ground speed, and giving it the recorded ground speed was consistent with its training. Two real faults remain behind the reviewer's point. The spray model builds the wake from that same speed, ignoring that the airspeed is higher by the headwind; and the surrogate has never seen a wind from behind, which is every return lane of a job flown back and forth. Chapter 34 used the headwind pattern on return lanes without testing it.",
+  "corrections": {
+   "1_unsupported_kept_apart": "cells that belong to a run flown across the lanes, or where such runs supply more than 10 % of the median deposit, form a separate 'not assessed' area. Totals and lists are for the rest. What was listed on the not-assessed area is counted separately and not called a discrepancy.",
+   "2_head_counts": "drawn from the even whole numbers the surrogate was trained on, inside the sheet's range.",
+   "3_speed_and_wind_from_behind": "the input is named for what it is (speed over the ground). The untested assumption about return lanes is tested with the spray model itself: 20 pairs of runs, the same settings with the wind from ahead and from behind (the first 20 test settings of chapter 33, 20,000 drops, same seed). If the mark below is not met, return lanes are reported as not supported. The wake's use of ground speed for airspeed is a fault of the spray model, not of this chapter: it is reported with the size of its effect (the change in pattern width for a change in speed equal to the wind, from the surrogate) and left for a later chapter.",
+   "4_volume": "two more emulators (Gaussian processes on the twelve inputs, trained on chapter 33's 360 training runs, judged on its 80 test runs): the share of the product that lands, and the share of the landed liquid left after evaporation. The map becomes the dose of product: released times the share that lands, laid with the liquid's pattern (the product's own pattern is not emulated; stated). Every draw gets a ledger: released = product landed on the assessed area + landed elsewhere + not landed; and for the water, how much evaporated.",
+   "5_cards": "the 90 % ranges for cards get a term for what the model is known to get wrong in the field: a sideways shift of the whole pattern (half-range 5, 10, 15, 20 or 25 m) and card-to-card scatter (0.55, 0.8 or 1.1). For each pass in turn the term is chosen on the other seven passes, as the smallest (shift first, then scatter) for which at least 90 % of their cards are inside, and judged on the pass left out. The cards have been seen in seven chapters; this is a calibration of error bars on eight passes of two aircraft, not a test of the model. The shift chosen on all eight is then also drawn in the flight map.",
+   "6_blind": "the procedure is split in two programs. The first is given the conditions and the card positions only, writes and seals the predictions. The second opens the readings and refuses without a valid seal. To show the first cannot see the readings it is run in a separate process on a copy of the data from which the readings file's reading columns have been removed."
+  },
+  "pass_marks": {
+   "R1_unsupported_kept_apart": "no stretch listed as under- or over-dosed lies on the not-assessed area, and the report's totals are for the assessed area only (checked from the result file, not by eye).",
+   "R2_head_counts": "every draw of every sheet in this chapter has a head count the surrogate was trained on.",
+   "R3_wind_from_behind": "on at least 18 of the 20 pairs the pattern with the wind from behind has a W80 within 10 % and a centre within 2 m of the pattern with the wind from ahead.",
+   "R4_volume": "the ledger closes within 0.5 % in every draw; on the 80 test runs the emulators' RMS errors are at most 0.02 (share landed) and 0.05 (liquid left); and chapter 34's check H3 run again with the corrected map (whole head counts, product dose) still holds the truth on 80 to 97 % of cells.",
+   "R5_cards": "with the term chosen on the other seven passes, 80 to 97 % of the 194 cards are inside their 90 % ranges, and the measured centre is inside its range on at least 6 of 8 passes.",
+   "R6_blind": "the seals from the process that had no readings are identical to the seals from the full data, for all eight passes; the comparison refuses a missing, changed or re-sealed file."
+  },
+  "reported_without_a_mark": "the recorded AT-502B job again: assessed and not-assessed area, shares under and over with ranges, the ledger, the listed stretches, and the length of the listed stretch on run 42 under each correction in turn (so its footprint is quoted as a range, not a number); both flow listings; how much a speed change equal to the wind moves the pattern width.",
+  "expectation_recorded_beforehand": "R1, R2, R6: met, they are bookkeeping. R3: met, 17 to 20 of 20; the sideways carry depends on the crossing wind and the time aloft, not on which way the along-track wind blows; if it fails it will be on the centre for the finest sprays. R4: ledger closes; landed share RMS about 0.01, liquid left about 0.03; cells 85 to 92 %. R5: doubtful; I expect a shift of 15 or 20 m to be chosen, cards 85 to 95 % inside, centres 7 or 8 of 8; it could overshoot 97 % because the choice grid is coarse. On the AT-502B: listed over-dosed stretches fall from 17 to about 6; with the sideways shift drawn in the map the area listed as under-dosed whatever the conditions will shrink, and the stretch on run 42 will shorten to roughly 90 to 110 m."
+ },
+ "emulators": {
+  "landed_rms": 0.005950814806956629,
+  "left_rms": 0.007948391430635162,
+  "landed_inside_90": 0.8875,
+  "left_inside_90": 0.9
+ },
+ "cards": {
+  "leave_one_out": {
+   "M18B_1": {
+    "shift_half_m": 15.0,
+    "scatter": 0.55,
+    "inside": 21,
+    "cards": 21,
+    "centre_inside": true,
+    "centre": 4.7698650674662675,
+    "centre_range": [
+     -13.846130456311045,
+     -0.04075292854660195,
+     13.92019105536649
+    ]
+   },
+   "M18B_2": {
+    "shift_half_m": 15.0,
+    "scatter": 0.55,
+    "inside": 21,
+    "cards": 25,
+    "centre_inside": true,
+    "centre": 7.89705882352941,
+    "centre_range": [
+     -14.454469114243945,
+     0.047735941571193985,
+     12.9323892431965
+    ]
+   },
+   "M18B_3": {
+    "shift_half_m": 15.0,
+    "scatter": 0.55,
+    "inside": 22,
+    "cards": 25,
+    "centre_inside": true,
+    "centre": 13.610429447852763,
+    "centre_range": [
+     -14.607515421336714,
+     1.6665192777960183,
+     15.18875470145435
+    ]
+   },
+   "M18B_4": {
+    "shift_half_m": 10.0,
+    "scatter": 0.8,
+    "inside": 19,
+    "cards": 30,
+    "centre_inside": false,
+    "centre": 18.294392523364486,
+    "centre_range": [
+     -12.518076316448512,
+     -0.5762377400560865,
+     12.418977759125513
+    ]
+   },
+   "T510G_1": {
+    "shift_half_m": 15.0,
+    "scatter": 0.55,
+    "inside": 19,
+    "cards": 21,
+    "centre_inside": true,
+    "centre": 1.0389408099688464,
+    "centre_range": [
+     -14.477665498481125,
+     0.9215227548843439,
+     13.280716039693775
+    ]
+   },
+   "T510G_2": {
+    "shift_half_m": 15.0,
+    "scatter": 0.55,
+    "inside": 24,
+    "cards": 24,
+    "centre_inside": true,
+    "centre": 7.334883720930234,
+    "centre_range": [
+     -13.937031371908716,
+     0.6161456044694442,
+     13.77933559622349
+    ]
+   },
+   "T510G_3": {
+    "shift_half_m": 15.0,
+    "scatter": 0.55,
+    "inside": 24,
+    "cards": 24,
+    "centre_inside": true,
+    "centre": -7.290254237288134,
+    "centre_range": [
+     -14.245293212334888,
+     -0.03776783276157447,
+     13.891022545215863
+    ]
+   },
+   "T510G_4": {
+    "shift_half_m": 15.0,
+    "scatter": 0.55,
+    "inside": 24,
+    "cards": 24,
+    "centre_inside": true,
+    "centre": -0.6342494714587726,
+    "centre_range": [
+     -14.071790786771535,
+     0.2948669494027011,
+     14.741741377453835
+    ]
+   }
+  },
+  "chosen_on_all_eight": {
+   "shift_half_m": 15.0,
+   "scatter": 0.55
+  },
+  "grid": {
+   "5|0.55": {
+    "inside": 152,
+    "centres_inside": 3
+   },
+   "5|0.8": {
+    "inside": 155,
+    "centres_inside": 3
+   },
+   "5|1.1": {
+    "inside": 157,
+    "centres_inside": 3
+   },
+   "10|0.55": {
+    "inside": 166,
+    "centres_inside": 6
+   },
+   "10|0.8": {
+    "inside": 169,
+    "centres_inside": 6
+   },
+   "10|1.1": {
+    "inside": 168,
+    "centres_inside": 6
+   },
+   "15|0.55": {
+    "inside": 177,
+    "centres_inside": 7
+   },
+   "15|0.8": {
+    "inside": 179,
+    "centres_inside": 7
+   },
+   "15|1.1": {
+    "inside": 182,
+    "centres_inside": 7
+   },
+   "20|0.55": {
+    "inside": 180,
+    "centres_inside": 8
+   },
+   "20|0.8": {
+    "inside": 184,
+    "centres_inside": 8
+   },
+   "20|1.1": {
+    "inside": 185,
+    "centres_inside": 8
+   },
+   "25|0.55": {
+    "inside": 184,
+    "centres_inside": 8
+   },
+   "25|0.8": {
+    "inside": 188,
+    "centres_inside": 8
+   },
+   "25|1.1": {
+    "inside": 189,
+    "centres_inside": 8
+   }
+  },
+  "chapter_34": {
+   "inside": 152,
+   "centres_inside": 3
+  }
+ },
+ "wind_from_behind": [
+  {
+   "x": [
+    15.560808947463297,
+    4827.657605403362,
+    67.36321388468214,
+    4.655777525998934,
+    4.552259930180126,
+    11.241507334845721,
+    283.0478957212564,
+    69.32869224312762,
+    8.280414334271018,
+    2.469696203670285,
+    8.0,
+    0.6176140846310112
+   ],
+   "ahead": {
+    "w80": 22.307113726020404,
+    "centre": 3.2086283198913343,
+    "landed": 0.9952452452452455
+   },
+   "behind": {
+    "w80": 22.72466727973073,
+    "centre": 3.1844003253016204,
+    "landed": 0.9949949949949952
+   }
+  },
+  {
+   "x": [
+    17.974704053703856,
+    4111.5182443778995,
+    58.21718101258533,
+    4.4571334788628185,
+    4.264160241362554,
+    13.244246890525485,
+    168.82514655442597,
+    83.35910445101473,
+    8.546242886265308,
+    2.676869701795434,
+    10.0,
+    0.6982620423171856
+   ],
+   "ahead": {
+    "w80": 29.563923115985,
+    "centre": 5.651585456653671,
+    "landed": 0.9732643057222888
+   },
+   "behind": {
+    "w80": 31.356850897910846,
+    "centre": 5.449475492675595,
+    "landed": 0.9723889555822328
+   }
+  },
+  {
+   "x": [
+    14.005393042332505,
+    3771.1099821013945,
+    55.39928882457036,
+    3.9691764146852297,
+    0.6553210895252821,
+    7.951764930552852,
+    231.65257032320974,
+    67.57292874634669,
+    14.170088939509151,
+    3.4261614822162496,
+    8.0,
+    0.7622376087937219
+   ],
+   "ahead": {
+    "w80": 23.76900813830924,
+    "centre": 1.3866720218707413,
+    "landed": 0.9928678678678682
+   },
+   "behind": {
+    "w80": 23.824902178067536,
+    "centre": 1.3868557080775514,
+    "landed": 0.9932432432432436
+   }
+  },
+  {
+   "x": [
+    16.318216352217966,
+    4688.131601427889,
+    66.17362113244243,
+    3.150351800409556,
+    4.282551264430712,
+    13.644245415470388,
+    141.34732854601748,
+    86.45513541960511,
+    10.953956385954418,
+    2.4658339563057,
+    10.0,
+    0.6081657054874624
+   ],
+   "ahead": {
+    "w80": 30.04242110991526,
+    "centre": 4.976698297378799,
+    "landed": 0.9839839839839837
+   },
+   "behind": {
+    "w80": 31.094880416876258,
+    "centre": 4.814480252189327,
+    "landed": 0.9794794794794793
+   }
+  },
+  {
+   "x": [
+    15.927778953574455,
+    3390.103389601794,
+    59.03753394312749,
+    3.0604283626892483,
+    2.6779020556759834,
+    8.272379691927963,
+    224.29156103305996,
+    87.97186670051485,
+    11.447615322670769,
+    3.680931513105981,
+    10.0,
+    0.7812671453532416
+   ],
+   "ahead": {
+    "w80": 23.7712791553684,
+    "centre": 1.8580930038436307,
+    "landed": 0.9891456582633048
+   },
+   "behind": {
+    "w80": 24.17903128116574,
+    "centre": 1.8330190930668155,
+    "landed": 0.9870198079231688
+   }
+  },
+  {
+   "x": [
+    18.41314294241046,
+    3635.493407869586,
+    46.57868957209843,
+    3.292348897377762,
+    4.181126290670834,
+    9.374159038643498,
+    219.0316880347336,
+    92.5443264159802,
+    14.844268283704137,
+    3.9253828082964914,
+    12.0,
+    0.8206803600903004
+   ],
+   "ahead": {
+    "w80": 29.034038110082797,
+    "centre": 2.9152014558532735,
+    "landed": 0.9823705926481616
+   },
+   "behind": {
+    "w80": 29.86044874866448,
+    "centre": 2.8157555204221616,
+    "landed": 0.9809952488122029
+   }
+  },
+  {
+   "x": [
+    14.931147933392538,
+    3730.4276006118384,
+    50.72594514582161,
+    4.411024719142749,
+    2.768649738899823,
+    0.5347786818750279,
+    212.54565904769913,
+    59.10758312912731,
+    14.445869440876224,
+    4.00398488107613,
+    10.0,
+    0.8967639698832619
+   ],
+   "ahead": {
+    "w80": 25.914274418782124,
+    "centre": 1.4052665411535856,
+    "landed": 0.9892077323717943
+   },
+   "behind": {
+    "w80": 26.14151792177222,
+    "centre": 1.4280356147437292,
+    "landed": 0.9864533253205122
+   }
+  },
+  {
+   "x": [
+    14.293826191620136,
+    3608.5279756925593,
+    66.42316720575445,
+    4.345167193395882,
+    4.738311008663284,
+    14.902628192960874,
+    243.3625148076882,
+    88.7010233069057,
+    10.581369000521232,
+    4.03917131230785,
+    8.0,
+    0.8923297119548352
+   ],
+   "ahead": {
+    "w80": 27.7454939000258,
+    "centre": 4.3709252092430395,
+    "landed": 0.9733483483483482
+   },
+   "behind": {
+    "w80": 29.2122252661908,
+    "centre": 4.410343510057949,
+    "landed": 0.9714714714714712
+   }
+  },
+  {
+   "x": [
+    15.243833260774338,
+    4068.3114651960555,
+    55.62703130393598,
+    4.526692482477118,
+    1.0079571432481176,
+    2.3983213885833914,
+    178.94289069604434,
+    81.71850168079033,
+    7.68879545261116,
+    2.0251183178122316,
+    10.0,
+    0.7443634383768853
+   ],
+   "ahead": {
+    "w80": 32.612693072749714,
+    "centre": 1.922279465462418,
+    "landed": 0.9977477477477478
+   },
+   "behind": {
+    "w80": 32.733537940804666,
+    "centre": 1.941799127599245,
+    "landed": 0.9981231231231231
+   }
+  },
+  {
+   "x": [
+    17.171133195664662,
+    4272.239577228475,
+    53.63421516880568,
+    4.389281302889788,
+    1.4035158524469526,
+    6.829058360294673,
+    298.1559059996064,
+    63.44129217487328,
+    12.709272252536465,
+    2.1754806273027625,
+    12.0,
+    0.7590872923588908
+   ],
+   "ahead": {
+    "w80": 23.846560415582978,
+    "centre": 1.7999722422735858,
+    "landed": 0.9993743743743747
+   },
+   "behind": {
+    "w80": 23.95867698569819,
+    "centre": 1.8012791049511943,
+    "landed": 0.9992492492492496
+   }
+  },
+  {
+   "x": [
+    16.94377737503355,
+    4729.830829535311,
+    54.38833389277549,
+    3.4452223200689622,
+    2.420974410752846,
+    12.934037892705632,
+    269.97745353274263,
+    65.40330400524354,
+    10.208948821845087,
+    4.354556898474623,
+    6.0,
+    0.6679815387779671
+   ],
+   "ahead": {
+    "w80": 25.87466509103086,
+    "centre": 1.9309235264531015,
+    "landed": 0.9873623623623621
+   },
+   "behind": {
+    "w80": 25.911421162236046,
+    "centre": 1.913224749505241,
+    "landed": 0.9837337337337335
+   }
+  },
+  {
+   "x": [
+    17.143229021474646,
+    4298.454090629105,
+    63.02260359683679,
+    4.08513005236706,
+    3.9989566266879164,
+    11.698611743090282,
+    101.28798597382057,
+    65.82427879846634,
+    9.600686849835586,
+    3.6401726560792547,
+    14.0,
+    0.6615896785644728
+   ],
+   "ahead": {
+    "w80": 28.303866580552654,
+    "centre": 5.657193464330986,
+    "landed": 0.8793749999999997
+   },
+   "behind": {
+    "w80": 29.04237896482963,
+    "centre": 5.029090603702471,
+    "landed": 0.8687499999999996
+   }
+  },
+  {
+   "x": [
+    15.188082168706337,
+    4348.4327712618415,
+    68.25443746002743,
+    3.93350902213624,
+    1.357718201286968,
+    4.295441436866259,
+    107.71226780594431,
+    89.50769545331002,
+    10.765802829872452,
+    4.48394697357426,
+    10.0,
+    0.635906919625627
+   ],
+   "ahead": {
+    "w80": 34.25427236925866,
+    "centre": 2.0108119586799678,
+    "landed": 0.9144937690806267
+   },
+   "behind": {
+    "w80": 34.39673846233054,
+    "centre": 1.9977212759897183,
+    "landed": 0.906611280716681
+   }
+  },
+  {
+   "x": [
+    16.837737051050297,
+    4302.133152913375,
+    61.15423880430605,
+    4.0130963862194715,
+    1.953690399361987,
+    0.762194464072631,
+    193.04147014353572,
+    77.08867421921748,
+    11.05442947222373,
+    2.353557489281922,
+    14.0,
+    0.8345868404406032
+   ],
+   "ahead": {
+    "w80": 30.94286173344669,
+    "centre": 1.7777382776961081,
+    "landed": 0.9979747974797479
+   },
+   "behind": {
+    "w80": 31.131555568907444,
+    "centre": 1.786876725902009,
+    "landed": 0.9977247724772478
+   }
+  },
+  {
+   "x": [
+    18.33085452388445,
+    3868.0993092098975,
+    68.08581961368469,
+    3.537477051302469,
+    0.9195473698809016,
+    11.381005404686496,
+    149.95868348566353,
+    62.77904227534658,
+    13.143944329703238,
+    3.7092962105693967,
+    8.0,
+    0.8612538273376074
+   ],
+   "ahead": {
+    "w80": 29.22088726906057,
+    "centre": 1.8790980577505823,
+    "landed": 0.9645413142485363
+   },
+   "behind": {
+    "w80": 29.085702885777597,
+    "centre": 1.8704039881814878,
+    "landed": 0.9626645313047397
+   }
+  },
+  {
+   "x": [
+    17.778418909857844,
+    3100.1600291345426,
+    50.47196453901445,
+    4.477493186844153,
+    3.0541333904472237,
+    12.299154773542295,
+    276.75830476120086,
+    75.39376755661206,
+    8.681932621882476,
+    2.22586746478499,
+    14.0,
+    0.6924131873971193
+   ],
+   "ahead": {
+    "w80": 22.54150634204616,
+    "centre": 2.9508513944623664,
+    "landed": 0.9987499999999998
+   },
+   "behind": {
+    "w80": 22.94790915483683,
+    "centre": 2.95611705596201,
+    "landed": 0.99925
+   }
+  },
+  {
+   "x": [
+    18.011454841115995,
+    4657.725498882376,
+    50.10739120002999,
+    4.553091269424829,
+    2.1723755064407086,
+    3.728517953658856,
+    210.33474814826687,
+    64.01390746420122,
+    15.41300372610471,
+    3.6224649548826884,
+    14.0,
+    0.6489590091792179
+   ],
+   "ahead": {
+    "w80": 27.64888123083493,
+    "centre": 1.9615901817146026,
+    "landed": 0.9842499999999997
+   },
+   "behind": {
+    "w80": 27.73988724606747,
+    "centre": 1.9600089560777214,
+    "landed": 0.9842499999999997
+   }
+  },
+  {
+   "x": [
+    15.855036058386599,
+    3195.3505168471015,
+    46.45551068611898,
+    3.8563324892080684,
+    2.026244568505692,
+    7.537990942289616,
+    251.74059499625216,
+    68.78668642774775,
+    12.426974825121695,
+    4.303961617022829,
+    12.0,
+    0.6949630318842186
+   ],
+   "ahead": {
+    "w80": 23.451243862900988,
+    "centre": 1.8013538318628801,
+    "landed": 0.9899974993748437
+   },
+   "behind": {
+    "w80": 23.57353484190427,
+    "centre": 1.7990401503695679,
+    "landed": 0.9867466866716675
+   }
+  },
+  {
+   "x": [
+    16.788261688851257,
+    3991.290495952705,
+    62.6569705292025,
+    4.646713481014993,
+    4.1287300298635135,
+    7.856788015100115,
+    261.1951068280652,
+    87.05195041499161,
+    14.91988841310548,
+    4.275891558067146,
+    12.0,
+    0.8509354886328584
+   ],
+   "ahead": {
+    "w80": 25.513561149846613,
+    "centre": 2.604061694344271,
+    "landed": 0.9863749999999999
+   },
+   "behind": {
+    "w80": 25.97537554185049,
+    "centre": 2.543483241162607,
+    "landed": 0.9817499999999997
+   }
+  },
+  {
+   "x": [
+    16.024509978365653,
+    3677.5407724110355,
+    47.15405266784751,
+    3.4534671576384226,
+    3.1873262293374482,
+    7.150140184041125,
+    216.32698588503683,
+    68.3927025650146,
+    8.963005984291632,
+    4.386222124705531,
+    6.0,
+    0.8558109118807502
+   ],
+   "ahead": {
+    "w80": 25.799198320135392,
+    "centre": 1.925460780270278,
+    "landed": 0.9820178071228486
+   },
+   "behind": {
+    "w80": 26.144523841955284,
+    "centre": 1.8987919370621884,
+    "landed": 0.9827681072428969
+   }
+  }
+ ],
+ "at502b": {
+  "sheet": {
+   "wing_span_m": [
+    15.9,
+    15.9,
+    "recorded"
+   ],
+   "mass_kg": [
+    3000.0,
+    5000.0,
+    "assumed"
+   ],
+   "airspeed_m_s": [
+    57.21,
+    66.72,
+    "recorded"
+   ],
+   "release_height_above_cards_m": [
+    3.0,
+    5.0,
+    "assumed"
+   ],
+   "wind_speed_m_s": [
+    0.5,
+    5.0,
+    "assumed"
+   ],
+   "angle_between_flight_and_wind_deg": [
+    -15.0,
+    15.0,
+    "assumed"
+   ],
+   "median_drop_size_um": [
+    100.0,
+    300.0,
+    "assumed"
+   ],
+   "relative_humidity_pct": [
+    55.0,
+    95.0,
+    "assumed"
+   ],
+   "temperature_C": [
+    5.0,
+    16.0,
+    "assumed"
+   ],
+   "spectrum_spread": [
+    2.0,
+    4.5,
+    "assumed"
+   ],
+   "heads": [
+    6.0,
+    14.0,
+    "assumed"
+   ],
+   "outer_head_position": [
+    0.6,
+    0.9,
+    "assumed"
+   ]
+  },
+  "cut": [],
+  "runs_across": [
+   64,
+   65
+  ],
+  "area_assessed_ha": 91.3401,
+  "area_not_assessed_ha": 2.1015,
+  "share_under": [
+   0.16500556710579473,
+   0.2220930347131216,
+   0.3055592231670427
+  ],
+  "share_over": [
+   0.019872104365990403,
+   0.05715397727832573,
+   0.13790065918473918
+  ],
+  "sure_under_ha": 0.5184,
+  "sure_over_ha": 0.0,
+  "under_stretches": [
+   {
+    "run": 39,
+    "from_m": 0.0,
+    "to_m": 18.0,
+    "area_m2": 324.0
+   },
+   {
+    "run": 21,
+    "from_m": 0.0,
+    "to_m": 18.0,
+    "area_m2": 306.0
+   },
+   {
+    "run": 30,
+    "from_m": 0.0,
+    "to_m": 15.0,
+    "area_m2": 243.0
+   },
+   {
+    "run": 5,
+    "from_m": 0.0,
+    "to_m": 15.0,
+    "area_m2": 198.0
+   },
+   {
+    "run": 45,
+    "from_m": 0.0,
+    "to_m": 15.0,
+    "area_m2": 198.0
+   },
+   {
+    "run": 35,
+    "from_m": 0.0,
+    "to_m": 12.0,
+    "area_m2": 189.0
+   },
+   {
+    "run": 38,
+    "from_m": 0.0,
+    "to_m": 15.0,
+    "area_m2": 189.0
+   },
+   {
+    "run": 19,
+    "from_m": 0.0,
+    "to_m": 9.0,
+    "area_m2": 162.0
+   },
+   {
+    "run": 24,
+    "from_m": 0.0,
+    "to_m": 21.0,
+    "area_m2": 162.0
+   },
+   {
+    "run": 43,
+    "from_m": 0.0,
+    "to_m": 9.0,
+    "area_m2": 162.0
+   },
+   {
+    "run": 48,
+    "from_m": 0.0,
+    "to_m": 21.0,
+    "area_m2": 153.0
+   },
+   {
+    "run": 26,
+    "from_m": 0.0,
+    "to_m": 12.0,
+    "area_m2": 144.0
+   },
+   {
+    "run": 20,
+    "from_m": 0.0,
+    "to_m": 9.0,
+    "area_m2": 135.0
+   },
+   {
+    "run": 28,
+    "from_m": 0.0,
+    "to_m": 15.0,
+    "area_m2": 126.0
+   },
+   {
+    "run": 44,
+    "from_m": 0.0,
+    "to_m": 15.0,
+    "area_m2": 126.0
+   },
+   {
+    "run": 18,
+    "from_m": 0.0,
+    "to_m": 12.0,
+    "area_m2": 108.0
+   },
+   {
+    "run": 47,
+    "from_m": 0.0,
+    "to_m": 12.0,
+    "area_m2": 108.0
+   },
+   {
+    "run": 27,
+    "from_m": 0.0,
+    "to_m": 9.0,
+    "area_m2": 99.0
+   },
+   {
+    "run": 50,
+    "from_m": 0.0,
+    "to_m": 9.0,
+    "area_m2": 81.0
+   },
+   {
+    "run": 41,
+    "from_m": 0.0,
+    "to_m": 9.0,
+    "area_m2": 63.0
+   },
+   {
+    "run": 15,
+    "from_m": 0.0,
+    "to_m": 9.0,
+    "area_m2": 54.0
+   },
+   {
+    "run": 60,
+    "from_m": 0.0,
+    "to_m": 9.0,
+    "area_m2": 54.0
+   },
+   {
+    "run": 56,
+    "from_m": 0.0,
+    "to_m": 9.0,
+    "area_m2": 45.0
+   },
+   {
+    "run": 53,
+    "from_m": 0.0,
+    "to_m": 9.0,
+    "area_m2": 36.0
+   }
+  ],
+  "over_stretches": [],
+  "set_aside_under": 2,
+  "set_aside_over": 0,
+  "ledger": [
+   {
+    "released_L": 5198.136004585442,
+    "product_on_assessed_area": 4369.40625,
+    "on_not_assessed_area": 112.85698699951172,
+    "outside_the_treated_area": 553.4602661132812,
+    "not_landed": 162.36589568140215,
+    "water_evaporated_of_landed": 1644.8996748414902,
+    "unaccounted_pct": 0.000896586607304324
+   },
+   {
+    "released_L": 5198.136004585442,
+    "product_on_assessed_area": 4424.74951171875,
+    "on_not_assessed_area": 119.91156768798828,
+    "outside_the_treated_area": 552.8988037109375,
+    "not_landed": 100.57784447659054,
+    "water_evaporated_of_landed": 221.95705424674082,
+    "unaccounted_pct": -3.314666686494126e-05
+   },
+   {
+    "released_L": 5198.136004585442,
+    "product_on_assessed_area": 4345.1083984375,
+    "on_not_assessed_area": 120.34770202636719,
+    "outside_the_treated_area": 708.6796875,
+    "not_landed": 23.961388680911146,
+    "water_evaporated_of_landed": 310.70817657641675,
+    "unaccounted_pct": 0.0007469589219888096
+   },
+   {
+    "released_L": 5198.136004585442,
+    "product_on_assessed_area": 4485.33056640625,
+    "on_not_assessed_area": 112.3100814819336,
+    "outside_the_treated_area": 524.4702758789062,
+    "not_landed": 75.92431253511793,
+    "water_evaporated_of_landed": 710.5033713152452,
+    "unaccounted_pct": 0.0019385464933012063
+   },
+   {
+    "released_L": 5198.136004585442,
+    "product_on_assessed_area": 4416.91796875,
+    "on_not_assessed_area": 106.89749908447266,
+    "outside_the_treated_area": 656.1536254882812,
+    "not_landed": 18.004053461121654,
+    "water_evaporated_of_landed": 96.1929709655446,
+    "unaccounted_pct": 0.0031330038579689867
+   },
+   {
+    "released_L": 5198.136004585442,
+    "product_on_assessed_area": 4507.1123046875,
+    "on_not_assessed_area": 121.1322021484375,
+    "outside_the_treated_area": 560.2761840820312,
+    "not_landed": 9.554834302635069,
+    "water_evaporated_of_landed": 235.88671968452647,
+    "unaccounted_pct": 0.0011634817708603103
+   },
+   {
+    "released_L": 5198.136004585442,
+    "product_on_assessed_area": 4417.14599609375,
+    "on_not_assessed_area": 123.02131652832031,
+    "outside_the_treated_area": 537.9163208007812,
+    "not_landed": 120.035402941024,
+    "water_evaporated_of_landed": 765.3786804026782,
+    "unaccounted_pct": 0.0003264289651360196
+   },
+   {
+    "released_L": 5198.136004585442,
+    "product_on_assessed_area": 4396.42041015625,
+    "on_not_assessed_area": 100.37078857421875,
+    "outside_the_treated_area": 674.5896606445312,
+    "not_landed": 26.520012451250814,
+    "water_evaporated_of_landed": 117.76356362560848,
+    "unaccounted_pct": 0.004523405293425655
+   },
+   {
+    "released_L": 5198.136004585442,
+    "product_on_assessed_area": 4175.10400390625,
+    "on_not_assessed_area": 98.4827651977539,
+    "outside_the_treated_area": 641.7570190429688,
+    "not_landed": 282.6105425112008,
+    "water_evaporated_of_landed": 1688.2592012586556,
+    "unaccounted_pct": 0.0034949821841522336
+   },
+   {
+    "released_L": 5198.136004585442,
+    "product_on_assessed_area": 4337.126953125,
+    "on_not_assessed_area": 104.56613159179688,
+    "outside_the_treated_area": 756.3582763671875,
+    "not_landed": 0.0,
+    "water_evaporated_of_landed": 356.23664080379046,
+    "unaccounted_pct": 0.001628343340433089
+   },
+   {
+    "released_L": 5198.136004585442,
+    "product_on_assessed_area": 4474.849609375,
+    "on_not_assessed_area": 120.90682983398438,
+    "outside_the_treated_area": 542.5201416015625,
+    "not_landed": 59.83225056805739,
+    "water_evaporated_of_landed": 1419.690259930045,
+    "unaccounted_pct": 0.0005227490549201023
+   },
+   {
+    "released_L": 5198.136004585442,
+    "product_on_assessed_area": 4446.5703125,
+    "on_not_assessed_area": 111.80399322509766,
+    "outside_the_treated_area": 540.7863159179688,
+    "not_landed": 98.87917945496665,
+    "water_evaporated_of_landed": 1625.3272246820777,
+    "unaccounted_pct": 0.001850730479613846
+   },
+   {
+    "released_L": 5198.136004585442,
+    "product_on_assessed_area": 4457.13818359375,
+    "on_not_assessed_area": 122.00949096679688,
+    "outside_the_treated_area": 603.71533203125,
+    "not_landed": 15.222819868502503,
+    "water_evaporated_of_landed": 316.9869073117186,
+    "unaccounted_pct": 0.0009653099706905483
+   },
+   {
+    "released_L": 5198.136004585442,
+    "product_on_assessed_area": 4341.095703125,
+    "on_not_assessed_area": 106.32938385009766,
+    "outside_the_treated_area": 681.9492797851562,
+    "not_landed": 68.68454931634585,
+    "water_evaporated_of_landed": 548.2365032468341,
+    "unaccounted_pct": 0.001483002922084702
+   },
+   {
+    "released_L": 5198.136004585442,
+    "product_on_assessed_area": 4356.02099609375,
+    "on_not_assessed_area": 116.19477081298828,
+    "outside_the_treated_area": 540.2562866210938,
+    "not_landed": 185.63896536592355,
+    "water_evaporated_of_landed": 765.5837780480707,
+    "unaccounted_pct": 0.0004806663708696983
+   },
+   {
+    "released_L": 5198.136004585442,
+    "product_on_assessed_area": 4509.669921875,
+    "on_not_assessed_area": 116.82315063476562,
+    "outside_the_treated_area": 458.6211853027344,
+    "not_landed": 113.00529873866385,
+    "water_evaporated_of_landed": 1035.879339968342,
+    "unaccounted_pct": 0.00031642177625467886
+   },
+   {
+    "released_L": 5198.136004585442,
+    "product_on_assessed_area": 4396.0712890625,
+    "on_not_assessed_area": 123.6772689819336,
+    "outside_the_treated_area": 678.3704833984375,
+    "not_landed": 0.0,
+    "water_evaporated_of_landed": 609.2130357536385,
+    "unaccounted_pct": 0.0003263312571206142
+   },
+   {
+    "released_L": 5198.136004585442,
+    "product_on_assessed_area": 4369.68115234375,
+    "on_not_assessed_area": 111.85454559326172,
+    "outside_the_treated_area": 542.8070678710938,
+    "not_landed": 173.70507542170662,
+    "water_evaporated_of_landed": 1039.1359448308065,
+    "unaccounted_pct": 0.0016960571164708282
+   },
+   {
+    "released_L": 5198.136004585442,
+    "product_on_assessed_area": 4394.12255859375,
+    "on_not_assessed_area": 116.71599578857422,
+    "outside_the_treated_area": 620.7718505859375,
+    "not_landed": 66.53479388717011,
+    "water_evaporated_of_landed": 383.31027575491237,
+    "unaccounted_pct": -0.00017687628761582687
+   },
+   {
+    "released_L": 5198.136004585442,
+    "product_on_assessed_area": 4488.5244140625,
+    "on_not_assessed_area": 111.44139862060547,
+    "outside_the_treated_area": 564.9588012695312,
+    "not_landed": 33.05825525943591,
+    "water_evaporated_of_landed": 247.54853725491927,
+    "unaccounted_pct": 0.0029459670396077037
+   },
+   {
+    "released_L": 5198.136004585442,
+    "product_on_assessed_area": 4582.4306640625,
+    "on_not_assessed_area": 125.16598510742188,
+    "outside_the_treated_area": 482.9005432128906,
+    "not_landed": 7.643849464350194,
+    "water_evaporated_of_landed": 166.1011742332977,
+    "unaccounted_pct": -9.69051543967678e-05
+   },
+   {
+    "released_L": 5198.136004585442,
+    "product_on_assessed_area": 4525.0703125,
+    "on_not_assessed_area": 117.13076782226562,
+    "outside_the_treated_area": 555.8550415039062,
+    "not_landed": 0.0,
+    "water_evaporated_of_landed": 953.6560513159543,
+    "unaccounted_pct": 0.001536757776236608
+   },
+   {
+    "released_L": 5198.136004585442,
+    "product_on_assessed_area": 4470.30859375,
+    "on_not_assessed_area": 118.68215942382812,
+    "outside_the_treated_area": 548.70068359375,
+    "not_landed": 60.42626541977629,
+    "water_evaporated_of_landed": 1043.6998576130252,
+    "unaccounted_pct": 0.00035209540633669126
+   },
+   {
+    "released_L": 5198.136004585442,
+    "product_on_assessed_area": 4273.3330078125,
+    "on_not_assessed_area": 95.59034729003906,
+    "outside_the_treated_area": 730.6806640625,
+    "not_landed": 98.31224116716965,
+    "water_evaporated_of_landed": 886.5731942437399,
+    "unaccounted_pct": 0.0042273663682355625
+   },
+   {
+    "released_L": 5198.136004585442,
+    "product_on_assessed_area": 4345.76025390625,
+    "on_not_assessed_area": 113.56867980957031,
+    "outside_the_treated_area": 523.1493530273438,
+    "not_landed": 215.6551413424974,
+    "water_evaporated_of_landed": 1109.7844035760722,
+    "unaccounted_pct": 4.9565840100645005e-05
+   },
+   {
+    "released_L": 5198.136004585442,
+    "product_on_assessed_area": 4427.05517578125,
+    "on_not_assessed_area": 109.79621124267578,
+    "outside_the_treated_area": 536.689697265625,
+    "not_landed": 124.55137460176199,
+    "water_evaporated_of_landed": 705.1487266338725,
+    "unaccounted_pct": 0.0008377174835462198
+   },
+   {
+    "released_L": 5198.136004585442,
+    "product_on_assessed_area": 4422.97314453125,
+    "on_not_assessed_area": 117.38894653320312,
+    "outside_the_treated_area": 657.6614990234375,
+    "not_landed": 0.0,
+    "water_evaporated_of_landed": 467.35024431103045,
+    "unaccounted_pct": 0.0021625924649125625
+   },
+   {
+    "released_L": 5198.136004585442,
+    "product_on_assessed_area": 4148.78369140625,
+    "on_not_assessed_area": 106.61138916015625,
+    "outside_the_treated_area": 581.9349365234375,
+    "not_landed": 360.7435100902329,
+    "water_evaporated_of_landed": 1124.3960851746233,
+    "unaccounted_pct": 0.0012019194055314553
+   },
+   {
+    "released_L": 5198.136004585442,
+    "product_on_assessed_area": 4391.01513671875,
+    "on_not_assessed_area": 109.52083587646484,
+    "outside_the_treated_area": 583.7088623046875,
+    "not_landed": 113.85800246947184,
+    "water_evaporated_of_landed": 386.5628885695628,
+    "unaccounted_pct": 0.0006380597975553796
+   },
+   {
+    "released_L": 5198.136004585442,
+    "product_on_assessed_area": 4058.4775390625,
+    "on_not_assessed_area": 90.6445083618164,
+    "outside_the_treated_area": 659.0896606445312,
+    "not_landed": 389.7221701744414,
+    "water_evaporated_of_landed": 3218.6258249896264,
+    "unaccounted_pct": 0.0038884388937566235
+   },
+   {
+    "released_L": 5198.136004585442,
+    "product_on_assessed_area": 4420.416015625,
+    "on_not_assessed_area": 124.28166961669922,
+    "outside_the_treated_area": 584.212890625,
+    "not_landed": 69.24124600813377,
+    "water_evaporated_of_landed": 759.5988959384797,
+    "unaccounted_pct": -0.0003042877173152147
+   },
+   {
+    "released_L": 5198.136004585442,
+    "product_on_assessed_area": 4356.44873046875,
+    "on_not_assessed_area": 100.6904296875,
+    "outside_the_treated_area": 694.9810791015625,
+    "not_landed": 45.81724859497154,
+    "water_evaporated_of_landed": 485.69911645468886,
+    "unaccounted_pct": 0.0038189984348724376
+   },
+   {
+    "released_L": 5198.136004585442,
+    "product_on_assessed_area": 4491.744140625,
+    "on_not_assessed_area": 119.34223175048828,
+    "outside_the_treated_area": 437.7210693359375,
+    "not_landed": 149.2926800740651,
+    "water_evaporated_of_landed": 1171.1487141640653,
+    "unaccounted_pct": 0.0006903012910622784
+   },
+   {
+    "released_L": 5198.136004585442,
+    "product_on_assessed_area": 4553.23681640625,
+    "on_not_assessed_area": 125.7030258178711,
+    "outside_the_treated_area": 460.43499755859375,
+    "not_landed": 58.74169527483722,
+    "water_evaporated_of_landed": 804.0108090695709,
+    "unaccounted_pct": 0.00037454825869231984
+   },
+   {
+    "released_L": 5198.136004585442,
+    "product_on_assessed_area": 4448.54833984375,
+    "on_not_assessed_area": 113.20707702636719,
+    "outside_the_treated_area": 536.2294311523438,
+    "not_landed": 99.99721619663156,
+    "water_evaporated_of_landed": 315.3683982255536,
+    "unaccounted_pct": 0.002961453225029282
+   },
+   {
+    "released_L": 5198.136004585442,
+    "product_on_assessed_area": 4652.6357421875,
+    "on_not_assessed_area": 127.57164764404297,
+    "outside_the_treated_area": 417.901611328125,
+    "not_landed": 0.0,
+    "water_evaporated_of_landed": 500.16266165858343,
+    "unaccounted_pct": 0.0005194828636631931
+   },
+   {
+    "released_L": 5198.136004585442,
+    "product_on_assessed_area": 4491.25927734375,
+    "on_not_assessed_area": 116.33204650878906,
+    "outside_the_treated_area": 446.4344482421875,
+    "not_landed": 144.08861583091002,
+    "water_evaporated_of_landed": 447.53469632895815,
+    "unaccounted_pct": 0.00041585406357298266
+   },
+   {
+    "released_L": 5198.136004585442,
+    "product_on_assessed_area": 4531.3486328125,
+    "on_not_assessed_area": 122.01472473144531,
+    "outside_the_treated_area": 544.71533203125,
+    "not_landed": 0.0,
+    "water_evaporated_of_landed": 863.8989876095791,
+    "unaccounted_pct": 0.0011026069767282886
+   },
+   {
+    "released_L": 5198.136004585442,
+    "product_on_assessed_area": 4540.50732421875,
+    "on_not_assessed_area": 113.70279693603516,
+    "outside_the_treated_area": 502.8160095214844,
+    "not_landed": 40.96662166858937,
+    "water_evaporated_of_landed": 539.4302679655575,
+    "unaccounted_pct": 0.002755838640166963
+   },
+   {
+    "released_L": 5198.136004585442,
+    "product_on_assessed_area": 4422.166015625,
+    "on_not_assessed_area": 121.57244873046875,
+    "outside_the_treated_area": 578.4142456054688,
+    "not_landed": 75.99499387623436,
+    "water_evaporated_of_landed": 171.6984489409261,
+    "unaccounted_pct": -0.00022506628760470422
+   }
+  ],
+  "widths_m": [
+   18.316253590811492,
+   24.566824464052914,
+   34.32108108422296
+  ],
+  "log": {
+   "rows": 10810,
+   "spray_rows": 4591,
+   "repeated_times": 103,
+   "gaps_over_2s_while_spraying": 0,
+   "spray_rows_outside_speed_range": 0,
+   "speed_range": [
+    45,
+    70
+   ]
+  },
+  "lane_gaps": [
+   {
+    "between_runs": [
+     1,
+     61
+    ],
+    "spacing_m": 60.417246188853696,
+    "usual_m": 19.644838215400014
+   }
+  ],
+  "flow_listed": [
+   {
+    "window": 18,
+    "flags": [
+     "shut-off -28 % of steady flow"
+    ]
+   },
+   {
+    "window": 30,
+    "flags": [
+     "volume -9.7 %",
+     "2 s of steady spraying at 30 % of expected"
+    ]
+   }
+  ],
+  "heads_drawn": [
+   6.0,
+   8.0,
+   10.0,
+   12.0,
+   14.0
+  ]
+ },
+ "footprint": {
+  "chapter_34": {
+   "run_42_m": 126.0,
+   "sure_under_ha": 0.9783,
+   "sure_over_ha": 0.0,
+   "under_stretches": 44,
+   "over_stretches": 0,
+   "share_under": [
+    0.11526930494332494,
+    0.19407273299748112,
+    0.26895810374685136
+   ]
+  },
+  "whole_head_counts": {
+   "run_42_m": 168.0,
+   "sure_under_ha": 0.9765,
+   "sure_over_ha": 0.0,
+   "under_stretches": 41,
+   "over_stretches": 0,
+   "share_under": [
+    0.11823833177593075,
+    0.1905473860227217,
+    0.2969630649682782
+   ]
+  },
+  "and_product_dose": {
+   "run_42_m": 171.0,
+   "sure_under_ha": 0.9909,
+   "sure_over_ha": 0.0,
+   "under_stretches": 42,
+   "over_stretches": 0,
+   "share_under": [
+    0.12432867091595845,
+    0.20702018413597734,
+    0.3091669617563739
+   ]
+  },
+  "and_sideways_shift": {
+   "run_42_m": 0.0,
+   "sure_under_ha": 0.5184,
+   "sure_over_ha": 0.0,
+   "under_stretches": 24,
+   "over_stretches": 0,
+   "share_under": [
+    0.16500556710579473,
+    0.2220930347131216,
+    0.3055592231670427
+   ]
+  }
+ },
+ "blind": {
+  "M18B_1": {
+   "seal": "342d9cf0257fcff3e9caf828abf7f0cc4cd87689b60279619b2a9cb924f61ae4",
+   "seal_without_readings": "342d9cf0257fcff3e9caf828abf7f0cc4cd87689b60279619b2a9cb924f61ae4",
+   "same": true,
+   "refused": true,
+   "unsupported": [],
+   "heads_drawn": [
+    10.0
+   ],
+   "cards_inside": 21,
+   "cards": 21,
+   "measured_centre_m": 4.7698650674662675,
+   "centre_inside": true,
+   "outside_stations": []
+  },
+  "M18B_2": {
+   "seal": "32215669547bbbe5215dfcc4516960fbad1fd2a922d8c2904511b059146cf6e3",
+   "seal_without_readings": "32215669547bbbe5215dfcc4516960fbad1fd2a922d8c2904511b059146cf6e3",
+   "same": true,
+   "refused": true,
+   "unsupported": [],
+   "heads_drawn": [
+    10.0
+   ],
+   "cards_inside": 21,
+   "cards": 25,
+   "measured_centre_m": 7.89705882352941,
+   "centre_inside": true,
+   "outside_stations": [
+    -9.0,
+    -6.0,
+    36.0,
+    39.0
+   ]
+  },
+  "M18B_3": {
+   "seal": "9ed0e8bec2704d5e8a6d079828240d46c80c6d5d5c3fd4c00bd4e76410ea40fb",
+   "seal_without_readings": "9ed0e8bec2704d5e8a6d079828240d46c80c6d5d5c3fd4c00bd4e76410ea40fb",
+   "same": true,
+   "refused": true,
+   "unsupported": [],
+   "heads_drawn": [
+    10.0
+   ],
+   "cards_inside": 22,
+   "cards": 25,
+   "measured_centre_m": 13.610429447852763,
+   "centre_inside": true,
+   "outside_stations": [
+    -6.0,
+    18.0,
+    42.0
+   ]
+  },
+  "M18B_4": {
+   "seal": "21ec225c1a0fca743e3409415387865bfee7abe422ca977427fa29035ad3be14",
+   "seal_without_readings": "21ec225c1a0fca743e3409415387865bfee7abe422ca977427fa29035ad3be14",
+   "same": true,
+   "refused": true,
+   "unsupported": [],
+   "heads_drawn": [
+    10.0
+   ],
+   "cards_inside": 22,
+   "cards": 30,
+   "measured_centre_m": 18.294392523364486,
+   "centre_inside": false,
+   "outside_stations": [
+    27.0,
+    33.0,
+    39.0,
+    42.0,
+    45.0,
+    48.0,
+    51.0,
+    57.0
+   ]
+  },
+  "T510G_1": {
+   "seal": "63bd9209fdba9f83e1dd6e0fec695344e2829247b7206f1ea08dbc9821e86a18",
+   "seal_without_readings": "63bd9209fdba9f83e1dd6e0fec695344e2829247b7206f1ea08dbc9821e86a18",
+   "same": true,
+   "refused": true,
+   "unsupported": [
+    "temperature_C"
+   ],
+   "heads_drawn": [
+    10.0
+   ],
+   "cards_inside": 19,
+   "cards": 21,
+   "measured_centre_m": 1.0389408099688464,
+   "centre_inside": true,
+   "outside_stations": [
+    -6.0,
+    0.0
+   ]
+  },
+  "T510G_2": {
+   "seal": "0d28fe5a1c1e2e34ccf2022919e473556317fc056a0612f821f337a4f11ec4a9",
+   "seal_without_readings": "0d28fe5a1c1e2e34ccf2022919e473556317fc056a0612f821f337a4f11ec4a9",
+   "same": true,
+   "refused": true,
+   "unsupported": [],
+   "heads_drawn": [
+    10.0
+   ],
+   "cards_inside": 24,
+   "cards": 24,
+   "measured_centre_m": 7.334883720930234,
+   "centre_inside": true,
+   "outside_stations": []
+  },
+  "T510G_3": {
+   "seal": "569278e8c3bbeea5f030f777f77c32389543e077c53c1f018c1a619bb0e9840a",
+   "seal_without_readings": "569278e8c3bbeea5f030f777f77c32389543e077c53c1f018c1a619bb0e9840a",
+   "same": true,
+   "refused": true,
+   "unsupported": [],
+   "heads_drawn": [
+    10.0
+   ],
+   "cards_inside": 24,
+   "cards": 24,
+   "measured_centre_m": -7.290254237288134,
+   "centre_inside": true,
+   "outside_stations": []
+  },
+  "T510G_4": {
+   "seal": "24263ab10cad5077393cbff3586a35053b5feec22998f9d9fe89eb40854cce93",
+   "seal_without_readings": "24263ab10cad5077393cbff3586a35053b5feec22998f9d9fe89eb40854cce93",
+   "same": true,
+   "refused": true,
+   "unsupported": [],
+   "heads_drawn": [
+    10.0
+   ],
+   "cards_inside": 24,
+   "cards": 24,
+   "measured_centre_m": -0.6342494714587726,
+   "centre_inside": true,
+   "outside_stations": []
+  }
+ },
+ "speed_plus_wind_changes_w80": {
+  "median_pct": -1.7204230079371774,
+  "p05_pct": -3.4120162476357354,
+  "p95_pct": -0.35493053652521306
+ },
+ "checks": {
+  "R1_listed_on_not_assessed": 0,
+  "R2_heads_drawn": [
+   6.0,
+   8.0,
+   10.0,
+   12.0,
+   14.0
+  ],
+  "R2_trained": [
+   6.0,
+   8.0,
+   10.0,
+   12.0,
+   14.0
+  ],
+  "R3_same": 20,
+  "R4_ledger_worst_pct": 0.004523405293425655,
+  "R4_landed_rms": 0.005950814806956629,
+  "R4_left_rms": 0.007948391430635162,
+  "R4_cells_inside": 0.8871662360034454,
+  "R5_cards_inside": 0.8969072164948454,
+  "R5_centres_inside": 7,
+  "R6_same_seals": true,
+  "R6_refused": true,
+  "return_lanes_supported": true
+ },
+ "pass": {
+  "R1_unsupported_kept_apart": true,
+  "R2_head_counts": true,
+  "R3_wind_from_behind": true,
+  "R4_volume": true,
+  "R5_cards": true,
+  "R6_blind": true
+ },
+ "chapter_34": {
+  "H1_volume_kept": true,
+  "H2_one_pass_is_the_surrogate": true,
+  "H3_ranges_hold_on_made_up_jobs": true,
+  "H4_a_skipped_lane_is_found": true,
+  "H5_flow_faults_are_found": true,
+  "H6_sealed_before_opened": true
+ }
+}
