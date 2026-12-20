@@ -1,0 +1,434 @@
+{
+ "plan": {
+  "title": "Chapter 36: the sideways error on field cards, and how far a whole-field map can be relied on",
+  "written": "before any of the runs below was made. Known beforehand: the eight card lines and their centres (seen in eight chapters), 28c-R's table of shifts, and 34-R's allowance of 15 m.",
+  "why": "On the eight field passes of Zhang et al. the cards' centre sits 4 to 20 m from the flight line, two to four times further than the spray model puts it at the stated geometry (28c-R). 34-R widened the error bars by 15 m either way to cover it and said that was an admission, not a repair. This chapter asks what could cause the shift and what it means for a map of a whole field.",
+  "what_the_record_says": "cards on a south-north line, 3 m apart; flights nominally east-west, 'upwind within 15 degrees' (M-18B and Thrush pass 1) or 'adjusted to wind' (Thrush passes 2 to 4); wind from an airfield station, as a speed and a compass point (W for the M-18B, NW for the Thrush), 'steady' or 'variable'. No track, no wind at the cards, no wind direction in degrees.",
+  "part_A_the_shift": {
+   "runs": "the spray model (rotary atomizers, settings of chapter 33: 200 um median, spread 3.2, ten heads, outer head at 0.78; 20,000 drops) for each pass at crossing angles 0, 7.5, 15, 30, 45, 60 and 90 degrees with the stated wind speed, and at 15 degrees with the wind speed doubled, tripled and five-fold. Repeated for medians of 150 and 250 um at the seven angles. The centre of the model's card coverage is taken over the same card positions as the measured one.",
+   "explanations": {
+    "N_nothing": "the stated geometry, 7.5 degrees",
+    "W_wind_direction": "one crossing angle (0 to 90 degrees) and side per aircraft",
+    "O_track_offset": "one sideways offset per aircraft, at 7.5 degrees",
+    "S_wind_speed": "one multiplier (1 to 5) on the stated wind speed per aircraft, at 15 degrees"
+   },
+   "test": "for each pass, the free number of each explanation is fitted to the centres of the aircraft's other three passes and the centre of the pass left out is predicted. Also on the pass left out: the correlation between measured and predicted card shares without re-centring."
+  },
+  "part_B_the_field": {
+   "job": "the 2024 AT-502B job with the family of chapter 35.",
+   "common_shift": "the map with and without the 15 m sideways allowance.",
+   "what_recording_would_buy": "a cell is 'settled' if it falls in the same class (below 70 %, 70 to 130 %, above 130 % of the dose) in at least 90 % of draws. The settled share of the treated area is worked out for four levels of record: nothing but track and flow (as now); wind speed within 1 m/s and direction within 20 degrees; also the nozzle setup (median drop size within 10 %, spread within 0.3, boom share within 0.02, pressure within 25 kPa, deflection within 5 degrees); also height within 0.5 m, weight within 10 %, humidity within 10 points and temperature within 3 C. Since the truth for this flight is unknown, three made-up truths are used (wind 1.5 m/s along the lanes; 3 m/s at 45 degrees; 5 m/s across; the rest at the middle of the family) and the sheet is centred on each. The 15 m allowance is kept in all of them."
+  },
+  "pass_marks": {
+   "L1_one_cause_predicts_a_pass_from_the_others": "the best of W, O and S has a median error of at most 4 m in the centre of the pass left out, and no more than half the median error of N.",
+   "L2_wind_and_track_offset_can_be_told_apart": "on the passes left out, one of W and O has the higher uncentred shape correlation on at least 6 of 8.",
+   "L3_the_wind_explanation_is_within_the_record": "the crossing angle W needs, fitted on all four passes of each aircraft, is at most 45 degrees for both (15 degrees as stated plus the 22.5 degrees either side that a compass point allows, rounded up).",
+   "F1_a_common_shift_moves_the_map_but_not_the_amounts": "with and without the 15 m allowance the median share of the treated area below 70 % of the dose differs by less than 3 points.",
+   "F2_recording_wind_and_nozzles_doubles_what_is_settled": "the settled share with wind and nozzle setup recorded is at least twice the settled share with nothing recorded, on the mean of the three made-up truths."
+  },
+  "reported_without_a_mark": "the fitted angles, offsets and multipliers; the same with medians of 150 and 250 um; what allowance would remain if the best explanation were adopted; the product landing outside the treated area against the crosswind in each draw; the settled share at each level of record for each truth.",
+  "cannot_be_settled_here": "which explanation is true. There is no track and no wind at the cards. A result that W predicts well would say the shifts behave like a crosswind that was larger than stated; it would not show that the wind was different, nor that the model's sideways carry is right.",
+  "expectation_recorded_beforehand": "M-18B: the four shifts grow with the stated wind speed (5, 10, 14, 20 m at 0.9, 1.1, 1.4, 4.6 m/s), which a track offset cannot do and a crossing wind can; I expect W to predict them to about 3 m with an angle of 30 to 50 degrees, so L3 is doubtful. Thrush: the centres change sign (+1, +7, -7, -1 m) with the wind 'variable' and the flights 'adjusted to wind'; nothing with one number per aircraft will predict those, errors about 6 m. Overall L1: best median error 4 to 5 m, doubtful; best will be W. S will need multipliers of 3 to 5, which no one would believe. L2: not met; with 21 to 30 noisy cards a shifted pattern and a wind-blown one look alike. F1 met. F2: doubtful; I expect the settled share to go from about 30 % to about 50 %, short of double, because the sideways allowance and the lane spacing dominate."
+ },
+ "part_A": {
+  "passes": {
+   "M18B_1": {
+    "measured_centre": 4.7698650674662675,
+    "N": {
+     "value": 0.0,
+     "side": 1.0,
+     "centre": 1.4253761714721085,
+     "error": 3.344488895994159,
+     "shape_r": 0.5355581813664464
+    },
+    "W": {
+     "value": 90.0,
+     "side": 1.0,
+     "centre": 3.495052526583943,
+     "error": 1.2748125408823245,
+     "shape_r": 0.8285133586960116
+    },
+    "O": {
+     "value": 10.75,
+     "side": 1.0,
+     "centre": 9.988772074043233,
+     "error": 5.218907006576965,
+     "shape_r": 0.599950247082096
+    },
+    "S": {
+     "value": 4.350000000000003,
+     "side": 1.0,
+     "centre": 4.399085907612488,
+     "error": 0.37077915985377974,
+     "shape_r": 0.7619785558645942
+    }
+   },
+   "M18B_2": {
+    "measured_centre": 7.89705882352941,
+    "N": {
+     "value": 0.0,
+     "side": 1.0,
+     "centre": 1.784057219616227,
+     "error": 6.113001603913183,
+     "shape_r": 0.5197445853554441
+    },
+    "W": {
+     "value": 90.0,
+     "side": 1.0,
+     "centre": 5.283406085129837,
+     "error": 2.6136527383995736,
+     "shape_r": 0.7739263688287475
+    },
+    "O": {
+     "value": 12.25,
+     "side": 1.0,
+     "centre": 13.520199392958926,
+     "error": 5.623140569429515,
+     "shape_r": 0.610372122845089
+    },
+    "S": {
+     "value": 4.250000000000003,
+     "side": 1.0,
+     "centre": 5.837978349094391,
+     "error": 2.059080474435019,
+     "shape_r": 0.7515187068024226
+    }
+   },
+   "M18B_3": {
+    "measured_centre": 13.610429447852763,
+    "N": {
+     "value": 0.0,
+     "side": 1.0,
+     "centre": 1.8349475947888667,
+     "error": 11.775481853063896,
+     "shape_r": 0.3415559400709947
+    },
+    "W": {
+     "value": 90.0,
+     "side": 1.0,
+     "centre": 5.979532733052479,
+     "error": 7.630896714800284,
+     "shape_r": 0.4797556253298117
+    },
+    "O": {
+     "value": 10.0,
+     "side": 1.0,
+     "centre": 11.37143961992512,
+     "error": 2.238989827927643,
+     "shape_r": 0.7412817921999195
+    },
+    "S": {
+     "value": 3.9000000000000026,
+     "side": 1.0,
+     "centre": 6.563858918351226,
+     "error": 7.046570529501537,
+     "shape_r": 0.5674312505139835
+    }
+   },
+   "M18B_4": {
+    "measured_centre": 18.294392523364483,
+    "N": {
+     "value": 0.0,
+     "side": 1.0,
+     "centre": 2.9416637408927615,
+     "error": 15.352728782471722,
+     "shape_r": 0.34128786539978656
+    },
+    "W": {
+     "value": 90.0,
+     "side": 1.0,
+     "centre": 17.524810816581237,
+     "error": 0.7695817067832458,
+     "shape_r": 0.740955477047525
+    },
+    "O": {
+     "value": 8.0,
+     "side": 1.0,
+     "centre": 11.066582431679025,
+     "error": 7.227810091685457,
+     "shape_r": 0.5610021549638353
+    },
+    "S": {
+     "value": 5.0000000000000036,
+     "side": 1.0,
+     "centre": 23.964798991952417,
+     "error": 5.6704064685879345,
+     "shape_r": 0.5010802431718955
+    }
+   },
+   "T510G_1": {
+    "measured_centre": 1.0389408099688477,
+    "N": {
+     "value": 0.0,
+     "side": 1.0,
+     "centre": 1.6191575561705709,
+     "error": 0.5802167462017231,
+     "shape_r": 0.41995459744087
+    },
+    "W": {
+     "value": 0.0,
+     "side": 1.0,
+     "centre": 0.9300573717812401,
+     "error": 0.1088834381876076,
+     "shape_r": 0.3583993567841357
+    },
+    "O": {
+     "value": -2.25,
+     "side": 1.0,
+     "centre": -1.022604921250377,
+     "error": 2.0615457312192245,
+     "shape_r": 0.49660223957704097
+    },
+    "S": {
+     "value": 1.0,
+     "side": -1.0,
+     "centre": -1.4697046800955538,
+     "error": 2.5086454900644015,
+     "shape_r": 0.5716394463846494
+    }
+   },
+   "T510G_2": {
+    "measured_centre": 7.334883720930232,
+    "N": {
+     "value": 0.0,
+     "side": 1.0,
+     "centre": 1.7528812622531058,
+     "error": 5.582002458677127,
+     "shape_r": 0.5505680294191274
+    },
+    "W": {
+     "value": 17.0,
+     "side": -1.0,
+     "centre": -2.2450600591872836,
+     "error": 9.579943780117516,
+     "shape_r": 0.5159276146444604
+    },
+    "O": {
+     "value": -3.25,
+     "side": 1.0,
+     "centre": -1.36745768367489,
+     "error": 8.702341404605122,
+     "shape_r": 0.43141231039463984
+    },
+    "S": {
+     "value": 1.05,
+     "side": -1.0,
+     "centre": -1.9901806369543746,
+     "error": 9.325064357884607,
+     "shape_r": 0.5356160971918381
+    }
+   },
+   "T510G_3": {
+    "measured_centre": -7.290254237288134,
+    "N": {
+     "value": 0.0,
+     "side": 1.0,
+     "centre": 1.9037985255947856,
+     "error": 9.194052762882919,
+     "shape_r": 0.45124522684077056
+    },
+    "W": {
+     "value": 7.0,
+     "side": 1.0,
+     "centre": 1.8459085130769193,
+     "error": 9.136162750365052,
+     "shape_r": 0.4575832867125284
+    },
+    "O": {
+     "value": 1.0,
+     "side": 1.0,
+     "centre": 2.612669434115974,
+     "error": 9.902923671404109,
+     "shape_r": 0.45079506651751056
+    },
+    "S": {
+     "value": 1.05,
+     "side": 1.0,
+     "centre": 3.416582274439278,
+     "error": 10.706836511727412,
+     "shape_r": 0.41555623488745286
+    }
+   },
+   "T510G_4": {
+    "measured_centre": -0.6342494714587743,
+    "N": {
+     "value": 0.0,
+     "side": 1.0,
+     "centre": 1.9640227441561657,
+     "error": 2.59827221561494,
+     "shape_r": 0.86837917394672
+    },
+    "W": {
+     "value": 0.0,
+     "side": 1.0,
+     "centre": 0.7263336851405917,
+     "error": 1.360583156599366,
+     "shape_r": 0.7757248737337947
+    },
+    "O": {
+     "value": -0.5,
+     "side": 1.0,
+     "centre": 1.6983700446167638,
+     "error": 2.332619516075538,
+     "shape_r": 0.8604219884609942
+    },
+    "S": {
+     "value": 1.0,
+     "side": -1.0,
+     "centre": -3.251004225612506,
+     "error": 2.6167547541537317,
+     "shape_r": 0.7961413140807374
+    }
+   }
+  },
+  "fitted_on_all_four": {
+   "M-18B": {
+    "W": [
+     90.0,
+     1.0
+    ],
+    "O": [
+     10.0,
+     1.0
+    ],
+    "S": [
+     4.350000000000003,
+     1.0
+    ]
+   },
+   "Thrush 510G": {
+    "W": [
+     0.0,
+     1.0
+    ],
+    "O": [
+     -2.0,
+     1.0
+    ],
+    "S": [
+     1.0,
+     -1.0
+    ]
+   }
+  },
+  "median_error": {
+   "N": 5.847502031295155,
+   "W": 1.9871179474994698,
+   "O": 5.42102378800324,
+   "S": 4.143580611370833
+  },
+  "median_shape_r": {
+   "N": 0.4854949060981073,
+   "W": 0.6284415458459927,
+   "O": 0.5804762010229656,
+   "S": 0.5695353484493164
+  },
+  "largest_error": {
+   "N": 15.352728782471722,
+   "W": 9.579943780117516,
+   "O": 9.902923671404109,
+   "S": 10.706836511727412
+  },
+  "other_medians": {
+   "150": {
+    "fitted_on_all_four": {
+     "M-18B": {
+      "W": [
+       90.0,
+       1.0
+      ],
+      "O": [
+       9.5,
+       1.0
+      ]
+     },
+     "Thrush 510G": {
+      "W": [
+       0.0,
+       1.0
+      ],
+      "O": [
+       -2.5,
+       1.0
+      ]
+     }
+    },
+    "median_error": {
+     "N": 5.658600383705835,
+     "W": 2.464536734700796,
+     "O": 5.547788463149088
+    },
+    "median_shape_r": {
+     "N": 0.4331625170267417,
+     "W": 0.5901440874428305,
+     "O": 0.5499065367074849
+    },
+    "largest_error": {
+     "N": 14.513494357126596,
+     "W": 9.962431883641216,
+     "O": 9.91400251351067
+    }
+   },
+   "250": {
+    "fitted_on_all_four": {
+     "M-18B": {
+      "W": [
+       90.0,
+       1.0
+      ],
+      "O": [
+       10.5,
+       1.0
+      ]
+     },
+     "Thrush 510G": {
+      "W": [
+       0.0,
+       1.0
+      ],
+      "O": [
+       -1.5,
+       1.0
+      ]
+     }
+    },
+    "median_error": {
+     "N": 5.958502043556692,
+     "W": 3.1881740877168707,
+     "O": 5.48735184369509
+    },
+    "median_shape_r": {
+     "N": 0.544267397732541,
+     "W": 0.6187894075692882,
+     "O": 0.5840905501712097
+    },
+    "largest_error": {
+     "N": 15.854429617300461,
+     "W": 9.791977713803432,
+     "O": 9.859937735983243
+    }
+   }
+  },
+  "checks": {
+   "best": "W",
+   "best_median_error_m": 1.9871179474994698,
+   "nothing_median_error_m": 5.847502031295155,
+   "passes_where_W_has_the_better_shape": 5,
+   "angle_needed_deg": {
+    "M-18B": 90.0,
+    "Thrush 510G": 0.0
+   },
+   "allowance_left_m": 9.26929705929079
+  },
+  "pass": {
+   "L1_one_cause_predicts_a_pass_from_the_others": true,
+   "L2_wind_and_track_offset_can_be_told_apart": false,
+   "L3_the_wind_explanation_is_within_the_record": false
+  }
+ },
+ "pass": {
+  "L1_one_cause_predicts_a_pass_from_the_others": true,
+  "L2_wind_and_track_offset_can_be_told_apart": false,
+  "L3_the_wind_explanation_is_within_the_record": false
+ }
+}
