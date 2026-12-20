@@ -1,0 +1,78 @@
+{
+ "title": "Chapter 35: a fast copy of the spray model for aircraft with a boom of hydraulic nozzles, in any wind direction",
+ "written": "before any of the runs below was made, except two timing runs of the spray model (22 s and 32 s) whose patterns I saw.",
+ "why": "The surrogate of chapters 29 and 33 knows only rotary atomizers, winds within 15 degrees of the flight line, aircraft of 3 to 5 t and 5 to 16 C. The recorded jobs of chapter 28 were almost certainly flown with hydraulic nozzles, in unknown wind, and one aircraft (AT-802) is heavier than that range; chapters 34 and 34-R could therefore say little about them. The spray model itself has handled booms of hydraulic nozzles since chapter 24 and was compared with field data in that form (24f to 26). This chapter makes the fast copy for that form.",
+ "family": {
+  "inputs_and_ranges": {
+   "wing_span_m": [
+    11.0,
+    18.5
+   ],
+   "mass_kg": [
+    1400,
+    7500
+   ],
+   "speed_over_the_ground_m_s": [
+    45,
+    75
+   ],
+   "release_height_m": [
+    2.0,
+    6.0
+   ],
+   "wind_speed_m_s": [
+    0.5,
+    6.0
+   ],
+   "angle_between_flight_and_wind_deg": [
+    0,
+    90
+   ],
+   "median_drop_size_um": [
+    150,
+    500
+   ],
+   "spectrum_spread": [
+    2.5,
+    5.5
+   ],
+   "boom_share_of_span": [
+    0.6,
+    0.8
+   ],
+   "nozzle_pressure_kPa": [
+    150,
+    400
+   ],
+   "nozzle_deflection_deg": [
+    0,
+    60
+   ],
+   "relative_humidity_pct": [
+    30,
+    95
+   ],
+   "temperature_C": [
+    5,
+    35
+   ]
+  },
+  "fixed": "40 nozzles evenly along the boom; 1 % solids; the numerical settings in force since 27c; 20,000 drops; patterns recorded from 100 m upwind to 600 m downwind of the track.",
+  "what_the_nozzle_is": "a hydraulic nozzle enters as the spectrum it gives (median and spread), the pressure (which sets how fast the liquid leaves) and the deflection. Which nozzle, orifice and airspeed give which spectrum is not modelled here; it has to come from a nozzle table.",
+  "outputs": "the positions of the 5 % to 95 % points of the pattern across the track for liquid, for product (what each drop carried at the nozzle) and for card coverage; the share of product that lands within 600 m; the share of landed liquid left after evaporation.",
+  "runs": "600 for training and 80 for testing (two separate Latin hypercubes), 40 with one input outside its range. Span and mass are drawn independently, so some combinations are not real aircraft."
+ },
+ "wind_from_any_direction": "the family is trained with the wind from ahead and to one side, 0 to 90 degrees. The other side is the mirror image. A wind from behind (90 to 180 degrees) is taken as the same pattern as the wind from ahead at 180 minus the angle; chapter 34-R tested that up to 15 degrees only, so it is tested again here over the whole range.",
+ "job_report": "the pipeline of 34-R with this family in place of the rotary one: the wind direction is drawn in the ground frame and each run gets the pattern for its own heading, so runs flown across the lanes are no longer set aside; the map uses the product's own pattern.",
+ "pass_marks": {
+  "P1_copies_the_spray_model": "on the 80 test runs: W80 of the liquid pattern within 10 % on at least 85 %; the centre within 2 m or 10 % of its distance from the track, whichever is larger, on at least 85 %; the 90 % interval for W80 holds the run's value on 80 to 97 %.",
+  "P2_how_much_lands": "on the 80 test runs the RMS error of the share landed is at most 0.03 and of the liquid left at most 0.05.",
+  "P3_says_when_asked_too_much": "the check of chapter 33 flags all 40 runs with an input outside and none of the 80 test runs.",
+  "P4_wind_from_behind": "20 pairs of spray-model runs (the first 20 test settings, the wind from ahead and from behind at the same crossing angle): W80 within 10 % and centre within 2 m or 10 %, on at least 18.",
+  "P5_agrees_with_the_long_runs_of_chapter_26": "the 30 pattern tests of chapter 26 (five aircraft, six setups each, 400,000 drops): the surrogate's W80 within 10 % of the long run's on at least 24, and none flagged as outside the family.",
+  "P6_the_recorded_job_is_inside_the_family": "for the 2024 AT-502B job: no input range has to be cut, no run is set aside, and the not-assessed area is zero."
+ },
+ "reported_without_a_mark": "the effective swath (overlap CV at most 15 %) rebuilt from the surrogate's 19 points against chapter 26's; how much each input moves width and centre; the AT-502B map with this family beside 34-R's; run 42 measured draw by draw as in 34-R; the AT-802 and AT-402B replay tracks through the same pipeline (they have only a spray flag, no flow).",
+ "not_tested": "anything against a new field measurement. The field comparisons of the spray model with hydraulic nozzles are those of chapters 24f to 26 and are not repeated. The sideways allowance of 34-R (15 m) came from rotary-atomizer cards within 15 degrees of the wind; there are no card lines for hydraulic nozzles in the repository, so it is carried over unchanged and labelled as borrowed.",
+ "expectation_recorded_beforehand": "P1: width within 10 % on 80 to 90 % of test runs, so the first part is doubtful: thirteen inputs and a range of crosswind that moves the pattern by tens of metres are harder than chapter 33's twelve; centre met; intervals met. P2: landed share is harder here (0.6 to 1.0 instead of 0.9 to 1.0): RMS about 0.03, doubtful; liquid left met. P3 met. P4: met for width; the centre at large angles may differ, since a tail wind lengthens nothing across the track but the wake is built from ground speed either way; I expect 18 to 20. P5: doubtful; chapter 26's runs have 20 times the drops and half the time step, and its setups sit at the edge of this family in mass and span for the small aircraft: 22 to 28 of 30. P6 met. The rebuilt effective swath will be poor (19 points cannot hold the shape that overlap uniformity depends on): within 15 % on perhaps half."
+}
