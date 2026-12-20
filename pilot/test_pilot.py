@@ -37,9 +37,9 @@ def test_the_site_runs_the_sample_and_refuses_an_empty_form():
     where = c.post('/run', data=dict(sample='1', span='15.9')).headers['Location']
     for _ in range(90):
         r = c.get(where)
-        if b'Report' in r.data: break
+        if b'id="replay"' in r.data: break
         time.sleep(1)
-    assert b'Report: the sample job' in r.data and b'stood out' in r.data and c.get('/job/none').status_code == 404
+    assert b'The sample job' in r.data and b'stood out' in r.data and c.get('/job/none').status_code == 404 and c.get(where + '/status').get_json() == dict(state='done')
     assert b'id="replay"' in r.data and c.get('/static/replay.js').status_code == 200 and c.get('/static/vendor/three.module.min.js').status_code == 200
     d = c.get(where + '/replay.json').get_json(); n = len(d['track']['p'])
     assert n > 1000 and all(len(d['track'][k]) == n for k in ('u', 'w', 'on', 'v', 'asked', 'reported')) and d['track']['p'] == sorted(d['track']['p'])
