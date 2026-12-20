@@ -1,0 +1,31 @@
+{
+ "title": "Chapter 36: the sideways error on field cards, and how far a whole-field map can be relied on",
+ "written": "before any of the runs below was made. Known beforehand: the eight card lines and their centres (seen in eight chapters), 28c-R's table of shifts, and 34-R's allowance of 15 m.",
+ "why": "On the eight field passes of Zhang et al. the cards' centre sits 4 to 20 m from the flight line, two to four times further than the spray model puts it at the stated geometry (28c-R). 34-R widened the error bars by 15 m either way to cover it and said that was an admission, not a repair. This chapter asks what could cause the shift and what it means for a map of a whole field.",
+ "what_the_record_says": "cards on a south-north line, 3 m apart; flights nominally east-west, 'upwind within 15 degrees' (M-18B and Thrush pass 1) or 'adjusted to wind' (Thrush passes 2 to 4); wind from an airfield station, as a speed and a compass point (W for the M-18B, NW for the Thrush), 'steady' or 'variable'. No track, no wind at the cards, no wind direction in degrees.",
+ "part_A_the_shift": {
+  "runs": "the spray model (rotary atomizers, settings of chapter 33: 200 um median, spread 3.2, ten heads, outer head at 0.78; 20,000 drops) for each pass at crossing angles 0, 7.5, 15, 30, 45, 60 and 90 degrees with the stated wind speed, and at 15 degrees with the wind speed doubled, tripled and five-fold. Repeated for medians of 150 and 250 um at the seven angles. The centre of the model's card coverage is taken over the same card positions as the measured one.",
+  "explanations": {
+   "N_nothing": "the stated geometry, 7.5 degrees",
+   "W_wind_direction": "one crossing angle (0 to 90 degrees) and side per aircraft",
+   "O_track_offset": "one sideways offset per aircraft, at 7.5 degrees",
+   "S_wind_speed": "one multiplier (1 to 5) on the stated wind speed per aircraft, at 15 degrees"
+  },
+  "test": "for each pass, the free number of each explanation is fitted to the centres of the aircraft's other three passes and the centre of the pass left out is predicted. Also on the pass left out: the correlation between measured and predicted card shares without re-centring."
+ },
+ "part_B_the_field": {
+  "job": "the 2024 AT-502B job with the family of chapter 35.",
+  "common_shift": "the map with and without the 15 m sideways allowance.",
+  "what_recording_would_buy": "a cell is 'settled' if it falls in the same class (below 70 %, 70 to 130 %, above 130 % of the dose) in at least 90 % of draws. The settled share of the treated area is worked out for four levels of record: nothing but track and flow (as now); wind speed within 1 m/s and direction within 20 degrees; also the nozzle setup (median drop size within 10 %, spread within 0.3, boom share within 0.02, pressure within 25 kPa, deflection within 5 degrees); also height within 0.5 m, weight within 10 %, humidity within 10 points and temperature within 3 C. Since the truth for this flight is unknown, three made-up truths are used (wind 1.5 m/s along the lanes; 3 m/s at 45 degrees; 5 m/s across; the rest at the middle of the family) and the sheet is centred on each. The 15 m allowance is kept in all of them."
+ },
+ "pass_marks": {
+  "L1_one_cause_predicts_a_pass_from_the_others": "the best of W, O and S has a median error of at most 4 m in the centre of the pass left out, and no more than half the median error of N.",
+  "L2_wind_and_track_offset_can_be_told_apart": "on the passes left out, one of W and O has the higher uncentred shape correlation on at least 6 of 8.",
+  "L3_the_wind_explanation_is_within_the_record": "the crossing angle W needs, fitted on all four passes of each aircraft, is at most 45 degrees for both (15 degrees as stated plus the 22.5 degrees either side that a compass point allows, rounded up).",
+  "F1_a_common_shift_moves_the_map_but_not_the_amounts": "with and without the 15 m allowance the median share of the treated area below 70 % of the dose differs by less than 3 points.",
+  "F2_recording_wind_and_nozzles_doubles_what_is_settled": "the settled share with wind and nozzle setup recorded is at least twice the settled share with nothing recorded, on the mean of the three made-up truths."
+ },
+ "reported_without_a_mark": "the fitted angles, offsets and multipliers; the same with medians of 150 and 250 um; what allowance would remain if the best explanation were adopted; the product landing outside the treated area against the crosswind in each draw; the settled share at each level of record for each truth.",
+ "cannot_be_settled_here": "which explanation is true. There is no track and no wind at the cards. A result that W predicts well would say the shifts behave like a crosswind that was larger than stated; it would not show that the wind was different, nor that the model's sideways carry is right.",
+ "expectation_recorded_beforehand": "M-18B: the four shifts grow with the stated wind speed (5, 10, 14, 20 m at 0.9, 1.1, 1.4, 4.6 m/s), which a track offset cannot do and a crossing wind can; I expect W to predict them to about 3 m with an angle of 30 to 50 degrees, so L3 is doubtful. Thrush: the centres change sign (+1, +7, -7, -1 m) with the wind 'variable' and the flights 'adjusted to wind'; nothing with one number per aircraft will predict those, errors about 6 m. Overall L1: best median error 4 to 5 m, doubtful; best will be W. S will need multipliers of 3 to 5, which no one would believe. L2: not met; with 21 to 30 noisy cards a shifted pattern and a wind-blown one look alike. F1 met. F2: doubtful; I expect the settled share to go from about 30 % to about 50 %, short of double, because the sideways allowance and the lane spacing dominate."
+}
