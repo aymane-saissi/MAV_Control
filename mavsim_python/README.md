@@ -1,56 +1,52 @@
-# Setup your python environment
+# Running Aeris
 
-pip3 install --upgrade pip
+See the [README at the top of the repository](../README.md) for what this
+is. This page is about getting it to run.
 
-pip3 install numpy
+## Python environment
 
-pip3 install scipy
+Python 3.10 or later.
 
-pip3 install matplotlib
+    pip install --upgrade pip
+    pip install numpy scipy matplotlib pyqtgraph pyqt6 pyopengl pynput pillow pytest
 
-pip3 install pyqtgraph
+`ffmpeg` is needed only to record videos; `opencv-python` only for the
+book-chapter video writer (`viewers/video_writer.py`).
 
-pip3 install pyqt6
+A virtual environment keeps this apart from the rest of your system:
 
-pip3 install pyopengl
+    python -m venv .venv
+    source .venv/bin/activate        # Windows: .venv\Scripts\activate
 
-pip3 install pynput
+If the plot windows misbehave on a machine that also has ROS installed,
+remove the system PyQt6 (`sudo apt autoremove pyqt6*`) and install it again
+with pip inside the virtual environment.
 
-#sometimes there are issues with that data_viewer if you have ROS installed on your system, in this case. If you are having problems
-#with the data viewer try running the following in the commandline and then reinstalling pqt6. 
+## Running things
 
-sudo apt autoremove pyqt6*
+All commands are given from this folder.
 
-#If you still have problems try cleaning your python environment or using a virtual environment.
+    python launch_files/chapNN/mavsim_chapNN.py       # a chapter's demonstration; settings at the top of the file
+    python tools/test_<something>.py                  # a chapter's test; named in its instructions file
+    python -m pytest -q tests                         # the regression tests and the standing verdicts
 
-#To run the video writer install the following
+Each `launch_files/chapNN/instructions_chapNN.txt` says what the chapter
+is, how to run its demonstration and its test, what it found, and its
+limits. `launch_files/ROADMAP.txt` lists every chapter.
 
-pip3 install opencv-python
-pip3 install Pillow
+## Without a display
 
+The 3D demonstrations need one. On a server:
 
+    xvfb-run -a python launch_files/chapNN/record_chapNN_video.py out.mp4
 
-# Creating a python virtual environment
+The matplotlib demonstrations run with `MPLBACKEND=Agg` if you only want
+to check that they work.
 
-#First install virtualenvwrapper
+## Long runs
 
-pip3 install virtualenvwrapper
-
-#Export and source the appropriate files in bashrc file
-
-export VIRTUALENVWRAPPER_PYTHON='/usr/bin/python3' 
-
-source /home/username/.local/bin/virtualenvwrapper.sh 
-
-#create and environment
-
-mkvirtualenv name_of_env 
-
-#start using environment
-
-workon name_of_env
-
-#close environemnt
-
-deactivate
-
+Some tests run the spray model hundreds of times and take from twenty
+minutes to two hours on four cores. They save each run as they go, so an
+interrupted test picks up where it stopped. Their results are already in
+the repository; you do not need to rerun them to use the fast models or
+the job report.

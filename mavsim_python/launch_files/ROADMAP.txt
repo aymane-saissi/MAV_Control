@@ -1,6 +1,6 @@
-MAV_Control: how the later chapters fit together
-================================================
-Chapters 2-17 follow Beard & McLain. Chapters 18 onward are built on real
+Aeris: how the later chapters fit together
+==========================================
+Chapters 2-14 follow Beard & McLain; 15-17 extend them. Chapters 18 onward are built on real
 data, and each one is tested against measurements that were set aside before
 the model was fitted or frozen. This file says what each later chapter does
 and why it comes where it does.
