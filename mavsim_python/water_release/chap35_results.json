@@ -2689,6 +2689,688 @@
   "P2_how_much_lands": true,
   "P3_says_when_asked_too_much": true,
   "P4_wind_from_behind": true,
-  "P5_agrees_with_the_long_runs_of_chapter_26": false
+  "P5_agrees_with_the_long_runs_of_chapter_26": false,
+  "P6_the_recorded_job_is_inside_the_family": true
+ },
+ "deviation_from_the_plan": "The plan said the job map would use the product's own pattern. On the 80 test runs that pattern's W80 is within 10 % on 41 % only (RMS 31 %): its outer points are set by a few fine drops that drift hundreds of metres and are noisy in a run of 20,000 drops. Decided after seeing that and before any job was run: the map uses the liquid's pattern, as in 34-R, scaled by the share of product that lands. Standardising the points before the reduction was tried once (W80 within 10 % on 35 %, the middle half on 71 %) and not adopted.",
+ "job": {
+  "at502b": {
+   "sheet": {
+    "wing_span_m": [
+     15.9,
+     15.9,
+     "recorded"
+    ],
+    "mass_kg": [
+     1400.0,
+     7500.0,
+     "assumed"
+    ],
+    "speed_over_the_ground_m_s": [
+     57.21,
+     66.72,
+     "recorded"
+    ],
+    "release_height_m": [
+     2.0,
+     6.0,
+     "assumed"
+    ],
+    "wind_speed_m_s": [
+     0.5,
+     6.0,
+     "assumed"
+    ],
+    "median_drop_size_um": [
+     150.0,
+     500.0,
+     "assumed"
+    ],
+    "spectrum_spread": [
+     2.5,
+     5.5,
+     "assumed"
+    ],
+    "boom_share_of_span": [
+     0.6,
+     0.8,
+     "assumed"
+    ],
+    "nozzle_pressure_kPa": [
+     150.0,
+     400.0,
+     "assumed"
+    ],
+    "nozzle_deflection_deg": [
+     0.0,
+     60.0,
+     "assumed"
+    ],
+    "relative_humidity_pct": [
+     30.0,
+     95.0,
+     "assumed"
+    ],
+    "temperature_C": [
+     5.0,
+     35.0,
+     "assumed"
+    ],
+    "wind_blows_towards_deg": [
+     0.0,
+     360.0,
+     "assumed"
+    ]
+   },
+   "cut": [],
+   "runs_across": [
+    64,
+    65
+   ],
+   "area_ha": 93.4416,
+   "share_under": [
+    0.0940928879642472,
+    0.18847761596548004,
+    0.3243941670519339
+   ],
+   "share_over": [
+    0.006277931884728001,
+    0.02504237941131145,
+    0.1767977538912004
+   ],
+   "sure_under_ha": 0.531,
+   "sure_over_ha": 0.0,
+   "widths_m": [
+    12.227644826012568,
+    18.872918731135577,
+    35.19325945500658
+   ],
+   "log": {
+    "rows": 10810,
+    "spray_rows": 4591,
+    "repeated_times": 103,
+    "gaps_over_2s_while_spraying": 0,
+    "spray_rows_outside_speed_range": 0,
+    "speed_range": [
+     45.0,
+     75.0
+    ]
+   },
+   "lane_gaps": [
+    {
+     "between_runs": [
+      1,
+      61
+     ],
+     "spacing_m": 60.417246188853696,
+     "usual_m": 19.644838215400014
+    }
+   ],
+   "usual_spacing_m": 19.644838215400014,
+   "unit": "L",
+   "under_stretches": [
+    {
+     "run": 39,
+     "from_m": 0.0,
+     "to_m": 18.0,
+     "area_m2": 333.0
+    },
+    {
+     "run": 21,
+     "from_m": 0.0,
+     "to_m": 18.0,
+     "area_m2": 288.0
+    },
+    {
+     "run": 43,
+     "from_m": 0.0,
+     "to_m": 15.0,
+     "area_m2": 270.0
+    },
+    {
+     "run": 30,
+     "from_m": 0.0,
+     "to_m": 15.0,
+     "area_m2": 225.0
+    },
+    {
+     "run": 5,
+     "from_m": 0.0,
+     "to_m": 15.0,
+     "area_m2": 180.0
+    },
+    {
+     "run": 24,
+     "from_m": 0.0,
+     "to_m": 21.0,
+     "area_m2": 180.0
+    },
+    {
+     "run": 35,
+     "from_m": 0.0,
+     "to_m": 12.0,
+     "area_m2": 171.0
+    },
+    {
+     "run": 45,
+     "from_m": 0.0,
+     "to_m": 15.0,
+     "area_m2": 171.0
+    },
+    {
+     "run": 19,
+     "from_m": 0.0,
+     "to_m": 9.0,
+     "area_m2": 162.0
+    },
+    {
+     "run": 20,
+     "from_m": 0.0,
+     "to_m": 9.0,
+     "area_m2": 144.0
+    },
+    {
+     "run": 28,
+     "from_m": 0.0,
+     "to_m": 12.0,
+     "area_m2": 144.0
+    },
+    {
+     "run": 38,
+     "from_m": 0.0,
+     "to_m": 15.0,
+     "area_m2": 135.0
+    },
+    {
+     "run": 48,
+     "from_m": 0.0,
+     "to_m": 24.0,
+     "area_m2": 135.0
+    },
+    {
+     "run": 18,
+     "from_m": 0.0,
+     "to_m": 9.0,
+     "area_m2": 117.0
+    },
+    {
+     "run": 44,
+     "from_m": 0.0,
+     "to_m": 18.0,
+     "area_m2": 117.0
+    },
+    {
+     "run": 26,
+     "from_m": 0.0,
+     "to_m": 12.0,
+     "area_m2": 108.0
+    },
+    {
+     "run": 27,
+     "from_m": 0.0,
+     "to_m": 9.0,
+     "area_m2": 108.0
+    },
+    {
+     "run": 55,
+     "from_m": 0.0,
+     "to_m": 9.0,
+     "area_m2": 108.0
+    },
+    {
+     "run": 46,
+     "from_m": 0.0,
+     "to_m": 12.0,
+     "area_m2": 99.0
+    },
+    {
+     "run": 47,
+     "from_m": 0.0,
+     "to_m": 12.0,
+     "area_m2": 99.0
+    }
+   ],
+   "over_stretches": [],
+   "n_under_stretches": 28,
+   "n_over_stretches": 0,
+   "not_assessed_ha": 0.0,
+   "assumed": 11,
+   "ledger_share_of_released": {
+    "product_on_the_treated_area": [
+     0.8065256424169113,
+     0.8451722988327233,
+     0.9190103513421675
+    ],
+    "within_250_m_outside_it": [
+     0.0676170390689207,
+     0.10917812367646272,
+     0.15504777776575943
+    ],
+    "landed_beyond_250_m": [
+     -1.3177356641748261e-05,
+     4.462355193948544e-06,
+     5.348875850608222e-05
+    ],
+    "not_landed_within_600_m": [
+     0.005104111959508112,
+     0.024407249444256707,
+     0.09875109448995134
+    ],
+    "water_evaporated_of_landed": [
+     0.03123902004767727,
+     0.08503414508581582,
+     0.24459244416331985
+    ]
+   },
+   "released": 5198.136004585442,
+   "flow_listed": [
+    {
+     "window": 18,
+     "flags": [
+      "shut-off -28 % of steady flow"
+     ]
+    },
+    {
+     "window": 30,
+     "flags": [
+      "volume -9.7 %",
+      "2 s of steady spraying at 30 % of expected"
+     ]
+    }
+   ],
+   "run_42_draw_by_draw": {
+    "under_dosed_m2_at_the_fault": [
+     3328.65,
+     4432.5,
+     5567.4
+    ],
+    "under_dosed_m2_on_the_240_m_before": [
+     284.40000000000003,
+     1341.0,
+     3422.2499999999977
+    ],
+    "extra_m2": [
+     1319.4,
+     2938.5,
+     4503.599999999999
+    ],
+    "draws_with_more_at_the_fault": 40,
+    "draws": 40
+   }
+  },
+  "at402b": {
+   "sheet": {
+    "wing_span_m": [
+     15.5,
+     15.5,
+     "recorded"
+    ],
+    "mass_kg": [
+     1400.0,
+     7500.0,
+     "assumed"
+    ],
+    "speed_over_the_ground_m_s": [
+     61.78,
+     68.944,
+     "recorded"
+    ],
+    "release_height_m": [
+     2.0,
+     6.0,
+     "assumed"
+    ],
+    "wind_speed_m_s": [
+     0.5,
+     6.0,
+     "assumed"
+    ],
+    "median_drop_size_um": [
+     150.0,
+     500.0,
+     "assumed"
+    ],
+    "spectrum_spread": [
+     2.5,
+     5.5,
+     "assumed"
+    ],
+    "boom_share_of_span": [
+     0.6,
+     0.8,
+     "assumed"
+    ],
+    "nozzle_pressure_kPa": [
+     150.0,
+     400.0,
+     "assumed"
+    ],
+    "nozzle_deflection_deg": [
+     0.0,
+     60.0,
+     "assumed"
+    ],
+    "relative_humidity_pct": [
+     30.0,
+     95.0,
+     "assumed"
+    ],
+    "temperature_C": [
+     5.0,
+     35.0,
+     "assumed"
+    ],
+    "wind_blows_towards_deg": [
+     0.0,
+     360.0,
+     "assumed"
+    ]
+   },
+   "cut": [],
+   "runs_across": [],
+   "area_ha": 26.8425,
+   "share_under": [
+    0.16212070410729254,
+    0.2788432523051132,
+    0.41269069572506284
+   ],
+   "share_over": [
+    0.011165129924559935,
+    0.0408382229673093,
+    0.2378692372170997
+   ],
+   "sure_under_ha": 0.0,
+   "sure_over_ha": 0.0,
+   "widths_m": [
+    12.959745770754626,
+    18.532091937880555,
+    33.46051021350001
+   ],
+   "log": {
+    "rows": 1314,
+    "spray_rows": 257,
+    "repeated_times": 0,
+    "gaps_over_2s_while_spraying": 0,
+    "spray_rows_outside_speed_range": 0,
+    "speed_range": [
+     45.0,
+     75.0
+    ]
+   },
+   "lane_gaps": [
+    {
+     "between_runs": [
+      3,
+      24
+     ],
+     "spacing_m": 219.03652126844997,
+     "usual_m": 20.529060996440847
+    },
+    {
+     "between_runs": [
+      6,
+      21
+     ],
+     "spacing_m": 230.37207918265915,
+     "usual_m": 20.529060996440847
+    }
+   ],
+   "usual_spacing_m": 20.529060996440847,
+   "unit": "share",
+   "under_stretches": [],
+   "over_stretches": [],
+   "n_under_stretches": 0,
+   "n_over_stretches": 0,
+   "not_assessed_ha": 0.0,
+   "assumed": 11,
+   "ledger_share_of_released": {
+    "product_on_the_treated_area": [
+     0.7179298106271688,
+     0.793368352802691,
+     0.908248994503959
+    ],
+    "within_250_m_outside_it": [
+     0.07424171732778717,
+     0.15463561084161898,
+     0.2534876212621156
+    ],
+    "landed_beyond_250_m": [
+     -0.0006301854446720188,
+     -0.0005280249655864608,
+     -0.00023959790170262213
+    ],
+    "not_landed_within_600_m": [
+     0.004863380846267585,
+     0.024160856952424592,
+     0.09920636312588796
+    ],
+    "water_evaporated_of_landed": [
+     0.03136127953376413,
+     0.08513971479170344,
+     0.24444147492366453
+    ]
+   },
+   "released": 3.6991426908905876,
+   "flow_listed": null
+  },
+  "at802": {
+   "sheet": {
+    "wing_span_m": [
+     18.1,
+     18.1,
+     "recorded"
+    ],
+    "mass_kg": [
+     1400.0,
+     7500.0,
+     "assumed"
+    ],
+    "speed_over_the_ground_m_s": [
+     66.905,
+     75.0,
+     "recorded"
+    ],
+    "release_height_m": [
+     2.0,
+     6.0,
+     "assumed"
+    ],
+    "wind_speed_m_s": [
+     0.5,
+     6.0,
+     "assumed"
+    ],
+    "median_drop_size_um": [
+     150.0,
+     500.0,
+     "assumed"
+    ],
+    "spectrum_spread": [
+     2.5,
+     5.5,
+     "assumed"
+    ],
+    "boom_share_of_span": [
+     0.6,
+     0.8,
+     "assumed"
+    ],
+    "nozzle_pressure_kPa": [
+     150.0,
+     400.0,
+     "assumed"
+    ],
+    "nozzle_deflection_deg": [
+     0.0,
+     60.0,
+     "assumed"
+    ],
+    "relative_humidity_pct": [
+     30.0,
+     95.0,
+     "assumed"
+    ],
+    "temperature_C": [
+     5.0,
+     35.0,
+     "assumed"
+    ],
+    "wind_blows_towards_deg": [
+     0.0,
+     360.0,
+     "assumed"
+    ]
+   },
+   "cut": [
+    {
+     "input": "speed_over_the_ground_m_s",
+     "asked": [
+      66.905,
+      77.94
+     ],
+     "supported": [
+      45.0,
+      75.0
+     ],
+     "status": "recorded"
+    }
+   ],
+   "runs_across": [
+    68,
+    69,
+    71,
+    72,
+    74,
+    75,
+    76
+   ],
+   "area_ha": 97.024,
+   "share_under": [
+    0.09170514511873351,
+    0.25032981530343007,
+    0.36740105540897094
+   ],
+   "share_over": [
+    0.00712071240105541,
+    0.09534960422163588,
+    0.32930079155672815
+   ],
+   "sure_under_ha": 0.0,
+   "sure_over_ha": 0.0,
+   "widths_m": [
+    12.584396658000875,
+    18.93451092490872,
+    35.98651178349474
+   ],
+   "log": {
+    "rows": 3930,
+    "spray_rows": 671,
+    "repeated_times": 122,
+    "gaps_over_2s_while_spraying": 0,
+    "spray_rows_outside_speed_range": 163,
+    "speed_range": [
+     45.0,
+     75.0
+    ]
+   },
+   "lane_gaps": [
+    {
+     "between_runs": [
+      20,
+      23
+     ],
+     "spacing_m": 37.26647524699507,
+     "usual_m": 23.69224052486652
+    },
+    {
+     "between_runs": [
+      28,
+      32
+     ],
+     "spacing_m": 44.2167982864886,
+     "usual_m": 23.69224052486652
+    },
+    {
+     "between_runs": [
+      3,
+      45
+     ],
+     "spacing_m": 483.2889016239774,
+     "usual_m": 23.69224052486652
+    },
+    {
+     "between_runs": [
+      55,
+      53
+     ],
+     "spacing_m": 37.2267099090227,
+     "usual_m": 23.69224052486652
+    },
+    {
+     "between_runs": [
+      51,
+      49
+     ],
+     "spacing_m": 37.32417561268517,
+     "usual_m": 23.69224052486652
+    },
+    {
+     "between_runs": [
+      47,
+      67
+     ],
+     "spacing_m": 52.44128102698437,
+     "usual_m": 23.69224052486652
+    },
+    {
+     "between_runs": [
+      48,
+      46
+     ],
+     "spacing_m": 44.59995326190801,
+     "usual_m": 23.69224052486652
+    }
+   ],
+   "usual_spacing_m": 23.69224052486652,
+   "unit": "share",
+   "under_stretches": [],
+   "over_stretches": [],
+   "n_under_stretches": 0,
+   "n_over_stretches": 0,
+   "not_assessed_ha": 0.0,
+   "assumed": 11,
+   "ledger_share_of_released": {
+    "product_on_the_treated_area": [
+     0.7692573355590873,
+     0.9000814773660162,
+     0.9602595301489957
+    ],
+    "within_250_m_outside_it": [
+     0.025091734677275036,
+     0.06302736324747879,
+     0.14050031138807031
+    ],
+    "landed_beyond_250_m": [
+     -0.0002861121676706642,
+     1.5575196124892184e-05,
+     0.00047091929206933463
+    ],
+    "not_landed_within_600_m": [
+     0.004296848602299974,
+     0.027489218211088465,
+     0.10984099336516527
+    ],
+    "water_evaporated_of_landed": [
+     0.035013400656927346,
+     0.079090192016972,
+     0.295512917179475
+    ]
+   },
+   "released": 9.478312829704027,
+   "flow_listed": null
+  }
+ },
+ "pass_job": {
+  "P6_the_recorded_job_is_inside_the_family": true
  }
 }

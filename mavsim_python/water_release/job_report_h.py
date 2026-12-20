@@ -3,8 +3,10 @@ of hydraulic nozzles, in any wind direction (water_release/boom_family.py).
 
 What differs from 34-R: the wind's direction is drawn in the ground frame and
 every run gets the pattern for its own heading, so runs flown across the
-lanes are assessed like the rest; the map is laid with the product's own
-pattern; there are no head counts.
+lanes are assessed like the rest; there are no head counts. The map is laid
+with the liquid's pattern and scaled by the share of product that lands: the
+product's own pattern, which the plan meant to use, is emulated too poorly
+(chapter 35 report).
 """
 import numpy as np
 from . import job_report as JR, boom_family as BF
@@ -66,7 +68,7 @@ def maps(J, A, S, pat, scale, shift, only=None):
     return out
 
 
-def run_job(T, fam, sh, prior=None, shift_half=0.0, draws=JR.DRAWS, seed=0, key='q_product', cell=JR.CELL):
+def run_job(T, fam, sh, prior=None, shift_half=0.0, draws=JR.DRAWS, seed=0, key='q_vol', cell=JR.CELL):
     sh, cut = clip(sh, fam); D = draw(sh, draws, seed); J = JR.Job(T, cell=cell, reach=REACH); A, S, pat, X = patterns(J, fam, D, key, seed + 1)
     Xd = np.array([[D[n][d] if n != BF.INPUTS[BF.ANGLE] else float(np.median(A[d])) for n in BF.INPUTS] for d in range(draws)]); sd = fam.shares.draw(Xd, seed + 3); landed = sd['landed']
     shift = shift_half * np.random.default_rng(seed + 5).uniform(-1, 1, draws); M = maps(J, A, S, pat, landed, shift); ok = J.treated; Sm = J.summary(M); c2 = J.cell ** 2; R = Sm['ratio']; released = J.released_L()
