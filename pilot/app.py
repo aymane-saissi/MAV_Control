@@ -22,6 +22,7 @@ HERE = Path(__file__).resolve().parent
 
 PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Aeris pilot{% if title %} · {{ title }}{% endif %}</title>{% if refresh %}<meta http-equiv="refresh" content="3">{% endif %}
+{% if replay %}<script type="importmap">{"imports":{"three":"{{ url_for('static', filename='vendor/three.module.min.js') }}","three/addons/controls/OrbitControls.js":"{{ url_for('static', filename='vendor/OrbitControls.js') }}"}}</script>{% endif %}
 <style>
 :root{--ink:#16202b;--soft:#5a6875;--line:#d9e0e6;--bg:#f6f8fa;--card:#fff;--accent:#1f6f54;--warn:#8a5a00;--warnbg:#fff6df;--bad:#9b2c1f}
 @media (prefers-color-scheme:dark){:root{--ink:#e6edf3;--soft:#9aa7b3;--line:#2c3742;--bg:#0f151b;--card:#161e26;--accent:#58c79c;--warn:#f0c674;--warnbg:#2a2413;--bad:#ff8b7a}}
@@ -35,7 +36,13 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}.grid{display:grid;
 label{display:block;font-size:.9rem;color:var(--soft);margin-top:10px}input[type=number],input[type=text]{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);font:inherit}
 input[type=file]{margin-top:6px;max-width:100%}button{font:inherit;font-weight:600;padding:10px 18px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer;margin:14px 10px 0 0}
 button.ghost{background:transparent;color:var(--accent)}img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line);background:#fff}code{background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:0 5px;font-size:.9em}
-.fields{align-items:end}.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}footer{margin-top:40px;color:var(--soft);font-size:.88rem}
+.fields{align-items:end}.replay{position:relative;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#a8c8e2;margin:14px 0}.replay canvas{display:block;width:100%}.replay:fullscreen{border-radius:0;display:flex;flex-direction:column}.replay:fullscreen canvas{flex:1}
+.rp-hud{position:absolute;left:10px;top:10px;background:rgba(8,18,10,.78);color:#e8f0e8;padding:6px 10px;border-radius:7px;font-size:.88rem}.rp-hud .on{color:#96eba0;font-weight:700}.rp-hud .off{color:#aab0b5}
+.rp-events{position:absolute;right:10px;top:10px;max-width:46%}.rp-event{display:none;background:rgba(120,50,10,.9);color:#fff;padding:6px 10px;border-radius:7px;font-size:.84rem;margin-bottom:6px}
+.rp-note{position:absolute;left:10px;bottom:98px;background:rgba(8,18,10,.6);color:#d4e6d6;padding:3px 8px;border-radius:6px;font-size:.72rem}.rp-wait{position:absolute;inset:0;display:grid;place-items:center;color:#16202b}.replay.ready .rp-wait{display:none}
+.rp-bar{background:var(--card);padding:8px 12px 10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:.9rem}.rp-bar button,.rp-bar select{font:inherit;font-size:.88rem;margin:0;padding:6px 11px;border-radius:7px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font-weight:500}
+.rp-scrubwrap{position:relative;flex:1 1 100%;order:-1}.rp-scrubwrap input{width:100%;margin:0}.rp-ticks i{position:absolute;top:-3px;width:3px;height:9px;background:#c2551b;border-radius:2px;pointer-events:none}.rp-legend{color:var(--soft);font-size:.82rem;flex:1 1 240px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}footer{margin-top:40px;color:var(--soft);font-size:.88rem}
 </style></head><body><main>
 <p class="soft"><a href="{{ url_for('home') }}"><strong>Aeris</strong></a> · pilot</p>
 {{ body|safe }}
@@ -89,6 +96,21 @@ REPORT = """
 <div class="card"><div class="soft">product landing on the field</div><div class="big">{{ pct(r.ledger.on_field[1]) }}</div><div class="soft">{{ pct(r.ledger.on_field[0]) }} to {{ pct(r.ledger.on_field[2]) }}{% if r.released_L %} of {{ '%.0f'|format(r.released_L) }} L released{% endif %}</div></div>
 </div>
 
+<h2>The flight in 3D</h2>
+<p>Your track, replayed. The ground is coloured as each lane is flown. Drag to look around once you choose "See the whole field".</p>
+<div class="replay" id="replay" data-src="{{ url_for('replay_data', job_id=job_id) }}">
+<div class="rp-wait">Loading the replay…</div><div class="rp-hud" id="rp-hud"></div><div class="rp-events" id="rp-events"></div>
+<div class="rp-note">The colours on the ground are a simulation. Surroundings are invented; the aircraft is a schematic at twice its size.</div>
+<div class="rp-bar"><div class="rp-scrubwrap"><div class="rp-ticks" id="rp-ticks"></div><input type="range" id="rp-scrub" min="0" max="1000" value="0" aria-label="position in the flight"></div>
+<button id="rp-play">Pause</button>
+<select id="rp-speed" aria-label="speed"><option value="1">1×</option><option value="5" selected>5×</option><option value="20">20×</option><option value="60">60×</option></select>
+<button id="rp-view">See the whole field</button>
+<select id="rp-map" aria-label="what the ground shows"><option value="dose">Ground: dose</option><option value="under">Ground: chance of too little</option><option value="agreement">Ground: how sure</option></select>
+<button id="rp-full">Full screen</button><span class="rp-legend" id="rp-legend">red: too little · yellow: about right · green: too much</span></div>
+</div>
+<script type="module" src="{{ url_for('static', filename='replay.js') }}"></script>
+<noscript><p class="soft">The 3D replay needs JavaScript. Everything below does not.</p></noscript>
+
 <h2>Flow</h2>
 {% if not r.has_flow %}<p class="soft">The log has no <code>flow_asked</code> and <code>flow_reported</code> columns, so the flow could not be checked and amounts are relative.</p>
 {% elif not r.flow %}<p class="soft">Too few spray runs to learn the aircraft's usual flow behaviour.</p>
@@ -133,7 +155,7 @@ Recording the wind, the nozzle setup, the height and the weather narrows the ran
 
 
 def page(body, **kw):
-    return render_template_string(PAGE, body=render_template_string(body, **kw), title=kw.get('title'), refresh=kw.get('refresh'))
+    return render_template_string(PAGE, body=render_template_string(body, **kw), title=kw.get('title'), refresh=kw.get('refresh'), replay=kw.get('replay'))
 
 
 def work(job_id, text, span, lane_spacing, known, gaps, wind_from, wind_pm):
@@ -188,7 +210,14 @@ def job(job_id):
     if j is None: abort(404)
     if j['state'] == 'running': return page(WAIT, title='working', refresh=True, age=int(time.time() - j['t']))
     if j['state'] == 'error': return redirect(url_for('home', error=j['error']))
-    return page(REPORT, title='report', r=j['result'], sample=j['sample'], pct=lambda v: f'{100 * v:.0f} %', plain=engine.PLAIN)
+    return page(REPORT, title='report', replay=True, job_id=job_id, r=j['result'], sample=j['sample'], pct=lambda v: f'{100 * v:.0f} %', plain=engine.PLAIN)
+
+
+@app.get('/job/<job_id>/replay.json')
+def replay_data(job_id):
+    j = JOBS.get(job_id)
+    if j is None or j['state'] != 'done': abort(404)
+    return j['result']['replay']
 
 
 @app.get('/healthz')

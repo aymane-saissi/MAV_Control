@@ -40,3 +40,16 @@ def test_the_site_runs_the_sample_and_refuses_an_empty_form():
         if b'Report' in r.data: break
         time.sleep(1)
     assert b'Report: the sample job' in r.data and b'stood out' in r.data and c.get('/job/none').status_code == 404
+    assert b'id="replay"' in r.data and c.get('/static/replay.js').status_code == 200 and c.get('/static/vendor/three.module.min.js').status_code == 200
+    d = c.get(where + '/replay.json').get_json(); n = len(d['track']['p'])
+    assert n > 1000 and all(len(d['track'][k]) == n for k in ('u', 'w', 'on', 'v', 'asked', 'reported')) and d['track']['p'] == sorted(d['track']['p'])
+    assert set(d['maps']) == {'dose', 'under', 'agreement'} and d['laid'].startswith('data:image/png') and len(d['events']) == 1 and 0 < d['events'][0]['t'] < d['total_s']
+
+
+def test_the_replay_skips_what_is_missing_from_the_file_and_times_every_lane():
+    import base64, io
+    import numpy as np, matplotlib.pyplot as plt
+    T = engine.read_log(SAMPLE); d = engine.run(T, 15.9)['replay']
+    assert d['total_s'] < T['t'][-1] - T['t'][0] - 300                                            # the 25 s turns left out of the file are played in 1.5 s each
+    img = plt.imread(io.BytesIO(base64.b64decode(d['laid'].split(',')[1]))); when = (np.round(img[..., 0] * 255) * 256 + np.round(img[..., 1] * 255)) / 65535
+    assert img.shape[:2] == (d['nw'], d['nu']) and 0.0 < when.min() < 0.1 and np.mean(when < 0.999) > 0.2

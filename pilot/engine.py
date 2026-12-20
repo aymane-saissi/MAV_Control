@@ -104,6 +104,32 @@ def footprint(res, t_start):
     return dict(run=r['k'] + 1, extra_m2=[float(x) for x in np.quantile(extra, [0.05, 0.5, 0.95])], draws_with_more=int(np.sum(extra > 0)), draws=len(extra))
 
 
+def rgba_png(a):
+    """an RGBA array (rows x columns x 4, bytes) as a PNG data address"""
+    b = io.BytesIO(); plt.imsave(b, a, format='png')
+    return 'data:image/png;base64,' + base64.b64encode(b.getvalue()).decode()
+
+
+def replay(T, res, agree, flow):
+    """what the 3D replay in the browser needs: the track in the frame of the lanes, three maps as pictures, and for every cell when its lane was flown.
+    Stretches of more than 2 s missing from the file (a turn left out, a ferry) are played in 1.5 s."""
+    J, S, ok = res['job'], res['summary'], res['assessed']; t = T['t']; dt = np.diff(t); play = np.concatenate(([0.0], np.cumsum(np.where(dt > 2.0, 1.5, dt)))); total = float(play[-1])
+    on = T['on']; keep = np.zeros(len(t), bool); keep[::max(1, len(t) // 12000)] = True; keep[-1] = True; keep[1:] |= on[1:] != on[:-1]; keep[:-1] |= on[1:] != on[:-1]; keep[1:] |= dt > 2.0; keep[:-1] |= dt > 2.0; i = np.where(keep)[0]
+    u = T['x'] * J.e[0] + T['y'] * J.e[1] - J.u0; w = T['x'] * J.n[0] + T['y'] * J.n[1] - J.w0; has = 'applied' in T
+    when = np.full((J.nw, J.nu), 1.0)
+    for j, r in enumerate(J.runs):
+        mine = J.lane_of[r['iw'], r['iu']] == j; when[r['iw'][mine], r['iu'][mine]] = np.interp(r['along'][mine], r['s'] - r['s'][0], play[r['rows']]) / total
+    code = np.clip(np.round(when * 65535), 0, 65535).astype(np.uint32); time_img = np.zeros((J.nw, J.nu, 4), np.uint8); time_img[..., 0] = code >> 8; time_img[..., 1] = code & 255; time_img[..., 3] = 255
+    def colours(v, cmap, lo, hi):
+        c = (255 * plt.get_cmap(cmap)(np.clip((np.nan_to_num(v) - lo) / (hi - lo), 0, 1))).astype(np.uint8); c[..., 3] = np.where(ok, 235, 0)
+        return rgba_png(c)
+    events = [dict(t=float(np.interp(f['t_start'], t, play)), text=f"Flow fault on spray run {f['window']}: " + '; '.join(f['what'])) for f in (flow or {}).get('listed', [])]
+    r3 = lambda a: [round(float(x), 2) for x in a]
+    return dict(total_s=total, cell=J.cell, nu=J.nu, nw=J.nw, track=dict(p=r3(play[i]), u=r3(u[i]), w=r3(w[i]), on=[int(x) for x in on[i]], v=[round(float(x), 1) for x in T['v'][i]],
+                                                                       asked=[round(float(x)) for x in T['required'][i]] if has else None, reported=[round(float(x)) for x in T['applied'][i]] if has else None),
+                maps=dict(dose=colours(S['median'], 'RdYlGn', 0.4, 1.6), under=colours(S['p_under'], 'Reds', 0.0, 1.0), agreement=colours(agree, 'viridis', 1 / 3, 1.0)), laid=rgba_png(time_img), events=events, span=float(res['sheet']['wing_span_m'][0]))
+
+
 def run(T, span, known=None, count_gaps_as_field=False, wind_from_deg=None, wind_from_pm=20.0, seed=0):
     """known: input of the fast model -> (low, high). wind_from_deg: compass direction the wind comes from (only where north is up: a file with lat and lon)."""
     fam, prior = family(); on = T['on'] == 1; given = dict(wing_span_m=(float(span), 'recorded'), speed_over_the_ground_m_s=(float(np.quantile(T['v'][on], 0.05)), float(np.quantile(T['v'][on], 0.95)), 'recorded'))
@@ -122,9 +148,10 @@ def run(T, span, known=None, count_gaps_as_field=False, wind_from_deg=None, wind
     flow = None
     if res['flow']:
         flow = dict(checked=len(res['flow']['windows']), listed=[dict(window=m['window'], t_start=m['t_start'], what=m['flags'], footprint=footprint(res, m['t_start']) if k < 3 else None) for k, m in enumerate(res['flow']['listed'][:8])])
+    rp = replay(T, res, agree, flow)
     sheet = [dict(name=PLAIN.get(k, k), low=a, high=b, status=st, wind=k == JH.WIND) for k, (a, b, st) in res['sheet'].items()]
     return dict(area_ha=res['area_ha'], lanes=len(J.lanes()), runs=len(J.runs), lane_spacing_m=res['usual_spacing_m'], cell_m=J.cell, draws=len(R), has_flow=res['unit'] == 'L', released_L=rel if res['unit'] == 'L' else None,
                 sheet=sheet, assumed=sum(s['status'] == 'assumed' for s in sheet), inputs=len(sheet), cut=res['cut'], pattern_width_m=res['widths_m'], share_under=res['share_under'], share_over=res['share_over'], mean_agreement=float(np.nanmean(agree)),
-                ledger=dict(on_field=q('product_on_the_treated_area'), outside=q('within_250_m_outside_it'), not_landed=q('not_landed_within_600_m')), lane_gaps=res['lane_gaps'][:10], field_added_ha=float(res['field_added'].sum() * J.cell ** 2 / 1e4), log=res['log'], flow=flow,
+                ledger=dict(on_field=q('product_on_the_treated_area'), outside=q('within_250_m_outside_it'), not_landed=q('not_landed_within_600_m')), replay=rp, lane_gaps=res['lane_gaps'][:10], field_added_ha=float(res['field_added'].sum() * J.cell ** 2 / 1e4), log=res['log'], flow=flow,
                 pictures=dict(median=picture(S['median'], 'RdYlGn', 0.4, 1.6, 'dose reaching the ground / dose asked for (middle draw)'), under=picture(S['p_under'], 'Reds', 0.0, 1.0, 'share of draws with less than 70 % of the dose'),
                               agreement=picture(agree, 'viridis', 1 / 3, 1.0, 'how far the draws agree on the cell (1 = all agree)')))

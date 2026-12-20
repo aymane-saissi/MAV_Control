@@ -8,6 +8,14 @@ recorded, what was guessed and what the model does not cover.
 
 It says on every page that it is a simulation and not a measurement.
 
+The report opens with the flight replayed in three dimensions in the
+browser: the aircraft follows the track in the file, the spray is drawn
+while the file says it was on, and the ground is coloured lane by lane as
+it is flown. The visitor can pause, change speed, scrub, look at the whole
+field and switch what the ground shows. It is drawn with three.js, which
+is kept in `static/vendor/` (MIT licence) so the page loads nothing from
+elsewhere.
+
 ## Run it on your own machine
 
 From the top of the repository:
