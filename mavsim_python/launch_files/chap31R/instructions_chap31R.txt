@@ -1,0 +1,38 @@
+What it is
+  Chapter 31 rerun after a review (water_release/which_measurement_r.py;
+  chapter 31's own code is kept as it was). Two repairs: the true width
+  at another condition now comes from a separate run of the spray model,
+  not from the surrogate; and the same 139 passes are estimated in two
+  worlds (cards from the surrogate, cards from the spray model) with the
+  same noise. The estimator is the repaired one of chapter 30-R on the
+  surrogate of chapter 33. Everything is inside the spray model.
+
+Run the demo
+  python launch_files/chap31R/mavsim_chap31R.py
+  Needs water_release/chap31R_results.json.
+  Left: for the chosen target, how much each measurement reduces the
+  error, in both worlds. Right: the surrogate's width at the reference
+  condition against the independent run's, one dot per pass.
+
+Run the experiment (about two hours on 4 cores; each case is saved)
+  python tools/test_measurements_r.py
+  Plan, frozen beforehand: water_release/chap31R_plan.json
+  Three of four marks. Measuring the drop size is the best single
+  measurement for both targets in both worlds: it cuts the error in drop
+  size by 55 % and in the width predicted elsewhere by 37 % on the spray
+  model. Weight adds nothing to it. Not met: the order of the other
+  measurements differs between the worlds (correlation 0.43 for the
+  width). The reference of chapter 31 made the gains for the width look
+  about 20 points larger than they are.
+
+Limits
+  No field measurement is used. The verdicts of chapter 31 stand as
+  recorded.
+
+Record the video
+  xvfb-run -a python launch_files/chap31R/record_chap31R_video.py out.mp4
+  The result is chap31R_which_measurement_rerun.mp4 at the top of the
+  repository.
+
+Report
+  water_release/chap31R_report.md

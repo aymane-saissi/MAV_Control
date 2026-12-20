@@ -24,7 +24,7 @@ and one lesson about the question itself:
 **And the drift question was badly posed.** See "What went wrong with
 the third target".
 
-## Found in review, not yet rerun
+## Found in review (rerun in chapter 31-R)
 
 The second target (width at another condition) takes its "true" value
 from the surrogate, even in the version of the experiment whose cards
@@ -35,6 +35,9 @@ condition (31-R). The results for drop size and drift do not use that
 reference. Until rerun, the finding that weight and drop size together
 help predict the width elsewhere should be read as resting on the
 surrogate alone.
+
+Rerun in `chap31R_report.md`: with an independent reference the gain is
+about a third, not 58 %, and all of it comes from the drop size.
 
 ## Results against the marks
 

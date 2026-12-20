@@ -103,3 +103,11 @@ def test_30R_repaired_estimation_five_of_six_and_chapter_30_untouched():
     r = J('chap30R_results.json')['pass']
     assert sum(r.values()) == 5 and len(r) == 6 and r['R5_better_than_an_assumed_spectrum'] is False
     assert J('chap30_results.json')['pass'] == dict(B1_method_recovers_known_inputs=False, B2_predicts_a_pass_it_did_not_use=False, B3_better_than_an_assumed_spectrum=True, B4_cards_fit_the_estimate=True)
+
+
+def test_31R_measurements_three_of_four_and_chapter_31_untouched():
+    r = J('chap31R_results.json')
+    assert r['pass'] == dict(W1_same_answer_in_both_worlds=False, W2_a_clear_winner_on_the_spray_model=True, W3_weight_and_drop_size_together=True, W4_no_nonsense=True)
+    for t in ('T1_drop_size', 'T2_width_elsewhere'):
+        assert r['checks']['W1'][t]['best_surrogate_world'] == r['checks']['W1'][t]['best_spray_model_world'] == 'drop_size'
+    assert J('chap31_results.json')['pass'] == dict(V1_holds_on_the_spray_model=False, V2_the_winner_is_clear=False, V3_no_nonsense=False)

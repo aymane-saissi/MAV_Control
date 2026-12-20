@@ -137,5 +137,5 @@ if __name__ == '__main__':
             a.barh(y + dy, 100 * m, 0.4, color=col, label=lab, xerr=[100 * (m - lo), 100 * (hi - m)], error_kw=dict(lw=0.8, capsize=2))
         a.axvline(0, color='k', lw=0.8); a.set_yticks(y); a.set_yticklabels([LAB[o] for o in opts], fontsize=9); a.set_xlabel('reduction of the median error against cards only (%), with its 90 % interval')
         a.set_title(f"{TT[t]}\ncards only: {A[t]['options']['cards_only']['median_error']:.2f} and {B[t]['options']['cards_only']['median_error']:.2f}", fontsize=10); a.grid(alpha=.3, axis='x')
-        if t == WM.TARGETS[0]: a.legend(fontsize=8, loc='lower right')
+        if t == WM.TARGETS[0]: a.legend(fontsize=8, loc='upper center', bbox_to_anchor=(0.5, -0.12), ncol=2)
     fig.suptitle(f'Chapter 31-R: how much each extra measurement reduces the error, the same {len(rows)} passes in two worlds (longer bar to the right = better)', fontsize=12); fig.tight_layout(); fig.savefig(WR / 'chap31R_measurements.png', dpi=105)

@@ -43,7 +43,7 @@ def draw(_=None):
             if l_ > 0: ax.text(100 * h_ + 1, yy + dy, 'clear', va='center', fontsize=8, color='g')
     ax.axvline(0, color='k', lw=0.8); ax.set_yticks(y); ax.set_yticklabels([LAB[o] for o in opts]); ax.set_xlabel('reduction of the median error against cards only (%); right is better')
     a, b = RES['surrogate_world'][t]['options']['cards_only']['median_error'], RES['spray_model_world'][t]['options']['cards_only']['median_error']
-    ax.set_title(f'{r_t.value_selected}: cards only leave an error of {a:.2f} (surrogate world) and {b:.2f} (spray-model world)', fontsize=10); ax.legend(fontsize=8, loc='lower right'); ax.grid(alpha=.3, axis='x')
+    ax.set_title(f'{r_t.value_selected}: cards only leave an error of {a:.2f} (surrogate world) and {b:.2f} (spray-model world)', fontsize=10, loc='left'); ax.legend(fontsize=8, loc='lower right', bbox_to_anchor=(1.0, 1.045), ncol=2, frameon=False); ax.grid(alpha=.3, axis='x')
     axr.clear(); xs = [r['reference_surrogate'] for r in RES['rows']]; ys = [r['reference_spray_model'] for r in RES['rows']]; lim = [min(xs + ys) - 1, max(xs + ys) + 1]
     axr.plot(xs, ys, 'o', ms=3, color='tab:purple'); axr.plot(lim, lim, 'k-', lw=0.8); axr.set_xlabel('width at the reference condition: surrogate (m)'); axr.set_ylabel('independent run of the spray model (m)'); axr.grid(alpha=.3)
     ref = RES['reference']; axr.set_title(f"the two references differ by {ref['surrogate_minus_spray_model_m']['rms']:.2f} m (RMS)\nrun-to-run noise of the spray model: {ref['rms_between_seeds_m']:.2f} m", fontsize=9)

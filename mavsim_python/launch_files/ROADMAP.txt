@@ -232,6 +232,17 @@ Next
     Not met: the predictions are still no better than assuming 200 um.
     Chapter 30's verdicts stand. Report: water_release/chap30R_report.md.
 
+31-R Which measurement to ask for first, rerun (done)
+    Two repairs after a review: the true width at another condition from
+    a separate run of the spray model, and the same 139 passes in both
+    versions of the experiment. Three of four marks. Drop size is the
+    best single measurement for both targets in both versions (error in
+    drop size down 55 %, in the width elsewhere down 37 %); weight adds
+    nothing to it. Not met: the other measurements still cannot be
+    ranked. The old reference had made the gains for the width look about
+    20 points larger. Chapter 31's verdicts stand.
+    Report: water_release/chap31R_report.md.
+
 28d Blind end-to-end validation (waiting for data)
     Needs matched flight, controller, weather and collector records with
     the collector measurements withheld until predictions are frozen.
