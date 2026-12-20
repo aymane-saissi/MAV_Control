@@ -68,16 +68,17 @@ def maps(J, A, S, pat, scale, shift, only=None):
     return out
 
 
-def run_job(T, fam, sh, prior=None, shift_half=0.0, draws=JR.DRAWS, seed=0, key='q_vol', cell=JR.CELL):
-    sh, cut = clip(sh, fam); D = draw(sh, draws, seed); J = JR.Job(T, cell=cell, reach=REACH); A, S, pat, X = patterns(J, fam, D, key, seed + 1)
+def run_job(T, fam, sh, prior=None, shift_half=0.0, draws=JR.DRAWS, seed=0, key='q_vol', cell=JR.CELL, field=None, set_aside_speeds=False):
+    """field: None (within half a lane spacing of a track), 'rule' or a polygon (chapter 36-R); set_aside_speeds: leave out ground flown outside the family's speed range (36-R)"""
+    sh, cut = clip(sh, fam); D = draw(sh, draws, seed); J = JR.Job(T, cell=cell, reach=REACH); added = apply_field(J, field); A, S, pat, X = patterns(J, fam, D, key, seed + 1)
     Xd = np.array([[D[n][d] if n != BF.INPUTS[BF.ANGLE] else float(np.median(A[d])) for n in BF.INPUTS] for d in range(draws)]); sd = fam.shares.draw(Xd, seed + 3); landed = sd['landed']
-    shift = shift_half * np.random.default_rng(seed + 5).uniform(-1, 1, draws); M = maps(J, A, S, pat, landed, shift); ok = J.treated; Sm = J.summary(M); c2 = J.cell ** 2; R = Sm['ratio']; released = J.released_L()
+    shift = shift_half * np.random.default_rng(seed + 5).uniform(-1, 1, draws); M = maps(J, A, S, pat, landed, shift); na = outside_speed(J, fam) if set_aside_speeds else np.zeros_like(J.treated); ok = J.treated & ~na; Sm = J.summary(M); c2 = J.cell ** 2; R = Sm['ratio']; released = J.released_L()
     share = lambda cond: [float(x) for x in np.quantile([np.mean(cond(R[d][ok])) for d in range(draws)], [0.05, 0.5, 0.95])]; under, over = Sm['p_under'] >= JR.SURE, Sm['p_over'] >= JR.SURE
     ledger = [dict(released=released, product_on_the_treated_area=float(M[d][ok].sum() * c2), within_250_m_outside_it=float(M[d][~ok].sum() * c2), not_landed_within_600_m=float((1 - landed[d]) * released), water_evaporated_of_landed=float((1 - sd['left'][d]) * landed[d] * released)) for d in range(draws)]
     for l in ledger: l['landed_beyond_250_m'] = l['released'] - l['product_on_the_treated_area'] - l['within_250_m_outside_it'] - l['not_landed_within_600_m']
     st = lambda mask: sorted(J.stretches(mask), key=lambda s: -s['area_m2']); widths = [JR.w80(pat(d, 0)) for d in range(draws)]
     res = dict(job=J, maps=M, summary=Sm, sheet=sh, cut=cut, draws=D, angles=A, shift=shift, landed=landed, runs_across=[J.runs[j]['k'] + 1 for j in range(len(J.runs)) if J.runs[j]['off_axis']], area_ha=float(ok.sum() * c2 / 1e4), assessed=ok,
-               not_assessed=np.zeros_like(ok), share_under=share(lambda r: r < JR.LOW), share_over=share(lambda r: r > JR.HIGH), sure_under_ha=float((ok & under).sum() * c2 / 1e4), sure_over_ha=float((ok & over).sum() * c2 / 1e4),
+               not_assessed=na, field_added=added, pattern_of=pat, sides=S, share_under=share(lambda r: r < JR.LOW), share_over=share(lambda r: r > JR.HIGH), sure_under_ha=float((ok & under).sum() * c2 / 1e4), sure_over_ha=float((ok & over).sum() * c2 / 1e4),
                under_stretches=st(ok & under), over_stretches=st(ok & over), ledger=ledger, widths_m=[float(x) for x in np.quantile(widths, [0.05, 0.5, 0.95])], unit='L' if 'applied' in T and np.nanmax(T['applied']) > 0 else 'share')
     on = T['on'] == 1; dt = np.diff(T['t']); v_lo, v_hi = fam.bounds[BF.INPUTS.index('speed_over_the_ground_m_s')]
     res['log'] = dict(rows=int(len(T['t'])), spray_rows=int(on.sum()), repeated_times=int(np.sum(dt == 0)), gaps_over_2s_while_spraying=int(np.sum((dt > 2.0) & on[1:] & on[:-1])), spray_rows_outside_speed_range=int(np.sum(on & ((T['v'] < v_lo) | (T['v'] > v_hi)))), speed_range=[v_lo, v_hi])
@@ -91,6 +92,34 @@ def run_job(T, fam, sh, prior=None, shift_half=0.0, draws=JR.DRAWS, seed=0, key=
         res['flow'] = dict(windows=rows, listed=[m for m in rows if m['flags']])
     return res
 
+
+def outside_speed(J, fam):
+    """cells whose own lane was flown, at that point, outside the family's speed range (chapter 36-R)"""
+    lo, hi = fam.bounds[BF.INPUTS.index('speed_over_the_ground_m_s')]; T = J.T; out = np.zeros_like(J.treated)
+    for j, r in enumerate(J.runs):
+        mine = J.lane_of[r['iw'], r['iu']] == j; v = np.interp(r['along'][mine], r['s'] - r['s'][0], T['v'][r['rows']]); bad = (v < lo) | (v > hi)
+        out[r['iw'][mine][bad], r['iu'][mine][bad]] = True
+    return out
+
+
+def apply_field(J, field):
+    """say what the field is (chapter 36-R). None: as before. 'rule': ground between neighbouring lanes no more than three usual spacings apart is field.
+    Otherwise a polygon (n x 2, in the track's coordinates). Ground inside that no lane covers is asked the job's usual dose. Returns the cells added."""
+    if field is None: return np.zeros_like(J.treated)
+    before = J.treated.copy()
+    if isinstance(field, str):
+        lanes = J.lanes(); wm = [float(np.mean([J.runs[j]['w_mean'] for j in ln])) for ln in lanes]; usual = float(np.median(np.diff(wm))) if len(wm) > 1 else J.width; limit = int(round(3 * usual / J.cell)); inside = before.copy()
+        for u in range(J.nu):
+            w = np.where(before[:, u])[0]
+            if len(w) < 2: continue
+            for a, b in zip(w[:-1], w[1:]):
+                if 1 < b - a <= limit: inside[a:b, u] = True
+    else:
+        from matplotlib.path import Path as _Path
+        poly = np.asarray(field, float); pu, pw = poly @ J.e, poly @ J.n; U, W = np.meshgrid(J.u0 + (np.arange(J.nu) + 0.5) * J.cell, J.w0 + (np.arange(J.nw) + 0.5) * J.cell)
+        inside = _Path(np.column_stack((pu, pw))).contains_points(np.column_stack((U.ravel(), W.ravel()))).reshape(J.nw, J.nu)
+    usual_dose = float(np.median(J.target[before])); J.target = np.where(inside & ~before, usual_dose, np.where(inside, J.target, 0.0)); J.treated = inside
+    return inside & ~before
 
 def write_report(res, title, path, extra=None):
     q = lambda key: [float(x) for x in np.quantile([l[key] for l in res['ledger']], [0.05, 0.5, 0.95])]; rel = res['ledger'][0]['released']; L_ = res['unit'] == 'L'
