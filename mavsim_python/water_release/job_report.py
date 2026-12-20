@@ -266,6 +266,8 @@ def run_job(T, sur_vol, bounds, sh, prior, draws=DRAWS, seed=0):
     on = T['on'] == 1; dt = np.diff(T['t']); v_lo, v_hi = bounds[INPUTS.index('airspeed_m_s')]
     log_notes = dict(rows=int(len(T['t'])), spray_rows=int(on.sum()), repeated_times=int(np.sum(dt == 0)), gaps_over_2s_while_spraying=int(np.sum((dt > 2.0) & on[1:] & on[:-1])),
                      spray_rows_outside_speed_range=int(np.sum(on & ((T['v'] < v_lo) | (T['v'] > v_hi)))), speed_range=[v_lo, v_hi])
+    lanes = J.lanes(); wm = [float(np.mean([J.runs[j]['w_mean'] for j in ln])) for ln in lanes]; gap = np.diff(wm); usual = float(np.median(gap)) if len(gap) else 0.0
+    lane_gaps = [dict(between_runs=[J.runs[lanes[i][0]]['k'] + 1, J.runs[lanes[i + 1][0]]['k'] + 1], spacing_m=float(g), usual_m=usual) for i, g in enumerate(gap) if g > 1.5 * usual]
     flow = None
     if 'applied' in T and np.nanmax(T['applied']) > 0:
         lg = flow_log(T); predict, ws = flow_table(lg, prior); rows = []
@@ -274,7 +276,7 @@ def run_job(T, sur_vol, bounds, sh, prior, draws=DRAWS, seed=0):
         flow = dict(windows=rows, listed=[m for m in rows if m['flags']])
     return dict(job=J, maps=M, summary=S, sheet=sh, cut=cut, widths_m=[float(x) for x in np.quantile([w80(p) for p in P], [0.05, 0.5, 0.95])], released_L=J.released_L(), on_map_L=[float(m.sum() * J.cell ** 2) for m in M], area_ha=float(area / 1e4),
                 share_under=share(lambda r: r < LOW), share_over=share(lambda r: r > HIGH), sure_under_ha=float(sure_under.sum() * J.cell ** 2 / 1e4), sure_over_ha=float(sure_over.sum() * J.cell ** 2 / 1e4),
-                under_stretches=sorted(J.stretches(sure_under), key=lambda s: -s['area_m2']), over_stretches=sorted(J.stretches(sure_over), key=lambda s: -s['area_m2']), log=log_notes, flow=flow,
+                under_stretches=sorted(J.stretches(sure_under), key=lambda s: -s['area_m2']), over_stretches=sorted(J.stretches(sure_over), key=lambda s: -s['area_m2']), log=log_notes, flow=flow, lane_gaps=lane_gaps, lanes=len(lanes),
                 runs_across=[J.runs[j]['k'] + 1 for j in range(len(J.runs)) if J.runs[j]['off_axis']])
 
 
@@ -296,6 +298,7 @@ def write_report(res, title, path):
           f'- Below {100 * LOW:.0f} % of the amount asked for: {100 * res["share_under"][1]:.1f} % of the area (90 % range {100 * res["share_under"][0]:.1f} to {100 * res["share_under"][2]:.1f} %).',
           f'- Above {100 * HIGH:.0f} %: {100 * res["share_over"][1]:.1f} % of the area (90 % range {100 * res["share_over"][0]:.1f} to {100 * res["share_over"][2]:.1f} %).',
           f'- Under-dosed whatever the unrecorded conditions (probability at least {SURE}): {res["sure_under_ha"]:.2f} ha in {len(res["under_stretches"])} stretches. Over-dosed likewise: {res["sure_over_ha"]:.2f} ha in {len(res["over_stretches"])} stretches.', '']
+    L += [f'- Between the lanes of runs {g["between_runs"][0]} and {g["between_runs"][1]}: {g["spacing_m"]:.0f} m, where the usual spacing is {g["usual_m"]:.0f} m. A strip was not flown, or is not part of the field; it is outside the treated area above and so is not counted as under-dosed.' for g in res['lane_gaps']] + ['']
     for name, st in (('under-dosed', res['under_stretches']), ('over-dosed', res['over_stretches'])):
         if st: L += [f'Largest stretches {name}:', '', '| run | from (m along it) | to (m) | area (m2) |', '|---|---|---|---|'] + [f'| {s["run"]} | {s["from_m"]:.0f} | {s["to_m"]:.0f} | {s["area_m2"]:.0f} |' for s in st[:12]] + ['']
     L += ['## What this report cannot say', '', '- Whether the spray model is right: on eight field passes its widths were within 30 % on five to seven (chapter 28c-R), and its sideways shift was too small.',

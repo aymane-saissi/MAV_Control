@@ -116,7 +116,7 @@ if __name__ == '__main__':
     out = dict(plan=PLAN)
     T, sh = at502b_sheet(); res = JR.run_job(T, VOL, BOUNDS, sh, PRIOR); X, side = JR.draw(res['sheet'], JR.DRAWS, 0); res['P'], res['side'] = JR.patterns(VOL, X, 1), side
     JR.write_report(res, 'Automatic report: Air Tractor 502B (2024), one recorded job', WR / 'chap34_report_at502b.md')
-    out['at502b'] = {k: res[k] for k in ('sheet', 'cut', 'widths_m', 'released_L', 'on_map_L', 'area_ha', 'share_under', 'share_over', 'sure_under_ha', 'sure_over_ha', 'under_stretches', 'over_stretches', 'log', 'runs_across')}
+    out['at502b'] = {k: res[k] for k in ('sheet', 'cut', 'widths_m', 'released_L', 'on_map_L', 'area_ha', 'share_under', 'share_over', 'sure_under_ha', 'sure_over_ha', 'under_stretches', 'over_stretches', 'log', 'runs_across', 'lane_gaps', 'lanes')}
     out['at502b']['flow_listed'] = [dict(window=m['window'], flags=m['flags']) for m in res['flow']['listed']]; out['at502b']['flow_windows'] = len(res['flow']['windows'])
     print('at502b: area %.1f ha, widths %s, under %s, over %s, sure under %.2f ha, sure over %.2f ha, flow listed %d of %d' % (res['area_ha'], np.round(res['widths_m'], 1), np.round(res['share_under'], 3), np.round(res['share_over'], 3), res['sure_under_ha'], res['sure_over_ha'], len(res['flow']['listed']), len(res['flow']['windows'])), flush=True)
     vol = np.array(res['on_map_L']) / res['released_L'] - 1; out['H1'] = dict(worst_pct=float(100 * np.abs(vol).max()))

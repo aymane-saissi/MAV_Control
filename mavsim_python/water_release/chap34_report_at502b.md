@@ -50,6 +50,8 @@ Treated area 93.4 ha (within half a lane spacing of a spray track). Pattern widt
 - Above 130 %: 6.8 % of the area (90 % range 3.2 to 13.9 %).
 - Under-dosed whatever the unrecorded conditions (probability at least 0.95): 1.05 ha in 46 stretches. Over-dosed likewise: 0.18 ha in 17 stretches.
 
+- Between the lanes of runs 1 and 61: 60 m, where the usual spacing is 20 m. A strip was not flown, or is not part of the field; it is outside the treated area above and so is not counted as under-dosed.
+
 Largest stretches under-dosed:
 
 | run | from (m along it) | to (m) | area (m2) |

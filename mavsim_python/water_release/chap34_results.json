@@ -546,6 +546,17 @@
    64,
    65
   ],
+  "lane_gaps": [
+   {
+    "between_runs": [
+     1,
+     61
+    ],
+    "spacing_m": 60.417246188853696,
+    "usual_m": 19.644838215400014
+   }
+  ],
+  "lanes": 37,
   "flow_listed": [
    {
     "window": 18,
