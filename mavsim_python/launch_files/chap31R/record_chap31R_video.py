@@ -128,8 +128,8 @@ rows = [('The same answer whether the cards come from the surrogate or the spray
         ('Nothing clearly worse; all four instruments as good as the best one', PS['W4_no_nonsense'], f"clearly worse: {len(C['W4']['clearly_worse'])} of 18 cases")]
 for k, (a, b, det) in enumerate(rows):
     y = 150 + 104 * k; v, col = ok(b); d.text((110, y), a, fill='white', font=F(23, True)); d.text((110, y + 38), det, fill=SOFT, font=F(16)); d.text((W - 110, y + 10), v, fill=col, font=F(22, True), anchor='ra')
-d.text((110, 600), f"Measuring the drop sizes cuts the error in drop size by {100 * B1['drop_size']['reduction']:.0f} % on the spray model.", fill=SOFT, font=F(19))
-d.text((110, 638), 'The track and the wind direction are still needed for another reason: only they can show', fill=SOFT, font=F(19)); d.text((110, 670), 'whether the model carries the spray sideways far enough. No estimate inside the model can.', fill=SOFT, font=F(19))
+d.text((110, 600), f"Measuring the drop sizes cuts the error in drop size by {100 * B1['drop_size']['reduction']:.0f} % on the spray model, and in the width elsewhere by {100 * RES['spray_model_world']['T2_width_elsewhere']['options']['drop_size']['reduction']:.0f} %.", fill=SOFT, font=F(19)); d.text((110, 630), 'Knowing the weight as well adds nothing to that.', fill=SOFT, font=F(19))
+d.text((110, 668), 'The track and the wind direction are still needed for another reason: only they can show', fill=SOFT, font=F(19)); d.text((110, 698), 'whether the model carries the spray sideways far enough. No estimate inside the model can.', fill=SOFT, font=F(19))
 d.text((110, 730), 'The verdicts of chapter 31 stand as recorded.', fill=SOFT, font=F(18))
 for _ in range(11 * FPS): ff.stdin.write(im.tobytes())
 ff.stdin.close(); ff.wait()
