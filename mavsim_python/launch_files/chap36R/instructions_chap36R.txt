@@ -1,0 +1,37 @@
+What it is
+  Chapter 36's whole-field results redone after a review: draws pooled
+  in batches of 40 until the numbers stop moving (or are shown not to);
+  the run-42 fault measured on the same ground against the flow asked
+  for; ground flown outside the fast model's speed range set aside; and
+  a field boundary, supplied or inferred by a stated rule
+  (tools/test_field_reliability_r.py; two options added to
+  water_release/job_report_h.py: field=, set_aside_speeds=).
+
+Run the demo
+  python launch_files/chap36R/mavsim_chap36R.py
+  At the top of the file: CASE, BATCHES, START_AT_S, REPLAY_SPEED,
+  FOLLOW_AIRCRAFT. The 2024 AT-502B replayed over the pooled map. Each
+  batch not already saved takes about half a minute; the terminal
+  prints the settled share as batches are added.
+
+Run the test (about 35 minutes on 4 cores; each batch is saved)
+  python tools/test_field_reliability_r.py
+  Plan, frozen beforehand: water_release/chap36R_plan.json
+  Five marks, four met. Not met: convergence; with nothing recorded the
+  settled share is 3.2 % at 640 draws and 1.8 % at 1,280. At 640 draws:
+  3 % with track and flow only (chapter 36 said 11 %), 4 % with wind,
+  16 % with wind and nozzle setup, 40 % with everything, 79 % with no
+  sideways error. Run 42: more under-dosed ground than with the flow
+  asked for in 1,280 of 1,280 draws, by 2,655 m2 (1,790 to 3,780).
+  AT-802: 24 ha of 97 flown outside the speed range and set aside.
+
+Limits
+  Simulation only. The conditions above "nothing recorded" are made up.
+
+Record the video
+  CHAP36R_CACHE=<where the batches are> xvfb-run -a python launch_files/chap36R/record_chap36R_video.py out.mp4
+  The result is chap36R_field_map_converged.mp4 at the top of the
+  repository.
+
+Report
+  water_release/chap36R_report.md

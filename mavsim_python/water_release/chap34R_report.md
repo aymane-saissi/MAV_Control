@@ -176,3 +176,10 @@ are an artefact of that simplification as much as a finding.
     python launch_files/chap34R/mavsim_chap34R.py
 
 Video: `chap34R_job_report_corrected.mp4` at the top of the repository.
+
+## Found in review (redone in chapter 36-R)
+
+The run-42 comparison here set 240 m around the fault against the 240 m
+before it, but the run ends at 694 m, so the first stretch was about
+214 m. Chapter 36-R measures the fault on the same ground against the
+flow asked for: 2,655 m² (1,790 to 3,780) in place of the 2,230 m² above.

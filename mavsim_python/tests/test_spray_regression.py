@@ -510,3 +510,18 @@ def test_settled_cells_need_nine_draws_in_ten_to_agree():
     R = np.ones((10, 1, 3)); R[:, 0, 0] = 0.5; R[:2, 0, 1] = 0.5; R[:, 0, 2] = [0.5] * 5 + [1.5] * 5
     f, settled, cls = FR.classes(dict(summary=dict(ratio=R), assessed=np.ones((1, 3), bool)))
     assert settled.tolist() == [[True, False, False]] and cls.tolist() == [[0, 3, 3]]
+
+
+# ---- chapter 36-R: a field boundary and speeds outside the family
+def test_a_supplied_boundary_counts_a_lane_left_out():
+    T = _one_lane(lanes=5); T['runs'] = [r for k, r in enumerate(T['runs']) if k != 2]; J = JR.Job(T, reach=60.0); before = J.treated.sum()
+    added = JH.apply_field(J, np.array([(0.0, -10.0), (900.0, -10.0), (900.0, 90.0), (0.0, 90.0)]))
+    assert added.sum() > 0 and abs(J.treated.sum() * J.cell ** 2 / (900.0 * 100.0) - 1) < 0.03 and np.all(J.target[added] > 0)
+    J2 = JR.Job(T, reach=60.0); assert JH.apply_field(J2, 'rule').sum() > 0 and J2.treated.sum() >= before
+
+
+def test_ground_flown_too_fast_is_found():
+    T = _one_lane(lanes=2); T['v'] = T['v'].copy(); a, b = T['runs'][1]; T['v'][a:b + 1] = 80.0; J = JR.Job(T, reach=60.0)
+    class Fam: bounds = [[0, 1]] * 2 + [[45.0, 75.0]] + [[0, 1]] * 10
+    bad = JH.outside_speed(J, Fam)
+    assert bad[J.lane_of == 1].all() and not bad[J.lane_of == 0].any()

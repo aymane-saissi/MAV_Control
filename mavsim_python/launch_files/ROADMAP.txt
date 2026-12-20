@@ -306,6 +306,19 @@ Next
     limits the map more than the missing records do.
     Report: water_release/chap36_report.md.
 
+36-R The field map with converged uncertainty (done)
+    After a review: chapter 36's settled shares came from one run of 40
+    draws and moved with the seed. Pooled to 640 draws: 3 % of the field
+    can be classed cell by cell from track and flow (not 11 %), 4 % with
+    wind, 16 % with wind and nozzle setup, 40 % with everything, 79 %
+    with no sideways error. Five marks, four met; not met: convergence
+    (with nothing recorded the share is still falling at 1,280 draws,
+    towards about 2 %). The run-42 fault measured on the same ground
+    against the flow asked for: more under-dosed in 1,280 of 1,280
+    draws, by 2,655 m2. Ground flown outside the model's speed range is
+    set aside (AT-802: a quarter of the job); a field boundary can be
+    supplied or inferred. Report: water_release/chap36R_report.md.
+
 28d Blind end-to-end validation (waiting for data)
     Needs matched flight, controller, weather and collector records with
     the collector measurements withheld until predictions are frozen.

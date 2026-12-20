@@ -62,6 +62,12 @@ def pooled(files):
     return dict(draws=n, settled=float(np.mean(top >= 0.90)), mean_agreement=float(np.mean(top)), settled_as=dict(under=float(np.mean(cls == 0)), as_asked=float(np.mean(cls == 1)), over=float(np.mean(cls == 2))))
 
 
+def pooled_map(files):
+    """each cell's class from pooled batches (0 under, 1 as asked, 2 over, 3 not settled), the treated cells and the settled share"""
+    Z = [np.load(f) for f in files]; ok = Z[0]['assessed']; n = sum(int(z['n']) for z in Z); u = sum(z['under'].astype(np.int64) for z in Z); o = sum(z['over'].astype(np.int64) for z in Z); m = n - u - o; top = np.maximum(np.maximum(u, o), m) / n
+    return np.where(top >= 0.90, np.argmax(np.stack([u, m, o]), 0), 3), ok, float(np.mean(top[ok] >= 0.90))
+
+
 def single(files):
     return [pooled([f])['settled'] for f in files]
 

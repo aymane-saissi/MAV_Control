@@ -145,3 +145,10 @@ def test_36_sideways_error_two_of_five():
                              F1_a_common_shift_moves_the_map_but_not_the_amounts=False, F2_recording_wind_and_nozzles_doubles_what_is_settled=True)
     assert r['part_A']['checks']['angle_needed_deg']['M-18B'] == 90.0 and r['part_A']['checks']['best'] == 'W'
 
+
+def test_36R_field_map_four_of_five_and_chapter_36_untouched():
+    r = J('chap36R_results.json')
+    assert r['pass'] == dict(S1_converged=False, S2_recording_wind_and_nozzles_doubles_what_is_settled=True, S3_run_42_on_the_same_ground=True, S4_unsupported_speeds_set_aside=True, S5_boundary=True)
+    assert r['run_42']['share_of_draws_with_more_under_dosed'] == 1.0 and r['ladder_mean_of_three_winds']['nothing'] < 0.05 < 0.35 < r['ladder_mean_of_three_winds']['everything']
+    assert sum(J('chap36_results.json')['pass'].values()) == 2
+

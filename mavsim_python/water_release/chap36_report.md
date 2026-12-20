@@ -18,6 +18,12 @@ a whole field. Plan: `chap36_plan.json`, fixed before any run.
 
 No cause is established here. There is no track and no wind at the cards.
 
+## Found in review (redone in chapter 36-R)
+
+The settled shares of part B (11 %, 17 %, 25 %) came from single runs of
+40 draws and move with the random seed. Pooled to 640 draws they are 3 %,
+4 % and 16 %; the 42 % and 80 % stand. See `chap36R_report.md`.
+
 ## Part A: the shift
 
 192 runs of the spray model (rotary atomizers, the settings of chapter 33):
