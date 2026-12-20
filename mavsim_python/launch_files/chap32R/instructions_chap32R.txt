@@ -1,0 +1,42 @@
+What it is
+  Chapter 32 rerun after a review. The methods are chapter 32's,
+  unchanged (water_release/flow_learning.py). What is new
+  (water_release/flow_learning_r.py): one to eight calibration runs all
+  scored on the same windows; a volume-matched version of every method;
+  calibration on nine different groups of three runs, scored on the same
+  last 25 windows; and the log with only every third row.
+
+Run the demo
+  python launch_files/chap32R/mavsim_chap32R.py
+  At the top of the file: METHOD, CALIBRATION_RUNS (1 to 8),
+  FIRST_CALIBRATION_WINDOW, VOLUME_MATCHED, REPLAY_SPEED,
+  FOLLOW_AIRCRAFT. The 2024 aircraft replayed in the 3D world from just
+  after its calibration runs. Right: flow asked for, reported, the other
+  aircraft's model unchanged (red) and the learned model (blue). The
+  terminal prints the error and volume over all later windows.
+  The replay track has 49 usable windows where the scored log has 53,
+  so its numbers differ a little from the report's.
+
+Run the test (about a minute)
+  python tools/test_flow_learning_r.py
+  Plan, frozen beforehand: water_release/chap32R_plan.json
+  Writes chap32R_results.json and chap32R_flow_learning.png.
+  Five marks, three met. Three runs are enough on consistent windows
+  (physical refit 8.64 % after three, 8.56 % after eight). Not met:
+  matching volume on the calibration runs leaves the +1.2 % excess,
+  which only appears after those runs; and over nine groups of
+  calibration runs a plain table (9.56 %) is ahead of the physical refit
+  (9.90 %), so chapter 32's advice to refit does not hold generally.
+  With every third row the refit is at 12.1 %.
+
+Limits
+  One flight of one aircraft; the flow channel is the recorder's own.
+  The verdicts of chapter 32 stand as recorded.
+
+Record the video
+  xvfb-run -a python launch_files/chap32R/record_chap32R_video.py out.mp4
+  The result is chap32R_flow_learning_rerun.mp4 at the top of the
+  repository.
+
+Report
+  water_release/chap32R_report.md

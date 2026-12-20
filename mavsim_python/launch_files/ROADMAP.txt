@@ -243,6 +243,17 @@ Next
     20 points larger. Chapter 31's verdicts stand.
     Report: water_release/chap31R_report.md.
 
+32-R Learning an aircraft's flow, rerun (done)
+    After a review: one to eight calibration runs scored on the same
+    windows, a volume-matched version of every method, nine different
+    groups of calibration runs, and a coarser log. Three of five marks.
+    Three runs are enough (8.64 % against 8.56 % after eight). Not met:
+    matching volume on the calibration runs leaves the +1.2 % excess,
+    which only appears after them; and over the nine groups a plain table
+    (9.56 %) is ahead of the physical refit (9.90 %), so chapter 32's
+    advice to refit does not hold generally. Chapter 32's verdicts stand.
+    Report: water_release/chap32R_report.md.
+
 28d Blind end-to-end validation (waiting for data)
     Needs matched flight, controller, weather and collector records with
     the collector measurements withheld until predictions are frozen.

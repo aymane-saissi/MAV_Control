@@ -111,3 +111,11 @@ def test_31R_measurements_three_of_four_and_chapter_31_untouched():
     for t in ('T1_drop_size', 'T2_width_elsewhere'):
         assert r['checks']['W1'][t]['best_surrogate_world'] == r['checks']['W1'][t]['best_spray_model_world'] == 'drop_size'
     assert J('chap31_results.json')['pass'] == dict(V1_holds_on_the_spray_model=False, V2_the_winner_is_clear=False, V3_no_nonsense=False)
+
+
+def test_32R_flow_learning_three_of_five_and_chapter_32_untouched():
+    r = J('chap32R_results.json')
+    assert r['pass'] == dict(G1_three_runs_are_enough=True, G2_volume_can_be_kept=False, G3_not_an_accident_of_the_first_three_runs=True, G4_no_method_beats_the_physical_refit=False, G5_coarser_still=True)
+    assert r['A_consistent_windows']['n_eval_windows'] == 45 and r['C_which_runs']['n_eval_windows'] == 25
+    assert J('chap32_results.json')['pass'] == dict(F1_learning_helps=False, F2_hybrid_beats_refit=False, F3_hybrid_no_worse_than_a_table=True, F4_volume_kept=False, F5_one_run_is_nearly_enough=True, F6_coarser_recording=True)
+

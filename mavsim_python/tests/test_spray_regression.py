@@ -375,3 +375,22 @@ def test_likelihood_averages_draws_and_sums_out_the_background():
     S = np.full((2, 1, 1, 1, 3), 1 / 3, np.float32); cards = np.array([2.0, 2.0, 2.0])
     one = WMR.likelihood([S], cards); two = WMR.likelihood([S, S], cards)
     assert one.shape == (2, 1, 1, 1, len(WMR.SIG)) and np.allclose(one, two, atol=1e-4)
+
+
+# ---- chapter 32-R: volume matching, volume by phase, thinning by any step
+from water_release import flow_learning_r as LR
+
+
+def test_volume_matching_makes_calibration_volume_exact_and_phases_add_up():
+    log, true = _toy_log(0.2); ws = LE.usable(log); wrong = lambda lg, w: 1.07 * FM.predict_window(lg, w, true)
+    vm, c = LR.volume_matched(log, ws[:3], wrong)
+    rep = sum(LR.volume(log, w, log['applied_L_min'][w['rows']]) for w in ws[:3]); pre = sum(LR.volume(log, w, vm(log, w)) for w in ws[:3])
+    assert abs(pre / rep - 1) < 1e-9 and abs(c - 1 / 1.07) < 0.005
+    ph, per = LR.volume_by_phase(log, ws[3:], wrong); tot = LE.score(log, ws[3:], wrong)['volume_total_pct']
+    assert abs(sum(ph.values()) - tot) < 0.05 and abs(tot - 7.0) < 0.5 and len(per) == len(ws) - 3
+
+
+def test_thinning_by_three_keeps_the_switch_rows():
+    log, _ = _toy_log(0.1); th = LR.thin(log, 3)
+    assert len(th['t']) < 0.45 * len(log['t']) and [w['events'] for w in FM.windows(th)] == [w['events'] for w in FM.windows(log)]
+    assert len(LR.thin(log, 2)['t']) == len(LE.thin(log)['t'])
