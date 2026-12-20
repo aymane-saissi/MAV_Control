@@ -127,6 +127,12 @@ if __name__ == '__main__':
     out['blind'] = blind(ch['shift_half_m'], ch['scatter']); bl = out['blind']; print('blind', {p: (v['same'], v['refused'], v['unsupported'], v['cards_inside'], v['cards']) for p, v in bl.items()}, flush=True)
     lo, hi = np.array(BOUNDS).T; rng = np.random.default_rng(5); Xs = lo + (hi - lo) * rng.random((300, len(lo))); Xs[:, JRR.HEADS] = rng.choice(TRAINED_HEADS[1:], 300); X2 = Xs.copy(); X2[:, JRR.SPEED] = np.clip(Xs[:, JRR.SPEED] + Xs[:, I['wind_speed_m_s']], lo[JRR.SPEED], hi[JRR.SPEED])
     w = lambda X: np.array([JR.w80(IR.with_tails(np.sort(q))) for q in VOL.predict(X)]); dw = w(X2) / w(Xs) - 1; out['speed_plus_wind_changes_w80'] = dict(median_pct=float(100 * np.median(dw)), p05_pct=float(100 * np.quantile(dw, 0.05)), p95_pct=float(100 * np.quantile(dw, 0.95)))
+    # added after the results, no mark: with a sideways shift no single cell is certain, so the fault on run 42 is also measured draw by draw
+    r42 = next(r for r in J.runs if r['k'] + 1 == 42); band = np.abs(r42['cross']) <= 25.0; zone = band & (r42['along'] >= 480) & (r42['along'] < 720); before = band & (r42['along'] >= 240) & (r42['along'] < 480)
+    area = lambda m: [float(np.sum(res['summary']['ratio'][d][r42['iw'][m], r42['iu'][m]] < JR.LOW) * J.cell ** 2) for d in range(len(res['maps']))]
+    az, ab = np.array(area(zone)), np.array(area(before)); q3 = lambda v: [float(x) for x in np.quantile(v, [0.05, 0.5, 0.95])]
+    out['run_42_draw_by_draw'] = dict(band_m=50.0, under_dosed_m2_at_the_fault=q3(az), under_dosed_m2_on_the_240_m_before=q3(ab), extra_m2=q3(az - ab), draws_with_more_at_the_fault=int(np.sum(az > ab)), draws=len(az))
+    print('run 42 draw by draw', out['run_42_draw_by_draw'], flush=True)
     heads_all = set(out['at502b']['heads_drawn']) | {h for v in bl.values() for h in v['heads_drawn']}
     out['checks'] = dict(R1_listed_on_not_assessed=len(on_na) + len(across_listed), R2_heads_drawn=sorted(heads_all), R2_trained=TRAINED_HEADS, R3_same=int(sum(ok3)), R4_ledger_worst_pct=float(np.abs(led).max()), R4_landed_rms=out['emulators']['landed_rms'], R4_left_rms=out['emulators']['left_rms'],
                          R4_cells_inside=h3['inside'] / h3['cells'], R5_cards_inside=n_in / n_c, R5_centres_inside=cen, R6_same_seals=bool(all(v['same'] for v in bl.values())), R6_refused=bool(all(v['refused'] for v in bl.values())), return_lanes_supported=bool(supported_back))
