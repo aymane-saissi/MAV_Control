@@ -31,19 +31,34 @@ def test_a_bad_file_is_refused_with_a_reason(text, word):
     with pytest.raises(engine.LogError, match=word): engine.read_log(text)
 
 
-def test_the_site_runs_the_sample_and_refuses_an_empty_form():
-    c = web.app.test_client(); assert c.get('/').status_code == 200 and c.get('/healthz').data == b'ok' and c.get('/sample.csv').data.startswith(b't,x,y')
-    assert 'error=' in c.post('/run', data={}).headers['Location']
-    where = c.post('/run', data=dict(sample='1', span='15.9')).headers['Location']
+def wait_for(c, where):
     for _ in range(90):
-        r = c.get(where)
-        if b'id="replay"' in r.data: break
+        d = c.get(where + '/data.json').get_json()
+        if d['state'] != 'running': return d
         time.sleep(1)
-    assert b'The sample job' in r.data and b'stood out' in r.data and c.get('/job/none').status_code == 404 and c.get(where + '/status').get_json() == dict(state='done')
-    assert b'id="replay"' in r.data and c.get('/static/replay.js').status_code == 200 and c.get('/static/vendor/three.module.min.js').status_code == 200
-    d = c.get(where + '/replay.json').get_json(); n = len(d['track']['p'])
-    assert n > 1000 and all(len(d['track'][k]) == n for k in ('u', 'w', 'on', 'v', 'asked', 'reported')) and d['track']['p'] == sorted(d['track']['p'])
-    assert set(d['maps']) == {'dose', 'under', 'agreement'} and d['laid'].startswith('data:image/png') and len(d['events']) == 1 and 0 < d['events'][0]['t'] < d['total_s']
+    raise AssertionError('the job never finished')
+
+
+def test_the_workspace_opens_on_the_sample_job():
+    c = web.app.test_client(); r = c.get('/')
+    assert r.status_code == 200 and b'id="app"' in r.data and b'SIMULATION' in r.data and c.get('/healthz').data == b'ok' and c.get('/sample.csv').data.startswith(b't,x,y')
+    for f in ('workspace.js', 'workspace.css', 'vendor/three.module.min.js', 'vendor/OrbitControls.js'): assert c.get('/static/' + f).status_code == 200, f
+    d = wait_for(c, '/job/sample'); t = d['replay']['track']; n = len(t['p'])
+    assert d['state'] == 'done' and d['sample'] and 'pictures' not in d and n > 1000 and all(len(t[k]) == n for k in ('u', 'w', 'on', 'v', 'run', 'asked', 'reported')) and t['p'] == sorted(t['p'])
+    assert set(d['replay']['maps']) == {'dose', 'under', 'agreement'} and d['replay']['laid'].startswith('data:image/png')
+    e, g = d['replay']['events'], d['replay']['gaps']
+    assert len(e) == 1 and e[0]['run'] == 15 and 0 < e[0]['t'] < d['replay']['total_s'] and e[0]['footprint']['extra_m2'][1] > 500 and len(g) == 1 and g[0]['u1'] > g[0]['u0']
+    rep = c.get('/job/sample/report'); assert rep.status_code == 200 and b'The sample job' in rep.data and b'stood out' in rep.data
+    assert c.get('/job/none').status_code == 404 and c.get('/job/none/data.json').status_code == 404
+
+
+def test_an_upload_gets_its_own_workspace_and_a_bad_one_is_sent_back_with_a_reason():
+    import io
+    c = web.app.test_client(); assert 'error=' in c.post('/run', data={}).headers['Location']
+    where = c.post('/run', data=dict(span='15.9', log=(io.BytesIO(SAMPLE.encode()), 'job.csv')), content_type='multipart/form-data').headers['Location']
+    assert '/job/' in where and c.get(where).status_code == 200; d = wait_for(c, where); assert d['state'] == 'done' and not d['sample'] and d['lanes'] == 23
+    bad = c.post('/run', data=dict(span='15.9', log=(io.BytesIO(b't,spray,x\n1,1,2\n'), 'bad.csv')), content_type='multipart/form-data').headers['Location']
+    d = wait_for(c, bad); assert d['state'] == 'error' and 'positions' in d['error']
 
 
 def test_the_replay_skips_what_is_missing_from_the_file_and_times_every_lane():

@@ -123,11 +123,21 @@ def replay(T, res, agree, flow):
     def colours(v, cmap, lo, hi):
         c = (255 * plt.get_cmap(cmap)(np.clip((np.nan_to_num(v) - lo) / (hi - lo), 0, 1))).astype(np.uint8); c[..., 3] = np.where(ok, 235, 0)
         return rgba_png(c)
-    events = [dict(t=float(np.interp(f['t_start'], t, play)), text=f"Flow fault on spray run {f['window']}: " + '; '.join(f['what'])) for f in (flow or {}).get('listed', [])]
+    events = []
+    for f in (flow or {}).get('listed', []):
+        k = int(np.searchsorted(t, f['t_start'])); end = k
+        while end < len(t) - 1 and on[end] == 1: end += 1
+        mid = (k + end) // 2; events.append(dict(t=float(play[k]), t_mid=float(play[mid]), u=float(u[mid]), w=float(w[mid]), run=f['window'], what=f['what'], footprint=f.get('footprint'), text=f"Flow fault on spray run {f['window']}: " + '; '.join(f['what'])))
+    run_of = np.zeros(len(t), int)
+    for j, r in enumerate(J.runs): run_of[r['rows']] = r['k'] + 1
+    gaps = []
+    for g in res['lane_gaps'][:10]:
+        ra, rb = (next(r for r in J.runs if r['k'] + 1 == k) for k in g['between_runs']); ua, ub = u[ra['rows']], u[rb['rows']]
+        gaps.append(dict(between_runs=g['between_runs'], spacing_m=g['spacing_m'], usual_m=g['usual_m'], w=float(0.5 * (ra['w_mean'] + rb['w_mean']) - J.w0), u0=float(max(ua.min(), ub.min())), u1=float(min(ua.max(), ub.max()))))
     r3 = lambda a: [round(float(x), 2) for x in a]
-    return dict(total_s=total, cell=J.cell, nu=J.nu, nw=J.nw, track=dict(p=r3(play[i]), u=r3(u[i]), w=r3(w[i]), on=[int(x) for x in on[i]], v=[round(float(x), 1) for x in T['v'][i]],
+    return dict(total_s=total, cell=J.cell, nu=J.nu, nw=J.nw, track=dict(p=r3(play[i]), u=r3(u[i]), w=r3(w[i]), on=[int(x) for x in on[i]], v=[round(float(x), 1) for x in T['v'][i]], run=[int(x) for x in run_of[i]],
                                                                        asked=[round(float(x)) for x in T['required'][i]] if has else None, reported=[round(float(x)) for x in T['applied'][i]] if has else None),
-                maps=dict(dose=colours(S['median'], 'RdYlGn', 0.4, 1.6), under=colours(S['p_under'], 'Reds', 0.0, 1.0), agreement=colours(agree, 'viridis', 1 / 3, 1.0)), laid=rgba_png(time_img), events=events, span=float(res['sheet']['wing_span_m'][0]))
+                maps=dict(dose=colours(S['median'], 'RdYlGn', 0.4, 1.6), under=colours(S['p_under'], 'Reds', 0.0, 1.0), agreement=colours(agree, 'viridis', 1 / 3, 1.0)), laid=rgba_png(time_img), events=events, gaps=gaps, usual_spacing_m=float(res['usual_spacing_m']), span=float(res['sheet']['wing_span_m'][0]))
 
 
 def run(T, span, known=None, count_gaps_as_field=False, wind_from_deg=None, wind_from_pm=20.0, seed=0):
