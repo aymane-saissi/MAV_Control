@@ -1,0 +1,41 @@
+What it is
+  Chapter 34's job report with six faults found in review corrected
+  (water_release/job_report_r.py; chapter 34's code is kept). Runs the
+  model does not cover are set aside; head counts are whole numbers; the
+  map is the dose of product with a ledger of where the liquid went;
+  card ranges allow for the sideways shift seen in the field; the blind
+  procedure is two separate programs.
+
+Run the demo
+  python launch_files/chap34R/mavsim_chap34R.py
+  At the top of the file: MAP ('median', 'range', 'p_under', 'p_over'),
+  START_AT_S, REPLAY_SPEED, FOLLOW_AIRCRAFT. As chapter 34's demo, with
+  the not-assessed ground in grey. Needs chap34R_results.json and
+  chap34R_shares.json (written by the checks below).
+
+Run the checks (about three minutes)
+  python tools/test_job_report_r.py
+  Plan, frozen beforehand: water_release/chap34R_plan.json
+  Six marks, all met: nothing listed on unsupported ground; whole head
+  counts; the spray model gives the same pattern with the wind from
+  behind (20 of 20); the ledger closes; 90 % of 194 field cards inside
+  ranges chosen on other passes (was 77 %); the predicting program gives
+  the same sealed files with no readings on disk.
+
+The blind procedure, by hand
+  python tools/predict_cards.py passes.csv stations.csv out_dir 15 0.55
+  prints the seals. Keep them apart from out_dir. Then
+  water_release/job_report.py: open_and_compare(file, readings, seal).
+
+What changed for the recorded job
+  No stretch is listed as over-dosed any more. The flow fault on run 42
+  stands (it is in the recorder); its footprint on the ground is quoted
+  as roughly 70 to 170 m of lane, place uncertain, not as 126 m.
+
+Record the video
+  xvfb-run -a python launch_files/chap34R/record_chap34R_video.py out.mp4
+  The result is chap34R_job_report_corrected.mp4 at the top of the
+  repository.
+
+Report
+  water_release/chap34R_report.md

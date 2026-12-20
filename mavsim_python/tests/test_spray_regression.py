@@ -439,3 +439,33 @@ def test_flow_faults_are_listed_on_a_clean_toy_log():
     assert not any(JR.flow_flags(JR.window_measures(log, w, predict)) for w in ws[3:])
     for kind in JR.FAULTS:
         assert JR.flow_flags(JR.window_measures(JR.inject(log, ws[4], kind), ws[4], predict)), kind
+
+
+# ---- chapter 34-R: the corrections
+from water_release import job_report_r as JRR
+
+
+def test_head_counts_are_drawn_from_trained_whole_numbers():
+    b = [[14.0, 18.5], [3000, 5000], [45, 70], [3.0, 5.0], [0.5, 5.0], [0, 15], [100, 300], [55, 95], [5, 16], [2.0, 4.5], [6.0, 14.0], [0.6, 0.9]]
+    X, _ = JRR.draw(JR.sheet(b), 300, 1)
+    assert set(X[:, JRR.HEADS]) == {6.0, 8.0, 10.0, 12.0, 14.0}
+    X, _ = JRR.draw(JR.sheet(b, heads=(10, 'stated')), 20, 1)
+    assert set(X[:, JRR.HEADS]) == {10.0}
+
+
+def test_runs_across_the_lanes_are_set_aside_with_the_ground_they_feed():
+    T = _one_lane(lanes=4); n = len(T['t']); y = np.arange(-40.0, 100.0, 24.0); m = len(y)                 # a fifth run flown across the far end of the lanes
+    T2 = {k: (np.concatenate((v, dict(t=1000 + 0.4 * np.arange(m), x=np.full(m, 880.0), y=y, v=np.full(m, 60.0), on=np.ones(m), applied=np.full(m, 300.0), required=np.full(m, 300.0))[k])) if isinstance(v, np.ndarray) else v) for k, v in T.items()}
+    T2['runs'] = T['runs'] + [(n, n + m - 1)]; J = JR.Job(T2, reach=JRR.REACH); P = [JR.IR.with_tails(np.linspace(-10.0, 10.0, 19))]
+    assert [r['off_axis'] for r in J.runs] == [False] * 4 + [True]
+    M = JRR.maps(J, P, [1.0]); MA = JRR.maps(J, P, [1.0], only=[4]); na = JRR.not_assessed(J, M, MA)
+    assert na.any() and na[J.lane_of == 4].all() and not na[:, : J.nu // 2].any()
+    assert abs(JRR.maps(J, P, [1.0], scale=[0.9]).sum() / M.sum() - 0.9) < 1e-5
+    c = lambda A: (A.sum(1) * np.arange(J.nw) * J.cell).sum() / A.sum(); A0 = JRR.maps(J, P, [1.0], only=[0]); A1 = JRR.maps(J, P, [1.0], shift=[12.0], only=[0])
+    assert abs((c(A1[0]) - c(A0[0])) - 12.0) < 0.5                         # a sideways shift moves the whole pattern by that much
+
+
+def test_card_positions_are_read_without_the_readings(tmp_path):
+    f = tmp_path / 's.csv'; f.write_text('pass_id,offset_m\nA,-3\nA,0\nA,3\n')
+    assert JRR.card_positions(f)['A'].tolist() == [-3.0, 0.0, 3.0]
+    with pytest.raises(KeyError): JRR.card_readings(f)

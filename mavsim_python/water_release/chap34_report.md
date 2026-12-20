@@ -18,6 +18,14 @@ Plan: `chap34_plan.json`, fixed before the code was run. Code:
 **Six checks, all met.** They are checks of the software. None is a test of
 the spray model against a measurement, and no standing verdict changes.
 
+## Found in review (corrected in chapter 34-R)
+
+Six faults: over-dosing listed on runs the model does not cover; head
+counts drawn as fractions; the return lanes' wind from behind never
+tested; all liquid placed on the ground; card ranges too narrow; card
+readings in memory before the predictions were sealed. The 126 m quoted
+below for run 42 is not a stable number. See `chap34R_report.md`.
+
 ## What the pipeline does
 
 - **Sheet of conditions.** Every input the surrogate needs, as a range,

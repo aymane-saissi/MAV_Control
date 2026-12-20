@@ -63,7 +63,7 @@ Assessed area 91.3 ha. Pattern width (W80) across the draws: 18 to 34 m.
 - Under-dosed whatever the unrecorded conditions (probability at least 0.95): 0.52 ha in 24 stretches. Over-dosed likewise: 0.00 ha in 0 stretches.
 - Between the lanes of runs 1 and 61: 60 m, where the usual spacing is 20 m. Not flown, or not part of the field.
 
-The flow failure on run 42 is in the recorder (window 30 above). Its footprint on the ground is model output: the stretch listed there is 0 to 171 m long depending on the modelling choices of chapters 34 and 34-R.
+The flow failure on run 42 is in the recorder (window 30 above). Its footprint on the ground is model output. Without the sideways shift a stretch of 126 to 171 m is listed there, depending on which head counts are drawn. With the shift no single cell is certain, so nothing is listed; but in 40 of 40 draws the 240 m around the fault hold more under-dosed ground than the 240 m before it, by 2232 m2 (1399 to 3454).
 
 Largest stretches under-dosed:
 

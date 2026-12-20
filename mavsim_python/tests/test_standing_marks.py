@@ -125,3 +125,10 @@ def test_34_job_report_six_of_six():
     assert all(r['pass'].values()) and len(r['pass']) == 6 and r['checks']['H6_unsupported'] == ['T510G_1']
     assert sum(v[2] == 'assumed' for v in r['at502b']['sheet'].values()) == 10
 
+
+def test_34R_job_report_six_of_six_and_chapter_34_untouched():
+    r = J('chap34R_results.json')
+    assert all(r['pass'].values()) and len(r['pass']) == 6 and r['checks']['R3_same'] == 20 and r['checks']['R1_listed_on_not_assessed'] == 0
+    assert not r['at502b']['over_stretches'] and [f['window'] for f in r['at502b']['flow_listed']] == [18, 30]
+    assert all(J('chap34_results.json')['pass'].values())
+

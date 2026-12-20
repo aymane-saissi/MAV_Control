@@ -267,6 +267,19 @@ Next
     allows, not what happened. It found one real flow failure, on the
     ground and in the flow. Report: water_release/chap34_report.md.
 
+34-R The job report corrected (done)
+    Six faults found in review, each corrected with a mark; all met.
+    Ground fed by runs the model does not cover is set aside; head counts
+    are whole numbers; the map is the dose of product with a ledger; the
+    spray model gives the same pattern with the wind from behind (20 of
+    20 pairs), which chapter 34 had assumed; card ranges with a sideways
+    allowance chosen on other passes hold 90 % of 194 field cards (was
+    77 %); predictions are made by a separate program that never sees a
+    reading. On the recorded job no over-dosing is listed any more; the
+    flow fault on run 42 stands, its footprint quoted as roughly 70 to
+    170 m of lane, not 126 m. Chapter 34's verdicts stand.
+    Report: water_release/chap34R_report.md.
+
 28d Blind end-to-end validation (waiting for data)
     Needs matched flight, controller, weather and collector records with
     the collector measurements withheld until predictions are frozen.

@@ -729,6 +729,26 @@
    }
   }
  ],
+ "run_42_draw_by_draw": {
+  "band_m": 50.0,
+  "under_dosed_m2_at_the_fault": [
+   3479.85,
+   4288.5,
+   5644.35
+  ],
+  "under_dosed_m2_on_the_240_m_before": [
+   795.15,
+   1984.5,
+   3266.9999999999995
+  ],
+  "extra_m2": [
+   1399.05,
+   2232.0,
+   3453.749999999999
+  ],
+  "draws_with_more_at_the_fault": 40,
+  "draws": 40
+ },
  "at502b": {
   "sheet": {
    "wing_span_m": [
@@ -1570,26 +1590,6 @@
   "median_pct": -1.7204230079371774,
   "p05_pct": -3.4120162476357354,
   "p95_pct": -0.35493053652521306
- },
- "run_42_draw_by_draw": {
-  "band_m": 50.0,
-  "under_dosed_m2_at_the_fault": [
-   3479.85,
-   4288.5,
-   5644.35
-  ],
-  "under_dosed_m2_on_the_240_m_before": [
-   795.15,
-   1984.5,
-   3266.9999999999995
-  ],
-  "extra_m2": [
-   1399.05,
-   2232.0,
-   3453.749999999999
-  ],
-  "draws_with_more_at_the_fault": 40,
-  "draws": 40
  },
  "checks": {
   "R1_listed_on_not_assessed": 0,
