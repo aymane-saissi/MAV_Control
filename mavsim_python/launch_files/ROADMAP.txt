@@ -254,6 +254,19 @@ Next
     advice to refit does not hold generally. Chapter 32's verdicts stand.
     Report: water_release/chap32R_report.md.
 
+34  From a flight log to a map with its uncertainty and a list of
+    discrepancies (done)
+    One run joining the log reader (28a), the flow table (32-R) and the
+    surrogate (33): a deposit map with a 90 % range in every cell, the
+    probability of under- and over-dosing, and a written list of what does
+    not add up; predictions at collectors sealed before readings are
+    opened. Six checks of the software, all met (volume kept; ranges hold
+    on 89 % of cells of 80 made-up jobs; a lane left out found 35 of 35;
+    flow faults found in 92 to 100 % of windows). On the recorded AT-502B
+    job ten of twelve inputs were not recorded: the map is what the model
+    allows, not what happened. It found one real flow failure, on the
+    ground and in the flow. Report: water_release/chap34_report.md.
+
 28d Blind end-to-end validation (waiting for data)
     Needs matched flight, controller, weather and collector records with
     the collector measurements withheld until predictions are frozen.

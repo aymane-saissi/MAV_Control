@@ -2650,7 +2650,7 @@
    ],
    "cards_inside": 17,
    "cards": 21,
-   "measured_centre_m": 3.2698650674662675,
+   "measured_centre_m": 4.7698650674662675,
    "centre_inside": true,
    "outside_stations": [
     -18.0,
@@ -2677,7 +2677,7 @@
    ],
    "cards_inside": 18,
    "cards": 25,
-   "measured_centre_m": 6.39705882352941,
+   "measured_centre_m": 7.89705882352941,
    "centre_inside": false,
    "outside_stations": [
     -15.0,
@@ -2707,7 +2707,7 @@
    ],
    "cards_inside": 16,
    "cards": 25,
-   "measured_centre_m": 12.110429447852763,
+   "measured_centre_m": 13.610429447852763,
    "centre_inside": false,
    "outside_stations": [
     -15.0,
@@ -2739,7 +2739,7 @@
    ],
    "cards_inside": 15,
    "cards": 30,
-   "measured_centre_m": 16.794392523364483,
+   "measured_centre_m": 18.294392523364486,
    "centre_inside": false,
    "outside_stations": [
     -9.0,
@@ -2790,7 +2790,7 @@
    ],
    "cards_inside": 19,
    "cards": 21,
-   "measured_centre_m": -0.46105919003115226,
+   "measured_centre_m": 1.0389408099688464,
    "centre_inside": true,
    "outside_stations": [
     -9.0,
@@ -2815,8 +2815,8 @@
    ],
    "cards_inside": 21,
    "cards": 24,
-   "measured_centre_m": 5.834883720930232,
-   "centre_inside": true,
+   "measured_centre_m": 7.334883720930234,
+   "centre_inside": false,
    "outside_stations": [
     -9.0,
     -6.0,
@@ -2841,7 +2841,7 @@
    ],
    "cards_inside": 19,
    "cards": 24,
-   "measured_centre_m": -8.790254237288133,
+   "measured_centre_m": -7.290254237288134,
    "centre_inside": false,
    "outside_stations": [
     -24.0,
@@ -2869,7 +2869,7 @@
    ],
    "cards_inside": 24,
    "cards": 24,
-   "measured_centre_m": -2.1342494714587743,
+   "measured_centre_m": -0.6342494714587726,
    "centre_inside": true,
    "outside_stations": []
   }

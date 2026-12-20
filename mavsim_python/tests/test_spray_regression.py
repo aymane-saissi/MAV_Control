@@ -126,7 +126,7 @@ def test_zero_command_shuts_the_flow_without_a_tail():
 
 # ---- chapter 27c: uneven clocks, the half-cell offset, recorder logs
 from water_release import flight_log as FL
-import csv
+import csv, json
 AGRI = Path(__file__).resolve().parents[1] / 'water_release' / 'agri' / 'chap28'
 
 
@@ -394,3 +394,48 @@ def test_thinning_by_three_keeps_the_switch_rows():
     log, _ = _toy_log(0.1); th = LR.thin(log, 3)
     assert len(th['t']) < 0.45 * len(log['t']) and [w['events'] for w in FM.windows(th)] == [w['events'] for w in FM.windows(log)]
     assert len(LR.thin(log, 2)['t']) == len(LE.thin(log)['t'])
+
+
+# ---- chapter 34: the job report
+from water_release import job_report as JR
+
+
+def _one_lane(speed=60.0, length=900.0, flow=300.0, spacing=20.0, lanes=1):
+    n = int(length / speed / 0.4) + 1; t, x, y, runs = [], [], [], []
+    for k in range(lanes):
+        s = np.arange(n) * speed * 0.4; runs.append((len(t), len(t) + n - 1)); t += list(k * 100.0 + np.arange(n) * 0.4); x += list(s if k % 2 == 0 else s[::-1]); y += [k * spacing] * n
+    m = len(t)
+    return dict(t=np.array(t), x=np.array(x), y=np.array(y), v=np.full(m, speed), on=np.ones(m), applied=np.full(m, flow), required=np.full(m, flow), runs=runs, width=spacing)
+
+
+def test_job_map_keeps_the_volume_and_mirrors_with_the_wind_side():
+    P = JR.IR.with_tails(np.linspace(-8.0, 14.0, 19)); J = JR.Job(_one_lane(lanes=3)); M = J.maps([P, P], [1.0, -1.0])
+    assert abs(M[0].sum() * J.cell ** 2 / J.released_L() - 1) < 2e-3 and abs(M[1].sum() / M[0].sum() - 1) < 1e-4
+    across = np.arange(J.nw) * J.cell; c0 = (M[0].sum(1) * across).sum() / M[0].sum(); c1 = (M[1].sum(1) * across).sum() / M[1].sum()
+    assert c0 - c1 > 3.0                                                     # the pattern leans the other way when the wind comes from the other side
+    assert abs(np.nanmedian(J.summary(M)['median'][J.lane_of == 1]) - 1.0) < 0.25
+
+
+def test_sheet_marks_what_is_assumed_and_cuts_what_is_unsupported():
+    b = [[14.0, 18.5], [3000, 5000], [45, 70], [3.0, 5.0], [0.5, 5.0], [0, 15], [100, 300], [55, 95], [5, 16], [2.0, 4.5], [6.0, 14.0], [0.6, 0.9]]
+    sh, cut = JR.clip(JR.sheet(b, temperature_C=(4.6, 'stated'), wing_span_m=(15.9, 'recorded')), b)
+    assert [c['input'] for c in cut] == ['temperature_C'] and sh['temperature_C'][:2] == [5.0, 5.0] and sh['mass_kg'][2] == 'assumed'
+    X, side = JR.draw(sh, 200, 0)
+    assert set(side) == {-1.0, 1.0} and X[:, JR.ANGLE].min() >= 0 and X[:, JR.ANGLE].max() <= 15
+
+
+def test_sealed_predictions_refuse_a_changed_file(tmp_path):
+    pred = dict(stations=[-3.0, 0.0, 3.0], share_p05=[0.1, 0.2, 0.1], share_median=[0.3, 0.4, 0.3], share_p95=[0.5, 0.6, 0.5], centre_m=[-1.0, 0.0, 1.0], w80_m=[4.0, 5.0, 6.0])
+    seal = JR.seal(pred, tmp_path / 'p.json'); r = JR.open_and_compare(tmp_path / 'p.json', [3.0, 4.0, 3.0], seal)
+    assert r['cards_inside'] == 3 and r['centre_inside']
+    d = json.load(open(tmp_path / 'p.json')); d['predictions']['share_p95'][0] = 0.9; json.dump(d, open(tmp_path / 'q.json', 'w'))
+    for path, s in ((tmp_path / 'q.json', seal), (tmp_path / 'p.json', 'f' * 64)):
+        try: JR.open_and_compare(path, [3.0, 4.0, 3.0], s); raise AssertionError('accepted')
+        except ValueError: pass
+
+
+def test_flow_faults_are_listed_on_a_clean_toy_log():
+    log, true = _toy_log(0.1); predict, ws = JR.flow_table(log, true)
+    assert not any(JR.flow_flags(JR.window_measures(log, w, predict)) for w in ws[3:])
+    for kind in JR.FAULTS:
+        assert JR.flow_flags(JR.window_measures(JR.inject(log, ws[4], kind), ws[4], predict)), kind

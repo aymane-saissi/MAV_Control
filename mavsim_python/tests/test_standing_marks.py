@@ -119,3 +119,9 @@ def test_32R_flow_learning_three_of_five_and_chapter_32_untouched():
     assert r['A_consistent_windows']['n_eval_windows'] == 45 and r['C_which_runs']['n_eval_windows'] == 25
     assert J('chap32_results.json')['pass'] == dict(F1_learning_helps=False, F2_hybrid_beats_refit=False, F3_hybrid_no_worse_than_a_table=True, F4_volume_kept=False, F5_one_run_is_nearly_enough=True, F6_coarser_recording=True)
 
+
+def test_34_job_report_six_of_six():
+    r = J('chap34_results.json')
+    assert all(r['pass'].values()) and len(r['pass']) == 6 and r['checks']['H6_unsupported'] == ['T510G_1']
+    assert sum(v[2] == 'assumed' for v in r['at502b']['sheet'].values()) == 10
+

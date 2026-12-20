@@ -15,7 +15,7 @@ uncertainty and a written list of discrepancies.
 The surrogate copies the spray model, faults included; nothing here is a
 measurement of what reached the ground.
 """
-import json, hashlib
+import json, hashlib, warnings
 import numpy as np
 from . import surrogate as SG, flight_log as FL, flow_model as FM, flow_learning as LE, infer_inputs_r as IR
 
@@ -141,7 +141,8 @@ class Job:
         """per cell: the ratio of deposit to the amount asked for (median, 5 %, 95 %) and the probability of under- and over-dosing; nan outside the treated area"""
         with np.errstate(divide='ignore', invalid='ignore'):
             R = np.where(self.treated[None], M / self.target[None], np.nan)
-        q = np.nanquantile(R, [0.05, 0.5, 0.95], axis=0)
+        with warnings.catch_warnings():
+            warnings.simplefilter('ignore', RuntimeWarning); q = np.nanquantile(R, [0.05, 0.5, 0.95], axis=0)       # cells outside the treated area are all nan
         return dict(p05=q[0], median=q[1], p95=q[2], p_under=np.where(self.treated, np.mean(R < LOW, axis=0), np.nan), p_over=np.where(self.treated, np.mean(R > HIGH, axis=0), np.nan), ratio=R)
 
     def lanes(self, tol=6.0):
@@ -251,8 +252,9 @@ def open_and_compare(path, readings, seal_given):
     """compare card readings with sealed predictions. Refuses if the file is missing, or does not match its own seal or the seal noted when it was written."""
     d = json.load(open(path)); pred = d['predictions']
     if digest(pred) != d['sealed'] or d['sealed'] != seal_given: raise ValueError('the sealed predictions have been changed since they were sealed')
-    r = np.asarray(readings, float); share = r / r.sum(); st = np.asarray(pred['stations']); cum = np.cumsum(share) / share.sum()
-    centre = float(np.interp(0.5, cum, st)); inside = (share >= np.array(pred['share_p05'])) & (share <= np.array(pred['share_p95']))
+    r = np.asarray(readings, float); share = r / r.sum(); st = np.asarray(pred['stations']); mid = 0.5 * (st[1:] + st[:-1])
+    edges = np.concatenate(([st[0] - (mid[0] - st[0])], mid, [st[-1] + (st[-1] - mid[-1])])); cum = np.concatenate(([0.0], np.cumsum(share)))      # running total at the edges between cards
+    centre = float(np.interp(0.5, cum, edges)); inside = (share >= np.array(pred['share_p05'])) & (share <= np.array(pred['share_p95']))
     return dict(cards_inside=int(inside.sum()), cards=len(r), measured_centre_m=centre, centre_inside=bool(pred['centre_m'][0] <= centre <= pred['centre_m'][2]), outside_stations=[float(s) for s in st[~inside]])
 
 

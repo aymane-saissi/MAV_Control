@@ -1,0 +1,41 @@
+What it is
+  One run from a flight log to a deposit map with its uncertainty and a
+  written list of discrepancies (water_release/job_report.py). It joins
+  the log reader of 28a, the flow table of 32-R and the surrogate of 33,
+  and adds the procedure for a blind test: predictions at the collectors
+  sealed before the readings are opened. It tests the software, not the
+  spray model.
+
+Run the demo
+  python launch_files/chap34/mavsim_chap34.py
+  At the top of the file: MAP ('median', 'range', 'p_under', 'p_over'),
+  START_AT_S, REPLAY_SPEED, FOLLOW_AIRCRAFT. The 2024 AT-502B replayed in
+  the 3D world; the map appears on the ground as each lane is flown; the
+  terminal prints each discrepancy as the replay reaches it. Building the
+  map takes a few seconds. START_AT_S = 2700 starts just before the flow
+  fault on run 42.
+
+Run the checks (about two minutes)
+  python tools/test_job_report.py
+  Plan, frozen beforehand: water_release/chap34_plan.json
+  Writes chap34_results.json, chap34_job_report.png, the automatic
+  report chap34_report_at502b.md and the sealed card predictions in
+  water_release/chap34_sealed/.
+  Six checks, all met: volume kept to 0.02 %; a single pass reproduces
+  the surrogate's width to 2.5 %; on 80 made-up jobs the 90 % ranges
+  hold the spray model's truth on 89 % of cells; a lane left out is
+  found 35 times of 35; four kinds of flow fault are found in 92 to
+  100 % of windows with 4 % listed as recorded; a changed or missing
+  sealed file is refused.
+
+Limits
+  For the recorded job ten of twelve inputs were not recorded, so its
+  map is what the surrogate supports, not what happened. No field
+  measurement is used anywhere in this chapter.
+
+Record the video
+  xvfb-run -a python launch_files/chap34/record_chap34_video.py out.mp4
+  The result is chap34_job_report.mp4 at the top of the repository.
+
+Report
+  water_release/chap34_report.md
