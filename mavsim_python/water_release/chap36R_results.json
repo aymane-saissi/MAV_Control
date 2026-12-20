@@ -1,0 +1,597 @@
+{
+ "plan": {
+  "title": "Chapter 36-R: the field map of chapter 36 with converged uncertainty, equal comparison lengths, unsupported speeds set aside and a field boundary",
+  "written": "before any of the new runs. Known beforehand: the reviewer's figures (with 800 draws pooled, 1.7 % of cells settled with the existing log and 18.5 % with wind and nozzles; the run-42 anomaly in 200 of 200 simulations, median 2,502 m2 against the requested flow on the same ground), and my own check of them (five runs of 40 draws gave 3 to 17 % settled; the same 200 draws pooled, 2.8 %).",
+  "why": "A review of chapter 36 found that its settled shares (11 %, 25 %, 42 %, 80 %) came from single runs of 40 draws and move with the random seed, falling as draws are pooled; and that the run-42 comparison in 34-R and 35 set 240 m against about 214 m, because the run ends at 694 m. It also asked that rows flown outside the fast model's speed range be set aside and that a real field boundary be handled. The verdicts of chapters 34-R, 35 and 36 stand; this chapter does not replace them.",
+  "corrections": {
+   "1_convergence": "every map is built from batches of 40 draws with different seeds, pooled. A cell is settled if at least 90 % of all pooled draws put it in one class. The settled share is followed as the pool grows from 40 to 1,280 draws for two cases (nothing recorded; wind and nozzle setup recorded, wind 3 m/s at 45 degrees), and every case of chapter 36's table is redone with 640 draws. Also reported, because it does not depend on a threshold: the mean over cells of the share of draws in the cell's commonest class.",
+   "2_run_42": "the fault is measured on the same ground against the same flight with the flow asked for: for each draw the map is made twice, with the flow the recorder reports on run 42 and with the flow that was asked for on run 42, everything else identical; the difference in under-dosed area within 25 m of the run, over its whole length, is the footprint. 1,280 draws.",
+   "3_speeds": "cells whose own lane was flown, at that point, outside the fast model's speed range are 'not assessed' and left out of totals and lists. Applied to the AT-802 job (163 such rows).",
+   "4_boundary": "two ways to say what the field is, besides 'within half a lane spacing of a spray track'. A supplied boundary (a polygon in the track's coordinates). Or, when none is supplied, a stated rule: ground between neighbouring lanes is field if the lanes are no more than three usual spacings apart there. Ground inside the field that no lane covers is asked the job's usual dose and counted. The logs hold no boundary, so for the recorded AT-502B job only the rule can be applied; whether its 40 m strip is field or a track is not known, and both answers are reported."
+  },
+  "pass_marks": {
+   "S1_converged": "for both cases followed, the settled share with 640 draws and with 1,280 draws differ by less than 1 point.",
+   "S2_recording_wind_and_nozzles_doubles_what_is_settled": "chapter 36's mark F2 again with 640 draws: the mean over the three made-up winds with wind and nozzle setup recorded is at least twice the share with nothing recorded.",
+   "S3_run_42_on_the_same_ground": "in at least 95 % of 1,280 draws the under-dosed area near run 42 is larger with the recorded flow than with the flow asked for.",
+   "S4_unsupported_speeds_set_aside": "on the AT-802 job no assessed cell belongs to a stretch flown outside the speed range, and the totals are for the assessed area.",
+   "S5_boundary": "on a made-up job of eight lanes with one lane left out and a rectangle supplied as boundary, the field's area is the rectangle's within 2 % and the missing lane is counted as under-dosed; on the AT-502B job the rule adds the unflown strip to the field."
+  },
+  "reported_without_a_mark": "chapter 36's whole table at 640 draws, with the spread between batches of 40; mark F1 of chapter 36 again at 640 draws; the AT-502B's under-dosed share with the strip counted as field and not; how many draws a statement at the 90 % level needs.",
+  "expectation_recorded_beforehand": "S1: met; the share falls quickly at first and I expect it flat to within half a point beyond 640 draws. Nothing recorded: about 2 %. Wind and nozzles: 15 to 20 %. Everything: about 30 %. Everything and no sideways allowance: 70 to 75 %, so the conclusion of chapter 36 about the sideways error stands with smaller numbers. S2: met by a wide margin as a ratio, because the first number is near zero; that makes the ratio a poor measure and the difference in points the better one. S3: met, above 99 %, median about 2,500 m2. S4 and S5: met. Counting the strip as field will raise the AT-502B's under-dosed share by about 4 points."
+ },
+ "convergence": {
+  "nothing": {
+   "40": {
+    "draws": 40,
+    "settled": 0.15420326706734475,
+    "mean_agreement": 0.7763664952226846,
+    "settled_as": {
+     "under": 0.0072430266605023885,
+     "as_asked": 0.14696024040684236,
+     "over": 0.0
+    }
+   },
+   "80": {
+    "draws": 80,
+    "settled": 0.05309947603636924,
+    "mean_agreement": 0.7529392288873479,
+    "settled_as": {
+     "under": 0.006616967175219602,
+     "as_asked": 0.046482508861149636,
+     "over": 0.0
+    }
+   },
+   "160": {
+    "draws": 160,
+    "settled": 0.015728540607181384,
+    "mean_agreement": 0.7438971239790415,
+    "settled_as": {
+     "under": 0.006520650331329943,
+     "as_asked": 0.00920789027585144,
+     "over": 0.0
+    }
+   },
+   "320": {
+    "draws": 320,
+    "settled": 0.04922753891200493,
+    "mean_agreement": 0.7648249381164279,
+    "settled_as": {
+     "under": 0.006713284019109262,
+     "as_asked": 0.04251425489289567,
+     "over": 0.0
+    }
+   },
+   "640": {
+    "draws": 640,
+    "settled": 0.031505239636307594,
+    "mean_agreement": 0.7578244643579519,
+    "settled_as": {
+     "under": 0.0066458622283865005,
+     "as_asked": 0.024859377407921098,
+     "over": 0.0
+    }
+   },
+   "1280": {
+    "draws": 1280,
+    "settled": 0.017751194328864232,
+    "mean_agreement": 0.7537887284009477,
+    "settled_as": {
+     "under": 0.006771074125443057,
+     "as_asked": 0.010980120203421173,
+     "over": 0.0
+    }
+   }
+  },
+  "truth1_level2": {
+   "40": {
+    "draws": 40,
+    "settled": 0.12998921251348436,
+    "mean_agreement": 0.7631359319617816,
+    "settled_as": {
+     "under": 0.007743874248728618,
+     "as_asked": 0.12204307289258745,
+     "over": 0.0002022653721682848
+    }
+   },
+   "80": {
+    "draws": 80,
+    "settled": 0.1170249653259362,
+    "mean_agreement": 0.7629892895669595,
+    "settled_as": {
+     "under": 0.0072526583448913546,
+     "as_asked": 0.10970488519032208,
+     "over": 6.742179072276159e-05
+    }
+   },
+   "160": {
+    "draws": 160,
+    "settled": 0.10609300354445986,
+    "mean_agreement": 0.7604405652835569,
+    "settled_as": {
+     "under": 0.00735860687316998,
+     "as_asked": 0.09872476498690091,
+     "over": 9.631684388965943e-06
+    }
+   },
+   "320": {
+    "draws": 320,
+    "settled": 0.09794459855139467,
+    "mean_agreement": 0.7561098890911542,
+    "settled_as": {
+     "under": 0.007146709816612729,
+     "as_asked": 0.09079788873478194,
+     "over": 0.0
+    }
+   },
+   "640": {
+    "draws": 640,
+    "settled": 0.11885498535983972,
+    "mean_agreement": 0.7609699015882647,
+    "settled_as": {
+     "under": 0.0070985513946679,
+     "as_asked": 0.11175643396517183,
+     "over": 0.0
+    }
+   },
+   "1280": {
+    "draws": 1280,
+    "settled": 0.10969525350593312,
+    "mean_agreement": 0.7609132853434659,
+    "settled_as": {
+     "under": 0.0072526583448913546,
+     "as_asked": 0.10244259516104176,
+     "over": 0.0
+    }
+   }
+  }
+ },
+ "at_640_draws": {
+  "nothing": {
+   "draws": 640,
+   "settled": 0.031505239636307594,
+   "mean_agreement": 0.7578244643579519,
+   "settled_as": {
+    "under": 0.0066458622283865005,
+    "as_asked": 0.024859377407921098,
+    "over": 0.0
+   },
+   "single_batches": {
+    "lowest": 0.01825204191709046,
+    "median": 0.13980871474803513,
+    "highest": 0.2869278779472954
+   },
+   "share_under": [
+    0.09551115349052243,
+    0.19746879334257975,
+    0.3574303629218677
+   ],
+   "share_over": [
+    0.005432269995376791,
+    0.025451725997842505,
+    0.20809157805517023
+   ]
+  },
+  "nothing_no_allowance": {
+   "draws": 640,
+   "settled": 0.1680728925874557,
+   "mean_agreement": 0.7936507786012869,
+   "settled_as": {
+    "under": 0.011461704422869472,
+    "as_asked": 0.1548100631838496,
+    "over": 0.0018011249807366313
+   },
+   "single_batches": {
+    "lowest": 0.1304611650485437,
+    "median": 0.27794633225458465,
+    "highest": 0.45500077053475113
+   },
+   "share_under": [
+    0.06923543689320388,
+    0.16478367236862382,
+    0.32807250732008014
+   ],
+   "share_over": [
+    0.006225920789027585,
+    0.025297619047619048,
+    0.2428340268146092
+   ]
+  },
+  "truth0_level1": {
+   "draws": 640,
+   "settled": 0.040453074433656956,
+   "mean_agreement": 0.7655903259361997,
+   "settled_as": {
+    "under": 0.0072333949761134225,
+    "as_asked": 0.03321967945754353,
+    "over": 0.0
+   },
+   "single_batches": {
+    "lowest": 0.049092695330559405,
+    "median": 0.15886981815379875,
+    "highest": 0.28581060255817536
+   },
+   "share_under": [
+    0.08145515487748498,
+    0.16703267067344738,
+    0.366802473416551
+   ],
+   "share_over": [
+    0.007783845738942826,
+    0.03093215441516412,
+    0.25387627138233915
+   ]
+  },
+  "truth0_level2": {
+   "draws": 640,
+   "settled": 0.15127523501309909,
+   "mean_agreement": 0.7836907290221914,
+   "settled_as": {
+    "under": 0.0070985513946679,
+    "as_asked": 0.14415742024965325,
+    "over": 1.9263368777931886e-05
+   },
+   "single_batches": {
+    "lowest": 0.1389081522576668,
+    "median": 0.21457948065957777,
+    "highest": 0.41187008784096163
+   },
+   "share_under": [
+    0.07942094313453536,
+    0.1698499383572199,
+    0.34070686931730615
+   ],
+   "share_over": [
+    0.010988307135151795,
+    0.029766720604099246,
+    0.16651593080597935
+   ]
+  },
+  "truth0_level3": {
+   "draws": 640,
+   "settled": 0.46846586531052553,
+   "mean_agreement": 0.8424914398404993,
+   "settled_as": {
+    "under": 0.007348975188781014,
+    "as_asked": 0.46104946833102173,
+    "over": 6.742179072276159e-05
+   },
+   "single_batches": {
+    "lowest": 0.4715768993681615,
+    "median": 0.5003033980582524,
+    "highest": 0.5530513176144244
+   },
+   "share_under": [
+    0.07952352057327786,
+    0.14767298505162582,
+    0.21451976421636615
+   ],
+   "share_over": [
+    0.016123921251348435,
+    0.02533614578517491,
+    0.04605630682693786
+   ]
+  },
+  "truth0_level3_no_allowance": {
+   "draws": 640,
+   "settled": 0.807135151795346,
+   "mean_agreement": 0.9343999219833564,
+   "settled_as": {
+    "under": 0.026862767760826013,
+    "as_asked": 0.7741370010787486,
+    "over": 0.006135382955771305
+   },
+   "single_batches": {
+    "lowest": 0.7965788257050394,
+    "median": 0.8115464632454924,
+    "highest": 0.8463938973647711
+   },
+   "share_under": [
+    0.061624479889042995,
+    0.08352596702111265,
+    0.12112950762829403
+   ],
+   "share_over": [
+    0.01678754430574819,
+    0.025018300200339037,
+    0.046039451379257204
+   ]
+  },
+  "truth1_level1": {
+   "draws": 640,
+   "settled": 0.031967560486977964,
+   "mean_agreement": 0.7458325206599631,
+   "settled_as": {
+    "under": 0.007262290029280321,
+    "as_asked": 0.02470527045769764,
+    "over": 0.0
+   },
+   "single_batches": {
+    "lowest": 0.04792726151949453,
+    "median": 0.12098840345199569,
+    "highest": 0.2662293881954076
+   },
+   "share_under": [
+    0.10012954615503158,
+    0.21754603945137924,
+    0.36417254199414373
+   ],
+   "share_over": [
+    0.006027026506395439,
+    0.02445484666358453,
+    0.23055170288179996
+   ]
+  },
+  "truth1_level2": {
+   "draws": 640,
+   "settled": 0.11885498535983972,
+   "mean_agreement": 0.7609699015882647,
+   "settled_as": {
+    "under": 0.0070985513946679,
+    "as_asked": 0.11175643396517183,
+    "over": 0.0
+   },
+   "single_batches": {
+    "lowest": 0.12998921251348436,
+    "median": 0.18425412236091848,
+    "highest": 0.24812182154415163
+   },
+   "share_under": [
+    0.10328970180305132,
+    0.20606507165973187,
+    0.3308478771767607
+   ],
+   "share_over": [
+    0.010727770072430268,
+    0.02820157189089228,
+    0.1511143858838033
+   ]
+  },
+  "truth1_level3": {
+   "draws": 640,
+   "settled": 0.3358857296964093,
+   "mean_agreement": 0.8124835358394977,
+   "settled_as": {
+    "under": 0.00731044845122515,
+    "as_asked": 0.3285656495607952,
+    "over": 9.631684388965943e-06
+   },
+   "single_batches": {
+    "lowest": 0.3499190938511327,
+    "median": 0.3767288873478194,
+    "highest": 0.4714998458930498
+   },
+   "share_under": [
+    0.09846856218215443,
+    0.1926481353059023,
+    0.254098281707505
+   ],
+   "share_over": [
+    0.013926934042225303,
+    0.02120415318230852,
+    0.048208988287871776
+   ]
+  },
+  "truth1_level3_no_allowance": {
+   "draws": 640,
+   "settled": 0.7858876560332871,
+   "mean_agreement": 0.9280664724678303,
+   "settled_as": {
+    "under": 0.05805016181229773,
+    "as_asked": 0.7215865310525504,
+    "over": 0.0062509631684388965
+   },
+   "single_batches": {
+    "lowest": 0.7698123747881029,
+    "median": 0.79554823547542,
+    "highest": 0.8166705193404222
+   },
+   "share_under": [
+    0.08641065649560795,
+    0.12948354908306364,
+    0.18427097780859916
+   ],
+   "share_over": [
+    0.014300161812297735,
+    0.022201032516566497,
+    0.0591448027431037
+   ]
+  },
+  "truth2_level1": {
+   "draws": 640,
+   "settled": 0.059494914470642625,
+   "mean_agreement": 0.7640161023703577,
+   "settled_as": {
+    "under": 0.008437355524734165,
+    "as_asked": 0.05105755894590846,
+    "over": 0.0
+   },
+   "single_batches": {
+    "lowest": 0.07747726922484204,
+    "median": 0.14751406225920788,
+    "highest": 0.26451494837417167
+   },
+   "share_under": [
+    0.11017154029896749,
+    0.22685506241331482,
+    0.3979036638927415
+   ],
+   "share_over": [
+    0.003937432578209278,
+    0.014206734473724766,
+    0.18089748035136377
+   ]
+  },
+  "truth2_level2": {
+   "draws": 640,
+   "settled": 0.2210086299892125,
+   "mean_agreement": 0.7963044581455155,
+   "settled_as": {
+    "under": 0.008446987209123132,
+    "as_asked": 0.21256164278008938,
+    "over": 0.0
+   },
+   "single_batches": {
+    "lowest": 0.16885305902296194,
+    "median": 0.26070080135614115,
+    "highest": 0.44381838495916165
+   },
+   "share_under": [
+    0.10357335490830637,
+    0.20377273077515795,
+    0.2886071621205115
+   ],
+   "share_over": [
+    0.007704384342733858,
+    0.017910117121282168,
+    0.15286542610571735
+   ]
+  },
+  "truth2_level3": {
+   "draws": 640,
+   "settled": 0.4113692402527354,
+   "mean_agreement": 0.8360360291213976,
+   "settled_as": {
+    "under": 0.012318924333487441,
+    "as_asked": 0.39905031591924794,
+    "over": 0.0
+   },
+   "single_batches": {
+    "lowest": 0.4087686854677146,
+    "median": 0.45279511480967793,
+    "highest": 0.4924776544922176
+   },
+   "share_under": [
+    0.10521844660194175,
+    0.19737729234088458,
+    0.2451875288950531
+   ],
+   "share_over": [
+    0.00894494529203267,
+    0.015868200030821393,
+    0.029809581599630135
+   ]
+  },
+  "truth2_level3_no_allowance": {
+   "draws": 640,
+   "settled": 0.7776333025119433,
+   "mean_agreement": 0.9268429927088149,
+   "settled_as": {
+    "under": 0.10161427030359069,
+    "as_asked": 0.669970334412082,
+    "over": 0.0060486977962706115
+   },
+   "single_batches": {
+    "lowest": 0.7736072584373556,
+    "median": 0.7873661195869934,
+    "highest": 0.803725535521652
+   },
+   "share_under": [
+    0.16337022268454307,
+    0.19162717676067192,
+    0.2247129758052088
+   ],
+   "share_over": [
+    0.011259439050701186,
+    0.016946948682385575,
+    0.031239886731391563
+   ]
+  }
+ },
+ "ladder_mean_of_three_winds": {
+  "nothing": 0.031505239636307594,
+  "wind": 0.04397184979709251,
+  "wind_and_nozzles": 0.1637129501207171,
+  "everything": 0.4052402784198901,
+  "everything_no_allowance": 0.7902187034468589
+ },
+ "run_42": {
+  "draws": 1280,
+  "share_of_draws_with_more_under_dosed": 1.0,
+  "extra_m2": [
+   1791.0,
+   2655.0,
+   3780.0
+  ],
+  "with_the_recorded_flow_m2": [
+   5093.55,
+   8455.5,
+   13790.249999999998
+  ],
+  "with_the_flow_asked_for_m2": [
+   2024.1000000000001,
+   5760.0,
+   11547.9
+  ]
+ },
+ "boundary": {
+  "at802": {
+   "not_assessed_ha": 23.8016,
+   "assessed_ha": 73.2224,
+   "assessed_cells_outside_speed_range": 0,
+   "share_under": [
+    0.09413075780089153,
+    0.25456690848702035,
+    0.3686478454680535
+   ],
+   "share_over": [
+    0.005309850537540425,
+    0.08670570754304693,
+    0.3286994143868542
+   ],
+   "rows_outside": 163
+  },
+  "made_up": {
+   "polygon_ha": 24.0,
+   "field_ha": 23.85,
+   "missing_lane_cells_under_dosed_at_the_median": 1.0,
+   "added_ha": 3.3156
+  },
+  "at502b_rule": {
+   "field_ha_tracks_only": 93.4416,
+   "field_ha_with_the_rule": 108.4563,
+   "added_ha": 15.0147,
+   "share_under_tracks_only": [
+    0.1056427222992757,
+    0.19252292340884575,
+    0.31002706503313293
+   ],
+   "share_under_with_the_rule": [
+    0.16701975818832102,
+    0.22818176537462553,
+    0.342821993743102
+   ]
+  }
+ },
+ "checks": {
+  "S1_nothing_640_and_1280": [
+   0.031505239636307594,
+   0.017751194328864232
+  ],
+  "S1_wind_and_nozzles_640_and_1280": [
+   0.11885498535983972,
+   0.10969525350593312
+  ],
+  "S2_ratio": 5.196372159380414,
+  "S2_difference_points": 13.220771048440948,
+  "S3_share": 1.0,
+  "S4_cells": 0,
+  "S5_area_ratio": 0.99375,
+  "S5_missing_lane": 1.0,
+  "S5_strip_added_ha": 15.0147,
+  "F1_again_points": 3.268512097395593
+ },
+ "pass": {
+  "S1_converged": false,
+  "S2_recording_wind_and_nozzles_doubles_what_is_settled": true,
+  "S3_run_42_on_the_same_ground": true,
+  "S4_unsupported_speeds_set_aside": true,
+  "S5_boundary": true
+ },
+ "chapter_36": {
+  "L1_one_cause_predicts_a_pass_from_the_others": true,
+  "L2_wind_and_track_offset_can_be_told_apart": false,
+  "L3_the_wind_explanation_is_within_the_record": false,
+  "F1_a_common_shift_moves_the_map_but_not_the_amounts": false,
+  "F2_recording_wind_and_nozzles_doubles_what_is_settled": true
+ }
+}
