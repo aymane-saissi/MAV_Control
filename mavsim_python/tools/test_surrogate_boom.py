@@ -23,14 +23,12 @@ close = lambda c, ct: np.abs(c - ct) <= np.maximum(2.0, 0.10 * np.abs(ct))
 
 
 def wind_from_behind(runs):
-    f = WR / 'chap35_wind_from_behind.json'
-    if f.exists(): return json.load(open(f))
+    f = WR / 'chap35_wind_from_behind.json'; out = json.load(open(f)) if f.exists() else []
+    if len(out) >= 20: return out
     import make_surrogate_runs_boom as MB
-    out = []
-    for k in range(20):
+    for k in range(len(out), 20):                                   # saved after every run: a restart loses one run at most
         r = runs['test_%03d' % k]; x2 = list(r['x']); x2[BF.ANGLE] = 180.0 - x2[BF.ANGLE]; b = MB.physics(x2, seed=int(r['seed'])); (wa,), (ca,) = BF.w80_centre(r['q_vol']); (wb,), (cb,) = BF.w80_centre(b['q_vol'])
-        out.append(dict(x=r['x'], ahead=dict(w80=float(wa), centre=float(ca), landed=r['landed_share']), behind=dict(w80=float(wb), centre=float(cb), landed=b['landed_share']))); print('  wind from behind %d/20' % (k + 1), flush=True)
-    json.dump(out, open(f, 'w'), indent=1)
+        out.append(dict(x=r['x'], ahead=dict(w80=float(wa), centre=float(ca), landed=r['landed_share']), behind=dict(w80=float(wb), centre=float(cb), landed=b['landed_share']))); print('  wind from behind %d/20' % (k + 1), flush=True); json.dump(out, open(f, 'w'), indent=1)
     return out
 
 
