@@ -1,0 +1,41 @@
+What it is
+  A fast copy of the spray model for aircraft with a boom of hydraulic
+  nozzles (water_release/boom_family.py): thirteen inputs, aircraft of
+  1.4 to 7.5 t, any wind direction. And the job report of chapters 34
+  and 34-R using it (water_release/job_report_h.py), so that the three
+  recorded jobs can be assessed without setting any run aside.
+
+Run the demo
+  python launch_files/chap35/mavsim_chap35.py
+  At the top of the file: JOB ('at502b', 'at402b', 'at802'), MAP
+  ('median', 'range', 'p_under', 'p_over'), START_AT_S, REPLAY_SPEED,
+  FOLLOW_AIRCRAFT. The job replayed in the 3D world; the map appears on
+  the ground as each lane is flown; the terminal prints where the
+  product went, anything not supported, and each discrepancy. Building
+  the map takes about twenty seconds.
+
+Make the runs and fit (once; the results are in the repository)
+  python tools/make_surrogate_runs_boom.py     # 720 runs, about 80 minutes
+  python tools/test_surrogate_boom.py          # fit, marks P1 to P5
+  python tools/test_job_report_boom.py         # the three jobs, mark P6
+  Plan, frozen beforehand: water_release/chap35_plan.json
+  Six marks, five met: width within 10 % on 94 % of 80 test runs with
+  error bars that hold; share landed to 0.7 points; all 40 outside runs
+  flagged; the same pattern with the wind from behind (20 of 20); the
+  recorded AT-502B job inside the family. Not met: within 10 % of all
+  30 long runs of chapter 26, but 10 of those setups lie just outside
+  the ranges chosen.
+
+Limits
+  A copy of the spray model, faults included; no new field measurement.
+  The product's own pattern could not be emulated (its far tail is
+  noise at 20,000 drops), so the map uses the liquid's pattern. For the
+  recorded jobs eleven of thirteen inputs are guesses.
+
+Record the video
+  xvfb-run -a python launch_files/chap35/record_chap35_video.py out.mp4
+  The result is chap35_boom_nozzles_any_wind.mp4 at the top of the
+  repository.
+
+Report
+  water_release/chap35_report.md

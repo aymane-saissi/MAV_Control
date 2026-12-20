@@ -132,3 +132,9 @@ def test_34R_job_report_six_of_six_and_chapter_34_untouched():
     assert not r['at502b']['over_stretches'] and [f['window'] for f in r['at502b']['flow_listed']] == [18, 30]
     assert all(J('chap34_results.json')['pass'].values())
 
+
+def test_35_boom_family_five_of_six():
+    r = J('chap35_results.json')
+    assert r['pass'] == dict(P1_copies_the_spray_model=True, P2_how_much_lands=True, P3_says_when_asked_too_much=True, P4_wind_from_behind=True, P5_agrees_with_the_long_runs_of_chapter_26=False, P6_the_recorded_job_is_inside_the_family=True)
+    assert r['checks']['P5_within'] == 30 and r['checks']['P5_flagged'] == 10 and r['job']['at502b']['cut'] == [] and [c['input'] for c in r['job']['at802']['cut']] == ['speed_over_the_ground_m_s']
+

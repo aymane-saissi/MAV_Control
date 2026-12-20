@@ -469,3 +469,26 @@ def test_card_positions_are_read_without_the_readings(tmp_path):
     f = tmp_path / 's.csv'; f.write_text('pass_id,offset_m\nA,-3\nA,0\nA,3\n')
     assert JRR.card_positions(f)['A'].tolist() == [-3.0, 0.0, 3.0]
     with pytest.raises(KeyError): JRR.card_readings(f)
+
+
+# ---- chapter 35: the boom family and the wind from any direction
+from water_release import boom_family as BF, job_report_h as JH
+
+
+def test_any_wind_direction_folds_to_what_the_family_knows():
+    assert BF.fold([0, 30, 90, 100, 170, 180, 200, 270, 350, -30]).tolist() == [0, 30, 90, 80, 10, 0, 20, 90, 10, 30]
+
+
+def test_each_run_gets_the_angle_and_side_for_its_own_heading():
+    T = _one_lane(lanes=2); J = JR.Job(T, reach=100.0)                                       # lane 1 flown towards +x, lane 2 back towards -x
+    A, S = JH.angles(J, np.array([180.0, 0.0, 90.0, 270.0, 135.0]))                          # where the wind blows to
+    assert A.tolist() == [[0, 0], [0, 0], [90, 90], [90, 90], [45, 45]]                      # ahead and behind count the same
+    assert S[2].tolist() == [1.0, 1.0] and S[3].tolist() == [-1.0, -1.0]                     # the spray goes the way the wind blows, whichever way the lane is flown
+
+
+def test_boom_family_copies_the_stored_test_runs_and_flags_what_is_outside():
+    wr = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'water_release'); fam = BF.load(os.path.join(wr, 'chap35_surrogate.json')); runs = json.load(open(os.path.join(wr, 'chap35_runs.json')))
+    te = [runs['test_%03d' % k] for k in range(20)]; w, c = BF.w80_centre(fam.quantiles(np.array([r['x'] for r in te]))); wt, ct = BF.w80_centre([r['q_vol'] for r in te])
+    assert np.mean(np.abs(w / wt - 1) <= 0.10) >= 0.85 and np.max(np.abs(c - ct)) < 3.0
+    x = list(te[0]['x']); assert not fam.unsupported(x)
+    x[BF.INPUTS.index('boom_share_of_span')] = 0.85; assert fam.unsupported(x)

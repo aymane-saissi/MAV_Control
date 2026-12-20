@@ -35,7 +35,7 @@ Released, from the recorder: 5198 L. Across the draws (5 %, median, 95 %):
 |---|---|---|---|
 | landed on the treated area | 4192 | 4393 | 4777 |
 | landed within 250 m outside it | 351 | 568 | 806 |
-| landed further than 250 m from the track | -0 | 0 | 0 |
+| landed further than 250 m from the track | 0 | 0 | 0 |
 | not landed within 600 m | 27 | 127 | 513 |
 
 ## Discrepancies

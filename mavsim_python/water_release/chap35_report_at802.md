@@ -35,7 +35,7 @@ This log has a spray flag but no flow; amounts are shares of what was released. 
 |---|---|---|---|
 | landed on the treated area | 76.9 | 90.0 | 96.0 |
 | landed within 250 m outside it | 2.5 | 6.3 | 14.1 |
-| landed further than 250 m from the track | -0.0 | 0.0 | 0.0 |
+| landed further than 250 m from the track | 0.0 | 0.0 | 0.0 |
 | not landed within 600 m | 0.4 | 2.7 | 11.0 |
 
 ## Discrepancies

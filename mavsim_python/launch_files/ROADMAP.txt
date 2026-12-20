@@ -280,6 +280,18 @@ Next
     170 m of lane, not 126 m. Chapter 34's verdicts stand.
     Report: water_release/chap34R_report.md.
 
+35  A fast model for booms of hydraulic nozzles, any wind direction (done)
+    Thirteen inputs, aircraft of 1.4 to 7.5 t, trained on 600 runs of the
+    spray model and judged on 80. Six marks, five met: width within 10 %
+    on 94 % of test runs with honest error bars; the same pattern with
+    the wind from behind (20 of 20), so every direction is covered;
+    within 10 % of all 30 long runs of chapter 26. Not met: 10 of those
+    30 setups lie just outside the ranges chosen. The product's own
+    pattern could not be emulated. The three recorded jobs now run
+    through the job report with nothing set aside (the AT-802's top
+    speeds excepted); eleven of thirteen inputs are still guesses, and
+    the ranges are wide. Report: water_release/chap35_report.md.
+
 28d Blind end-to-end validation (waiting for data)
     Needs matched flight, controller, weather and collector records with
     the collector measurements withheld until predictions are frozen.
