@@ -14,6 +14,8 @@ chapter 26's thirty setups lie just outside them.
 Nothing here is a new comparison with a field measurement. The fast model
 copies the spray model, faults included.
 
+> **Note added with chapter 37.** The flow listings in this chapter are by "window", a group of nearby spray runs, not by spray run: "window 30" is spray run 42, and windows that were mostly zero flow were dropped before being looked at, so runs 43 to 45 of the AT-502B job (spray switch on, no flow reported) are not listed here. See `chap37_report.md`. The verdicts of this chapter stand as recorded.
+
 ## The family
 
 Thirteen inputs: wing span (11 to 18.5 m), mass (1.4 to 7.5 t), speed over

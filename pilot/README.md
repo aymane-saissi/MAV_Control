@@ -24,7 +24,7 @@ From the top of the repository:
 
     pip install -r requirements.txt
     python pilot/app.py                      # then open http://localhost:8000
-    python -m pytest -q pilot                # its tests, about half a minute
+    python -m pytest -q pilot                # its tests, about a minute
 
 ## What a visitor uploads
 
@@ -47,8 +47,28 @@ coarser cells.
 ## What it does with the file
 
 Reads it into memory, turns latitude and longitude into metres from the
-first point, makes the report, and keeps the report for half an hour so
-the page can be reloaded. Nothing is written to disk and no file is kept.
+first point, makes the report, and keeps the report in memory for half an
+hour so the page can be reloaded; "Delete this review now" in the
+workspace removes it at once. Nothing is written to disk and the file
+itself is not kept: uploads are held in memory whatever their size.
+
+The flow is checked for every spray run (`water_release/flow_check.py`,
+chapter 37): a run with no flow reported, or with its readings missing, is
+listed under its own run number, with whether a later run flew the same
+ground again. Ground flown outside the speed range the model covers is
+shown grey and left out of the totals. A field boundary can be given as a
+second CSV (`x`,`y` or `lat`,`lon`, the corners in order); ground inside
+it that was never flown then counts.
+
+If the browser cannot start 3D graphics, the visitor is taken to the
+written report.
+
+"Request a pilot" leads to the address in the environment variable
+`AERIS_CONTACT` (a page, or a `mailto:` address); without it, to
+https://saysen.org.
+
+`python pilot/check_site.py` checks these on the running site (it needs
+node with playwright for the browser part).
 
 ## Putting it on Render
 

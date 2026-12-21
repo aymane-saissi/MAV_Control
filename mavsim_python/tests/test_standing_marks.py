@@ -152,3 +152,12 @@ def test_36R_field_map_four_of_five_and_chapter_36_untouched():
     assert r['run_42']['share_of_draws_with_more_under_dosed'] == 1.0 and r['ladder_mean_of_three_winds']['nothing'] < 0.05 < 0.35 < r['ladder_mean_of_three_winds']['everything']
     assert sum(J('chap36_results.json')['pass'].values()) == 2
 
+
+
+def test_37_flow_check_per_run_five_of_six_and_chapter_34_untouched():
+    r = J('chap37_results.json')
+    assert r['pass'] == dict(K1_the_right_run=True, K2_total_loss=True, K3_missing_readings=True, K4_nothing_lost=False, K5_the_recorded_loss=True, K6_the_pilot=True)
+    assert r['checks']['K4_ordinary_runs_listed'] > 0.4 and min(r['checks']['K4_found'].values()) >= 0.9 and r['checks']['K5_no_flow_runs'] == [43, 44, 45]
+    rep = r['repaired_after_the_result']; assert [e['run'] for e in rep['listed']] == [42, 43, 44, 45] and rep['ordinary_runs_listed'] < 0.02 and min(rep['found'].values()) >= 0.9
+    assert all(r['site']['parts'].values()) and r['site']['upload_5_MB']['moved_to_disk'] == 0
+    assert [f['window'] for f in J('chap34R_results.json')['at502b']['flow_listed']] == [18, 30]                # the earlier listing stays as it was recorded

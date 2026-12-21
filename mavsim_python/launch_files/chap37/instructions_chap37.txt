@@ -1,0 +1,44 @@
+What it is
+  The flow check made for every spray run, after a review found that
+  the check of chapters 28b to 36-R named faults by "window" (so the
+  fault on run 42 was called "run 30" and its cost worked out on run
+  41) and never listed a run with no flow or with no readings
+  (water_release/flow_check.py). The pilot site uses it, with four
+  repairs: a written report when the browser has no 3D graphics,
+  uploads held in memory, a field boundary, and ground flown outside
+  the model's speed range set aside.
+
+Run the demo
+  python launch_files/chap37/mavsim_chap37.py
+  At the top of the file: PLANT, PLANT_RUN, AS_PLANNED, START_AT_S,
+  REPLAY_SPEED, FOLLOW_AIRCRAFT. The 2024 AT-502B replayed, each spray
+  run painted by the check's verdict: blue learned from, pale nothing
+  to say, amber flow fault, red no flow, violet readings missing. The
+  terminal prints every run listed. START_AT_S = 2700 is just before
+  run 42; 3520 before runs 43 to 45, which runs 46 to 48 fly again.
+
+Run the tests
+  python tools/test_flow_check.py          (about 2 minutes)
+  python pilot/check_site.py               (from the top of the repository;
+                                            about 3 minutes; needs node with playwright)
+  Plan, frozen beforehand: water_release/chap37_plan.json
+  Six marks, five met. Not met: K4's false alarms. The check as
+  planned listed 46 % of the ordinary runs of the recorded job (10 %
+  allowed), through its new shut-off rule. Repaired after the result,
+  without a mark: 1.7 %, and four runs listed (42 flow fault; 43, 44,
+  45 no flow, flown again by 46, 47, 48). Planted faults found: 100,
+  100, 95, 100 % for the four of chapter 34; 100 % for no flow and for
+  readings missing.
+
+Limits
+  One recorded job with flow and one made-up sample; faults planted by
+  hand. "No flow" is what the recorder reports: a failed flow meter
+  would read the same. The cost of a fault on the ground is simulation.
+
+Record the video
+  xvfb-run -a python launch_files/chap37/record_chap37_video.py out.mp4 [site.png]
+  The result is chap37_flow_check_per_run.mp4 at the top of the
+  repository.
+
+Report
+  water_release/chap37_report.md

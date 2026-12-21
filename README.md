@@ -118,6 +118,7 @@ top of the repository (`chapNN_*.mp4`).
 | Fast copy, booms of hydraulic nozzles, any wind (35) | width within 10 % on 94 % of unseen runs; 50,000 times faster than the spray model |
 | Spray model against eight field card lines (28c-R, 36) | width within 30 % on five to seven; centre off by 4 to 18 m, unexplained |
 | A flow failure on one lane of a recorded job (34 to 36-R) | found in the recorder; its footprint on the ground about 2,700 m² in simulation, place uncertain |
+| The flow check made per spray run (37) | a run with no flow or no readings is always listed, under its own number; planted faults found 95 to 100 %; the rule as first planned raised false alarms on 46 % of ordinary runs and was repaired afterwards (1.7 %) |
 | How much of a field map can be trusted cell by cell (36-R) | 3 % from track and flow alone; 40 % with everything recorded; 79 % if the model had no sideways error |
 
 ## Data

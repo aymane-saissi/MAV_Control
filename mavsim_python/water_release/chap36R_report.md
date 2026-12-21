@@ -16,6 +16,8 @@ not been measured. The verdicts of chapters 34-R, 35 and 36 stand as
 recorded; their numbers for the settled share and for run 42 should be
 taken from this chapter.
 
+> **Note added with chapter 37.** The flow listings in this chapter are by "window", a group of nearby spray runs, not by spray run: "window 30" is spray run 42, and windows that were mostly zero flow were dropped before being looked at, so runs 43 to 45 of the AT-502B job (spray switch on, no flow reported) are not listed here. See `chap37_report.md`. The verdicts of this chapter stand as recorded.
+
 ## Results against the marks
 
 | mark, set beforehand | result | verdict |

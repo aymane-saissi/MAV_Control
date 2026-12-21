@@ -319,6 +319,25 @@ Next
     set aside (AT-802: a quarter of the job); a field boundary can be
     supplied or inferred. Report: water_release/chap36R_report.md.
 
+37 The flow check per spray run, and four repairs to the pilot (done)
+    A review of the pilot site found the flow check naming faults by
+    "window" rather than by spray run (the fault on run 42 called "run
+    30", its cost worked out on run 41) and never listing a run with no
+    flow or with no readings. The check is now made for every run and
+    drops nothing (water_release/flow_check.py). Six marks, five met.
+    Not met: false alarms; the check as planned listed 46 % of ordinary
+    runs through its new shut-off rule. Repaired after the result,
+    without a mark: 1.7 %. Found on the recorded AT-502B job and never
+    listed before: runs 43 to 45, spray switch on and no flow reported,
+    flown again by runs 46 to 48. The pilot: written report when there
+    is no 3D, uploads held in memory, field boundary, speed set-aside,
+    "Request a pilot". Report: water_release/chap37_report.md.
+
+38 Benchmark of the flow check (proposed)
+    Many planted faults of sizes and kinds the rule has not seen, on
+    more than one job: how many are found, how many are false alarms,
+    and how small a fault can be before it is missed.
+
 28d Blind end-to-end validation (waiting for data)
     Needs matched flight, controller, weather and collector records with
     the collector measurements withheld until predictions are frozen.

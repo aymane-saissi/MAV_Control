@@ -18,6 +18,8 @@ Plan: `chap34_plan.json`, fixed before the code was run. Code:
 **Six checks, all met.** They are checks of the software. None is a test of
 the spray model against a measurement, and no standing verdict changes.
 
+> **Note added with chapter 37.** The flow listings in this chapter are by "window", a group of nearby spray runs, not by spray run: "window 30" is spray run 42, and windows that were mostly zero flow were dropped before being looked at, so runs 43 to 45 of the AT-502B job (spray switch on, no flow reported) are not listed here. See `chap37_report.md`. The verdicts of this chapter stand as recorded.
+
 ## Found in review (corrected in chapter 34-R)
 
 Six faults: over-dosing listed on runs the model does not cover; head

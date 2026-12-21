@@ -15,6 +15,8 @@ is in the recorder and does not depend on any model. Its footprint on the
 ground does. Chapter 34 gave it as 126 m; that number was not stable, and
 should not have been quoted as a length.
 
+> **Note added with chapter 37.** The flow listings in this chapter are by "window", a group of nearby spray runs, not by spray run: "window 30" is spray run 42, and windows that were mostly zero flow were dropped before being looked at, so runs 43 to 45 of the AT-502B job (spray switch on, no flow reported) are not listed here. See `chap37_report.md`. The verdicts of this chapter stand as recorded.
+
 ## The six faults and what was done
 
 | fault found in review | correction | mark | result |

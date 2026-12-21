@@ -525,3 +525,37 @@ def test_ground_flown_too_fast_is_found():
     class Fam: bounds = [[0, 1]] * 2 + [[45.0, 75.0]] + [[0, 1]] * 10
     bad = JH.outside_speed(J, Fam)
     assert bad[J.lane_of == 1].all() and not bad[J.lane_of == 0].any()
+
+
+# ---------------------------------------------------------------- chapter 37: the flow check per spray run
+from water_release import flow_check as FC
+
+
+def made_up_job(runs=8, seconds=10.0, dt=0.1, flow=300.0):
+    """straight lanes 20 m apart, flown one after another, with the flow rising over 0.5 s at switch-on"""
+    t, x, y, on, ask, rep = [], [], [], [], [], []; now = 0.0; n = int(seconds / dt)
+    for k in range(runs):
+        for i in range(-20, n + 20):
+            inside = 0 <= i < n; t.append(now + i * dt); x.append(60.0 * i * dt * (1 if k % 2 == 0 else -1) + (0 if k % 2 == 0 else 60.0 * seconds)); y.append(20.0 * k); on.append(1.0 if inside else 0.0)
+            ask.append(flow if inside else 0.0); rep.append(flow * min(1.0, (i + 1) * dt / 0.5) if inside else 0.0)
+        now += seconds + 30.0
+    T = dict(t=np.array(t), x=np.array(x), y=np.array(y), on=np.array(on), required=np.array(ask), applied=np.array(rep), width=20.0); edge = np.flatnonzero(np.diff(np.concatenate(([0.0], T['on'], [0.0]))))
+    T['runs'] = [(int(a), int(b) - 1) for a, b in zip(edge[::2], edge[1::2])]
+    return T
+
+
+def test_every_run_is_looked_at_and_named_by_its_own_number():
+    T = made_up_job(); c = FC.check(T); assert c['learned_from'] == [1, 2, 3] and c['checked'] == 5 and not c['listed'] and [e['run'] for e in c['runs']] == list(range(1, 9))
+    for kind, word in (('no_flow', 'no flow'), ('readings_missing', 'readings missing'), ('half_flow_3s', 'flow fault'), ('low_10pct', 'flow fault')):
+        c = FC.check(FC.inject(T, 6, kind)); assert [(e['run'], e['kind']) for e in c['listed']] == [(6, word)], kind
+
+
+def test_a_faulty_first_run_is_not_learned_from_and_is_still_listed():
+    T = FC.inject(made_up_job(), 2, 'no_flow'); c = FC.check(T)
+    assert c['learned_from'] == [1, 3, 4] and [(e['run'], e['kind']) for e in c['listed']] == [(2, 'no flow')]
+
+
+def test_flown_again_needs_a_later_run_over_the_same_lane():
+    T = made_up_job(); T = FC.inject(T, 5, 'no_flow'); e = FC.check(T)['listed'][0]; assert e['run'] == 5 and e['flown_again'] is False
+    a, b = T['runs'][7]; T['y'] = T['y'].copy(); T['y'][a - 20:b + 21] = T['y'][T['runs'][4][0]]                # run 8 moved onto run 5's lane
+    e = FC.check(T)['listed'][0]; assert e['flown_again'] is True and e['flown_again_by'] == [8]
