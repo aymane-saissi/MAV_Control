@@ -1,0 +1,40 @@
+{
+ "title": "Chapter 40: the commercial pilot: its protocol, and what the site needs so that it can be run and measured",
+ "written": "before any of the code below was written. No operator has used the site; no pilot record exists.",
+ "why": "The pilot is meant to measure two things with real operators: the time a review of a job takes with Aeris against without it, and how many of the discrepancies it lists an operator judges real and worth acting on. Neither can be measured from here. What can be done is to fix beforehand what will be measured and what will count as success, and to build what the site lacks for an operator to take part: it reads only one CSV layout, it has no way for an operator to say whether a finding is real, and nothing comes out of a review that could be counted.",
+ "what_is_built": {
+  "importer": "pilot/importer.py: reads a visitor's CSV as exported, not only the site's own layout. Delimiter comma, semicolon or tab; decimal comma with a semicolon delimiter; column names by a list of common spellings for time, position, spray switch, speed, flow asked and flow reported; units taken from the column name (mph, knots, km/h, m/s; gal/min, L/min; feet or metres for x, y); time as seconds, as a clock time or as a date and time (the date is not kept); the spray switch as 1/0, on/off, true/false, yes/no; with no spray column, spraying taken as asked flow above zero. The site shows the visitor what each column was read as and every conversion made, and refuses a file it cannot read with a reason. It is not an importer for any named recorder's native format: no sample of one is in hand.",
+  "verdicts": "in the workspace each flow finding and each lane gap has four buttons: real, act on it / real, minor / not real / cannot tell. They are kept in the visitor's browser only.",
+  "pilot_record": "a button makes a small file for the operator to download and send: the size of the job (area, lanes, runs, recorder interval, how many inputs were recorded), each finding with its kind, what was said and the operator's verdict, the minutes the workspace was open and in view, the operator's own estimate of the minutes the same review takes without Aeris, and a free note. It holds no position, no date or clock time, no file name and no track. The site does not receive or store it.",
+  "summary_tool": "pilot/summarise_records.py: reads the records sent in and gives the pilot's measures below.",
+  "page": "a page on the site that says what a pilot involves, what the operator sends and gets, and what Aeris can and cannot tell, with the figures of chapters 36-R and 38-R."
+ },
+ "software_marks_judged_now": {
+  "C1_importer_same_job": "the sample job rewritten in 12 other layouts (delimiters, decimal comma, column spellings, mph and knots, gal/min, feet, clock times, date-times, on/off words, no spray column) gives, in each, the same spray runs and the same listed findings as the site's own layout, with lane spacing within 1 % and volumes within 0.5 %.",
+  "C2_importer_refuses_with_a_reason": "8 files that cannot be read (no position; two columns that could both be the time; text in a number column; time going backwards; an unknown unit suffix on speed; no spraying; position partly blank; an empty file) are each refused with a message naming the column or the fault. None is read wrongly without complaint.",
+  "C3_record_holds_no_location": "a pilot record made from a job given in latitude and longitude with date-times contains no number within 0.01 of any latitude or longitude of the file, no date, no clock time and no file name; and it validates against the record's written layout.",
+  "C4_summary_is_right": "on 30 made-up records with known answers the summary tool returns the measures below exactly (counts) or within 0.01 (medians and shares).",
+  "C5_site_keeps_its_promises": "verdicts and records make no request to the server (checked in a browser, counting requests); the site's existing tests still pass; a 5 MB upload in a foreign layout creates no file."
+ },
+ "the_pilot_protocol_judged_when_records_exist": {
+  "who": "operators or applicators who review their own completed jobs; at least 5 operators and 30 jobs before any verdict is given. Fewer is reported as a count, with no verdict.",
+  "what_each_does": "uploads a job, looks at every finding, gives each a verdict, states how long the same review takes them without Aeris (their usual way, named in the note), downloads the record and sends it.",
+  "measures": {
+   "time": "per job, minutes with Aeris (workspace open and in view) and the operator's stated minutes without; the pilot's figure is the median over jobs of the ratio.",
+   "actionable": "of all findings with a verdict, the share judged 'real, act on it'; and the number of such findings per 10 jobs.",
+   "real": "the share judged real (act on it, or minor), of findings with a verdict other than 'cannot tell'.",
+   "not_real": "the share judged 'not real': the false alarms as operators see them.",
+   "not_judged": "the share left without a verdict or 'cannot tell'."
+  },
+  "marks": {
+   "P1_time": "median ratio of minutes with Aeris to minutes without at most 0.5.",
+   "P2_real": "at least 70 % of judged findings are real.",
+   "P3_actionable": "at least 3 findings judged 'real, act on it' per 10 jobs.",
+   "P4_not_real": "no more than 20 % of judged findings are 'not real'.",
+   "P5_judged": "at least 80 % of findings were given a verdict other than 'cannot tell'."
+  },
+  "known_weaknesses_of_the_protocol": "minutes without Aeris are the operator's own estimate, not a timing; operators who agree to a pilot are not a sample of operators; a verdict of 'real' is an opinion, not a measurement on the ground; minutes in view overstate attention. A timed comparison on the same jobs would be better and is not planned."
+ },
+ "not_done_here": "running the pilot; any claim about time saved or actionable discrepancies; native formats of named recorders; accounts, payment or storage of customers' files; a contact route (the button leads where the site's owner points it).",
+ "expectation_recorded_beforehand": "C1 met for 11 or 12 of 12 at first try; the likeliest slip is the layout with no spray column, where asked flow above zero may differ from the switch by a row at each end, which would move volumes by more than 0.5 %. C2 met; the hardest is 'two columns that could both be the time'. C3 met. C4 met. C5 met. Of the pilot itself: no expectation is given for P1 to P5; I have no basis for one."
+}
