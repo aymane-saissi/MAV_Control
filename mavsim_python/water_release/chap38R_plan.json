@@ -1,0 +1,29 @@
+{
+ "title": "Chapter 38-R: the flow check repaired against the benchmark of chapter 38",
+ "written": "before any of the new rule was written or run. Known beforehand: all of chapter 38's results with the old rule, on the 2024 and 2018 jobs and on made-up jobs with seeds 0 to 15. Not seen: any result of the new rule; made-up jobs with seeds 16 to 31.",
+ "why": "Chapter 38 found the rule of chapter 37 failing in four plain ways: it learns the usual flow from three runs it then never checks, and a fault there makes good runs look wrong; it has no measure of unsteady flow; its fixed lines are inside the timing error of a recorder that reads once a second; and it miscounts the flow after shut-off when the file gives the asked flow as zero between runs. It also names a 2 s stop 'no flow'. Each has a plain remedy, tried here together and judged on the same benchmark.",
+ "the_new_rule": {
+  "where": "water_release/flow_check_r.py; flow_check.py is left as it is, and chapter 37 and 38's verdicts stand.",
+  "learning": "the table of reported over asked flow is learned from every run that is neither without flow nor missing readings: each run gives one value per time bin and one steady value, and the table takes the median across runs. Every run is then checked, the first ones included. At least three such runs are needed.",
+  "unsteady": "a sixth measure: the standard deviation of reported over expected flow in steady spraying (after the first 2 s, before the last 0.5 s). The usual spread is the median of that over the runs. A run is listed as 'unsteady' if its spread is more than 4 times the usual spread and more than 6 % of the flow.",
+  "lines_that_widen": "with dt the recorder interval in the run and L its length: the volume line is the larger of 5 % and 100 dt / L %; the start-up and shut-off line is the larger of 25 % and 37.5 dt % (dt in seconds). At 0.4 s and faster both are as before for runs of 8 s or more.",
+  "after_shut_off": "where the file gives no asked flow outside the run (zero or less), the run's own median asked flow is used for the rows before and after it, in learning and in checking.",
+  "names": "'no flow' is kept for a run with reported flow below 5 % of asked on more than half its rows. A stop of 2 s or more on end in a run that otherwise sprays is a flow fault, worded 'no flow for N s'.",
+  "missing_readings": "rows with no reading are left out of every measure (the old rule counted them as zero flow). A run is listed as 'readings missing' if more than 5 % of its rows, or 1 s on end, have no reading (the old lines: 20 %, 2 s)."
+ },
+ "judged_on": "chapter 38's benchmark, with its faults, sizes, 'clear' and 'negligible' unchanged (flow_benchmark.py). Recorded jobs as before. Made-up jobs: the marks are judged on 16 new jobs, seeds 16 to 31; seeds 0 to 15, on which the old rule's failures were seen, are reported beside them.",
+ "pass_marks": {
+  "R1_false_alarms": "made-up jobs with no fault, seeds 16 to 31: no more than 5 % of runs listed overall and no more than 10 % at any recorder interval (chapter 38's B1).",
+  "R2_clear_faults_recorded_job": "2024 job: every family's clear sizes found in at least 90 % of runs, swinging flow included (B2).",
+  "R3_clear_faults_made_up_jobs": "the same on seeds 16 to 31, at every recorder interval (B3).",
+  "R4_the_right_run_only": "a planted fault makes another run listed in no more than 1 % of cases (B4).",
+  "R5_the_right_kind": "no flow called 'no flow' and clear blank readings 'readings missing' in at least 95 % of cases; no other clear fault called either in more than 1 % (B5).",
+  "R6_not_over_sensitive": "negligible changes listed in no more than 10 % of cases, recorded and made-up alike (B6).",
+  "R7_a_fault_in_an_early_run": "the four clear faults of B7 put into run 2 (run 1 on the 2024 job, as in chapter 38): each kind listed in at least 90 % of cases, and no more than 10 % of other runs become listed in any case.",
+  "R8_asked_flow_zero_between_runs": "seeds 16 to 31 written with the asked flow zero between runs, no fault: no more than 5 % of runs listed overall.",
+  "R9_the_recorded_job_as_before": "on the 2024 job with nothing planted: run 42 listed as a flow fault, runs 43, 44, 45 as 'no flow' and flown again, and no more than two other runs listed."
+ },
+ "reported_without_a_mark": "the same curves as chapter 38, old rule against new; the old rule on seeds 16 to 31; a fault on several runs at once (10 % low on 2, 6 and 9 of 20 runs of each made-up job); what the widened lines cost at 1.0 s (the smallest steady loss found nine times in ten); which runs, if any, are newly listed on the recorded jobs and why.",
+ "not_done_here": "changes after the results (any would be labelled as such, with no mark); a learned classifier; real recorder formats.",
+ "expectation_recorded_beforehand": "R1 met, but close at 1.0 s (expect 3 to 8 %). R2 met; shutting early stays the weakest of the old families (about 92 %), and swings of 40 % found every time. R3 not met at 1.0 s: with the volume line at up to 12 % on short runs, 'high by 10 %' and 'low by 10 %' will be missed on some, taking a family under 90 %; met at 0.1 to 0.4 s. R4 met. R5 met. R6 met. R7 met on jobs of 20 runs or more; a dip to half for 2 s in an early run found every time. R8 met. R9 met, with one or two of runs 1 to 3 possibly listed now that they are checked (run 1's start-up, the first of the day, may differ). The price at 1.0 s: steady loss found nine times in ten from about 15 %, not 10 %. Several runs at once: found while fewer than half are faulty; at 9 of 20 some will be missed or good runs listed."
+}
