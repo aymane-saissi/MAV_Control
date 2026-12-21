@@ -156,7 +156,7 @@ MAIN = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name=
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2314181e'/%3E%3Cpath d='M5 23L16 7l11 16' fill='none' stroke='%23ffb224' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M10 19h12' stroke='%23e6eaf0' stroke-width='2.4'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="{{ url_for('static', filename='main.css') }}"></head><body>
 <header class="top"><div class="wrap"><a class="logo" href="{{ url_for('home') }}"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 25L16 6l11 19" fill="none" stroke="#ffb224" stroke-width="3" stroke-linejoin="round"/><path d="M10 20h12" stroke="#e6eaf0" stroke-width="2.4"/></svg>AERIS</a>
-<nav><a class="opt" href="#finds">What it finds</a><a class="opt" href="#how">How it works</a><a class="opt" href="#trust">What to trust</a><a class="opt" href="{{ url_for('pilot') }}">The pilot</a><a class="opt" href="{{ contact }}">Request a pilot</a><a class="btn sm" href="{{ url_for('job', job_id='sample') }}">Open the demo</a></nav></div></header>
+<nav><a class="opt" href="#finds">What it finds</a><a class="opt" href="#how">How it works</a><a class="opt" href="#trust">What to trust</a><a class="opt" href="#pilot">The pilot</a><a class="opt" href="{{ contact }}">Request a pilot</a><a class="btn sm" href="{{ url_for('job', job_id='sample') }}">Open the demo</a></nav></div></header>
 
 <section class="hero" style="padding-bottom:0"><div class="wrap">
 <div class="lab">Aerial application · job review</div>
@@ -173,7 +173,7 @@ MAIN = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name=
 <section id="finds"><div class="wrap"><div class="lab">What it finds</div><h2>Three kinds of finding, kept apart by how far you can trust them</h2>
 <p class="sub">These figures are from the demo job, a made-up flight of 23 lanes with two problems planted in it. Aeris found both.</p>
 <div class="tiles">
-<div class="tile a"><div class="src">From the recorder</div><div class="big">−12<small> % volume</small></div><p class="cap">spray run 15 · two seconds at 30 % of the flow asked for</p><h3>Flow faults</h3><p>Each spray run is checked against the aircraft's own behaviour on its first three. A run that departs from it is listed, with what it likely cost on the ground.</p></div>
+<div class="tile a"><div class="src">From the recorder</div><div class="big">−12<small> % volume</small></div><p class="cap">spray run 15 · two seconds at 30 % of the flow asked for</p><h3>Flow faults</h3><p>Every spray run is checked against the usual flow of the whole job. A run that departs from it is listed under its own number, with what it likely cost on the ground.</p></div>
 <div class="tile c"><div class="src">From the track</div><div class="big">40<small> m where 20 m is usual</small></div><p class="cap">between runs 9 and 10</p><h3>Lanes not flown</h3><p>Gaps between neighbouring lanes wider than one and a half spacings are listed and outlined on the map. A lane skipped, or ground that is not field: you decide.</p></div>
 <div class="tile"><div class="src">From the spray model</div><div class="big">14<small> % likely under-dosed</small></div><div class="rng"><i></i><b></b></div><p class="cap" style="margin-top:-8px">anything from 8 to 35 %, depending on what was not recorded</p><h3>Coverage, as a range</h3><p>A model of the spray is laid along your track forty times, for forty sets of wind, height, drop size and load. You get the middle and the spread, not one confident number.</p></div>
 </div></div></section>
@@ -198,6 +198,20 @@ MAIN = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name=
 <div class="y"><h3>Rely on</h3><p><b>Flow faults.</b> They come from the recorder alone. No model of the spray is involved.</p><p><b>Lane gaps.</b> They come from the track alone.</p><p><b>Totals and whole lanes,</b> read as ranges. Supplying wind and nozzle setup tightens them.</p></div>
 <div class="n"><h3>Do not rely on</h3><p><b>Single spots on the map.</b> On eight published field passes the model's pattern sat 4 to 18 m to one side of where the spray landed. Aeris allows for that, and will not point at a spot.</p><p><b>Drift beyond the field's edge.</b></p><p><b>Any decision about a real application.</b> This is research software and has not yet been tested blind against collectors in a field.</p></div>
 </div></div></section>
+
+<section id="pilot"><div class="wrap"><div class="lab">The pilot</div><h2>Try it on your own jobs, and tell us if it is right</h2>
+<p class="sub">A pilot is a few weeks of reviewing your own completed jobs with Aeris and saying, finding by finding, whether it was right and whether it mattered. A few minutes a job.</p>
+<ol class="steps">
+<li><h3>Export a job as CSV</h3><p>From your recorder or flow controller. Commas or semicolons, mph or knots, gallons or litres a minute: the site reads common layouts and shows you how it read each column.</p></li>
+<li><h3>Give each finding a verdict</h3><p>Real and worth acting on, real but minor, not real, or cannot tell. Four buttons under every finding in the workspace.</p></li>
+<li><h3>Send us the pilot record</h3><p>A small file made in your browser: the size of the job, the findings with your verdicts, the minutes spent. No position, no date, no file name, no track.</p></li>
+</ol>
+<div class="trust" style="margin-top:34px">
+<div class="y"><h3>What we will count</h3><p>Fixed before the first operator took part, so the answer cannot be chosen afterwards. With at least 5 operators and 30 jobs:</p><p><b>Time.</b> A review takes half as long as your usual way, or less.</p><p><b>Findings.</b> At least 70 % of those judged are real, at least 3 worth acting on per 10 jobs, and no more than 20 % not real.</p><p>If a mark is not met, we will say so.</p></div>
+<div class="n"><h3>What it will not find</h3><p><b>Small faults in a file that records once a second.</b> At that rate only large ones show: a steady loss from about a quarter of the flow.</p><p><b>A fault that is on most runs of a job.</b> The usual flow is learned from the job itself.</p><p><b>A meter that reads normally while the boom does not spray.</b> Aeris reads the recorder, nothing else.</p></div>
+</div>
+<div class="cta" style="margin-top:30px"><a class="btn" href="{{ contact }}">Request a pilot</a><a class="btn line" href="{{ url_for('job', job_id='sample', open=1) }}">Review your own log</a></div>
+</div></section>
 
 <section class="close"><div class="wrap"><div class="lab">Try it</div><h2>See what your last job's log has to say</h2>
 <div class="cta"><a class="btn" href="{{ url_for('job', job_id='sample', open=1) }}">Review your own log</a><a class="btn line" href="{{ contact }}">Request a pilot</a></div><div class="fine">CSV · UP TO 6 MB · READ IN MEMORY · REVIEW KEPT 30 MINUTES AT MOST, THEN GONE</div>
@@ -330,40 +344,9 @@ def home():
     return render_template_string(MAIN, contact=CONTACT)
 
 
-PILOT = """<div class="wrap" style="padding-top:38px;padding-bottom:30px;max-width:820px">
-<div class="eyebrow">The pilot</div><h1 style="font-size:clamp(1.8rem,3.6vw,2.5rem)">Try Aeris on your own jobs, and tell us if it is right</h1>
-<p>A pilot is a few weeks in which you review your own completed spray jobs with Aeris and say, finding by finding, whether it was right and whether it mattered. It costs you a few minutes a job. What comes out of it is two numbers we do not have yet: how much time a review takes with Aeris against without it, and how many of the things it lists are real and worth acting on.</p>
-<h2>What you do</h2>
-<ol><li><strong>Export a job as CSV</strong> from your recorder or flow controller: time, position, the spray switch, and the flow asked for and reported if you have them. The site reads common layouts (commas or semicolons, mph or knots, gallons or litres a minute, clock times) and shows you how it read each column.</li>
-<li><strong>Open it in the workspace.</strong> The review takes about half a minute.</li>
-<li><strong>Give each finding a verdict:</strong> real and worth acting on, real but minor, not real, or cannot tell.</li>
-<li><strong>Download the pilot record and send it to us.</strong> It is a small file made in your browser. It holds the size of the job, the findings with your verdicts and the minutes spent. It holds no position, no date, no file name and no track.</li></ol>
-<h2>What you get</h2>
-<p>For every job: the flow faults the recorder holds, named by spray run; lanes left out; a map of where the dose was likely too little, with how sure that is; and a report you can print. At the end of the pilot: the figures across your jobs, and across all operators without names.</p>
-<h2>What Aeris can and cannot tell you</h2>
-<div class="card tablewrap" style="padding:6px 10px"><table><tr><th>it can</th><th>how well, in our own tests</th></tr>
-<tr><td>find a steady loss of flow on a run</td><td>from 7.5 % of the flow, nine times in ten or better</td></tr>
-<tr><td>find a late start, an early or late shut-off</td><td>from about 1 second</td></tr>
-<tr><td>find a run with no flow, a stop, or missing readings</td><td>every time in our tests</td></tr>
-<tr><td>find unsteady flow</td><td>swings of a fifth of the flow or more</td></tr>
-<tr><td>leave good runs alone</td><td>about 1 good run in 300 listed by mistake</td></tr></table></div>
-<div class="card tablewrap" style="padding:6px 10px;margin-top:14px"><table><tr><th>it cannot</th><th>why</th></tr>
-<tr><td>tell you what reached the crop</td><td>its maps are a simulation; they have not been tested blind against collectors in a field</td></tr>
-<tr><td>class single spots of a field</td><td>from track and flow alone only 2 to 3 % of a field can be classed spot by spot; read totals and whole lanes</td></tr>
-<tr><td>find small faults in a file that records once a second</td><td>at that rate only large faults show: a steady loss from about a quarter of the flow</td></tr>
-<tr><td>see a fault that is on most runs of a job</td><td>the usual flow is learned from the job itself</td></tr>
-<tr><td>see a meter that reads normally while the boom does not spray</td><td>it reads the recorder, nothing else</td></tr></table></div>
-<p class="soft" style="font-size:.9rem">The tests were made with faults planted by hand in one recorded job and in made-up jobs. Your recorder may behave differently; finding that out is part of the pilot.</p>
-<h2>What we will count</h2>
-<p>Fixed before the first operator took part, so that the answer cannot be chosen afterwards. With at least 5 operators and 30 jobs: the review takes half the time or less; at least 70 % of judged findings are real; at least 3 findings worth acting on per 10 jobs; no more than 20 % judged not real; at least 80 % of findings could be judged. If a mark is not met, we will say so.</p>
-<h2>Your files</h2>
-<p>Your file is read in memory and not kept. The review stays in memory for up to 30 minutes, or until you delete it. Nothing is written to disk. The pilot record is made in your browser and reaches us only if you send it.</p>
-<p style="margin-top:22px"><a class="btn" href="{{ contact }}">Request a pilot</a> &nbsp; <a href="{{ url_for('job', job_id='sample') }}">or open the demo job first</a></p></div>"""
-
-
 @app.get('/pilot')
 def pilot():
-    return page(PILOT, title='the pilot', job_id='sample', contact=CONTACT)
+    return redirect(url_for('home') + '#pilot')
 
 
 @app.get('/demo')

@@ -6,7 +6,7 @@ mavsim_python
     browser. The interactive 3D replay is the site's workspace.
 
     OPEN chooses where the browser lands:
-      'pilot'      the page that says what a pilot involves
+      'pilot'      the part of the main page that says what a pilot involves
       'sample'     the workspace on the made-up sample job: give each
                    finding a verdict, then "Pilot record"
       'foreign'    the same job written the way another recorder might
@@ -40,7 +40,7 @@ def foreign(layout='everything_at_once'):
 
 if __name__ == '__main__':
     import app as web
-    where = '/pilot'
+    where = '/#pilot'
     if OPEN == 'sample': where = '/job/sample'
     elif OPEN == 'foreign':
         where = web.app.test_client().post('/run', data=dict(span='15.9', log=(io.BytesIO(foreign(LAYOUT).encode()), 'job.csv')), content_type='multipart/form-data').headers['Location']

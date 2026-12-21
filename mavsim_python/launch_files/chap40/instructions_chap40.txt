@@ -3,7 +3,8 @@ What it is
   site needed for an operator to take part. An importer for common
   CSV layouts (pilot/importer.py), a verdict on each finding, a pilot
   record made in the browser, a tool that counts the records
-  (pilot/summarise_records.py) and a page that explains the pilot.
+  (pilot/summarise_records.py) and a part of the main page that
+  explains the pilot.
   The pilot itself has not been run: no operator, no record.
 
 Run the demo

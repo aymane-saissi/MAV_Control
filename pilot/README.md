@@ -53,7 +53,7 @@ It does not read any recorder's native format.
 
 ## The pilot
 
-`/pilot` explains the pilot to an operator. In the workspace every finding
+The main page has a section that explains the pilot to an operator. In the workspace every finding
 has four verdict buttons, and "Pilot record" makes a small file in the
 browser for the operator to send: the size of the job, the findings with
 their verdicts and the minutes spent, with no position, date or file name.

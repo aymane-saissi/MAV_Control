@@ -1,5 +1,5 @@
 """Record the chapter 40 video: the pilot as an operator meets it, in a real
-browser on the site running on this machine: the pilot page, a job written
+browser on the site running on this machine: the pilot as the main page explains it, a job written
 the way another recorder might export it, how the site says it read the file,
 a verdict on each finding, and the pilot record.
 
@@ -23,7 +23,7 @@ SOFT = (212, 230, 214); YEL = (255, 210, 100); RED = (255, 107, 107); GREEN = (1
 SHOTS = r"""
 const { chromium } = require('playwright'); const base = process.argv[2], job = process.argv[3], out = process.argv[4];
 (async () => { const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }); const p = await b.newPage({ viewport: { width: 1600, height: 900 } });
-  await p.goto(base + '/pilot'); await p.waitForTimeout(800); await p.screenshot({ path: out + '/1.png' }); await p.mouse.wheel(0, 720); await p.waitForTimeout(500); await p.screenshot({ path: out + '/2.png' });
+  await p.goto(base + '/'); await p.waitForTimeout(800); await p.locator('#pilot').scrollIntoViewIfNeeded(); await p.evaluate(() => { const y = document.querySelector('#pilot').getBoundingClientRect().top + window.scrollY; window.scrollTo(0, y - 10); }); await p.waitForTimeout(600); await p.screenshot({ path: out + '/1.png' }); await p.mouse.wheel(0, 520); await p.waitForTimeout(500); await p.screenshot({ path: out + '/2.png' });
   await p.goto(base + job); await p.waitForSelector('.verdict', { timeout: 120000 }); await p.waitForTimeout(7000); await p.screenshot({ path: out + '/3.png' });
   await p.locator('#readas summary').click(); await p.locator('#readas').scrollIntoViewIfNeeded(); await p.waitForTimeout(500); await p.screenshot({ path: out + '/4.png' });
   await p.locator('.item').nth(0).click(); await p.waitForTimeout(5000); await p.locator('.verdict').nth(0).scrollIntoViewIfNeeded(); await p.locator('.verdict').nth(0).locator('button[data-v=act]').click(); await p.waitForTimeout(600); await p.screenshot({ path: out + '/5.png' });
@@ -53,8 +53,8 @@ def shot(n, title, sub, secs):
 PS = RES['pass']; C1, C2, C3, C5 = RES['C1_layouts'], RES['C2_refusals'], RES['C3_record'], RES['C5_promises']
 card([('The commercial pilot', 40, 'white', 230), ('It is meant to measure two things with real operators:', 22, SOFT, 305), ('the time a review takes with Aeris against without it, and how many findings are real and worth acting on.', 22, SOFT, 337),
       ('Neither can be measured from here. This chapter fixes what will count, and builds what an operator needs to take part.', 22, YEL, 405), ('Everything shown is the made-up sample job, in a real browser. No operator has used the site yet.', 16, (150, 165, 190), 465)], 7.5)
-shot(1, 'THE PILOT, AS THE SITE EXPLAINS IT', 'what an operator does, and what comes back', 5.0)
-shot(2, 'WHAT AERIS CAN AND CANNOT TELL', 'with the figures of chapters 36-R and 38-R, and what will be counted, fixed beforehand', 6.5)
+shot(1, 'THE PILOT, ON THE MAIN PAGE', 'what an operator does', 5.0)
+shot(2, 'WHAT WILL BE COUNTED, AND WHAT AERIS WILL NOT FIND', 'fixed beforehand; the limits are those measured in chapter 38-R', 6.5)
 shot(3, 'A JOB AS ANOTHER RECORDER MIGHT WRITE IT', 'semicolons, decimal commas, feet, mph, gallons a minute, on/off words: read as the same job', 5.5)
 shot(4, 'THE SITE SAYS HOW IT READ THE FILE', 'bottom left: every column, and every conversion made', 6.0)
 shot(5, 'A VERDICT ON EACH FINDING', 'real and worth acting on · real but minor · not real · cannot tell. Kept in the browser only', 5.5)

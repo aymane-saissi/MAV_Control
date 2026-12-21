@@ -365,8 +365,8 @@ Next
     marks, judged only with at least 5 operators and 30 jobs. Built: an
     importer for common CSV layouts that says how it read the file, a
     verdict on each finding, a record made in the browser with no
-    position or date in it, a tool that counts the records, and a page
-    that explains the pilot. Five software marks, five met.
+    position or date in it, a tool that counts the records, and a part
+    of the main page that explains the pilot. Five software marks, five met.
     Report: water_release/chap40_report.md.
 
 40b The pilot run (waiting for operators)

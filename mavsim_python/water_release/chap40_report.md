@@ -62,9 +62,10 @@ first record arrives, and the change should be written into the plan.
 - **A summary tool** (`pilot/summarise_records.py`) that turns the
   records sent in into the five measures, and gives no verdict below 5
   operators and 30 jobs.
-- **A page that explains the pilot** (`/pilot`): what the operator does
-  and gets, what Aeris can and cannot tell with the figures of chapters
-  36-R and 38-R, and what will be counted.
+- **A section of the main page that explains the pilot**: what the
+  operator does, what will be counted, and what Aeris will not find. It
+  was first built as a page of its own, in another style; it was folded
+  into the main page afterwards.
 
 ## Results against the software marks
 
@@ -121,6 +122,6 @@ flow-only review for such jobs is the obvious next piece and is not built.
 ## Files
 
 `pilot/importer.py`, `pilot/summarise_records.py`, `pilot/check_pilot.py`,
-`pilot/app.py` (`/pilot`), `pilot/static/workspace.js`;
+`pilot/app.py` (the main page), `pilot/static/workspace.js`;
 `chap40_plan.json`, `chap40_results.json`; `launch_files/chap40/`; video
 `chap40_commercial_pilot.mp4` at the top of the repository.

@@ -150,7 +150,7 @@ def test_a_job_flown_wholly_outside_the_speed_range_is_refused_with_the_speeds_r
 
 def test_the_pilot_page_the_verdict_buttons_and_the_summary_of_records():
     import summarise_records as SR
-    c = web.app.test_client(); page = c.get('/pilot').data.decode(); assert 'What we will count' in page and 'no position' in page and 'Request a pilot' in page and '/pilot' in c.get('/').data.decode()
+    c = web.app.test_client(); page = c.get('/').data.decode(); assert 'id="pilot"' in page and 'What we will count' in page and 'No position' in page and 'href="#pilot"' in page and c.get('/pilot').headers['Location'].endswith('/#pilot')
     work = c.get('/job/sample').data.decode(); assert 'id="record"' in work and 'id="rec-save"' in work; js = c.get('/static/workspace.js').data.decode(); assert 'aeris_pilot_record' in js and 'fetch(' not in js.split('// ---- the pilot')[1].split('function select')[0]
     rec = lambda vs, w, wo, sample=False: dict(aeris_pilot_record=1, job=dict(sample=sample), findings=[dict(id=f'f{i}', type='flow', kind='flow fault', what=[], verdict=v) for i, v in enumerate(vs)], minutes_with_aeris=w, minutes_without_stated=wo)
     few = SR.summarise({'a': [rec(['act', 'not_real'], 4, 20), rec(['minor'], 3, None), rec(['act'], 1, 1, sample=True)]})
