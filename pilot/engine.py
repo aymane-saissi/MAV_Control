@@ -9,6 +9,7 @@ turned into metres from the first point and the originals are dropped.
 import os, sys, io, csv, json, base64
 from pathlib import Path
 import numpy as np
+import importer
 import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
 
 ROOT = Path(__file__).resolve().parents[1] / 'mavsim_python'
@@ -37,16 +38,17 @@ def family():
 
 
 def read_log(text, lane_spacing=None):
-    rows = list(csv.DictReader(io.StringIO(text)))
-    if not rows: raise LogError('The file has no rows.')
-    if len(rows) > MAX_ROWS: raise LogError(f'The file has {len(rows)} rows; this pilot takes up to {MAX_ROWS}.')
-    head = {k.strip().lower(): k for k in rows[0] if k}
+    try: cols, read_as = importer.read(text)
+    except importer.ReadError as e: raise LogError(str(e))
+    n = len(next(iter(cols.values()))) if cols else 0
+    if not n: raise LogError('The file has no rows.')
+    if n > MAX_ROWS: raise LogError(f'The file has {n} rows; this pilot takes up to {MAX_ROWS}.')
+    head = cols
     def col(name, needed=True):
-        if name not in head:
-            if needed: raise LogError(f"The file needs a column called '{name}'. It has: {', '.join(sorted(head))}.")
+        if name not in cols:
+            if needed: raise LogError("The file needs a column for the spray switch (for example 'spray' or 'boom_on'), or a flow asked for that is zero when not spraying." if name == 'spray' else f"The file needs a column called '{name}'.")
             return None
-        try: return np.array([float(r[head[name]]) if r[head[name]] not in ('', None) else np.nan for r in rows])
-        except ValueError: raise LogError(f"Column '{name}' holds something that is not a number.")
+        return cols[name]
     t = col('t'); on = col('spray')
     origin = None
     if 'x' in head and 'y' in head: x, y, north_up = col('x'), col('y'), False
@@ -75,7 +77,7 @@ def read_log(text, lane_spacing=None):
     if s is not None and len(on) - 1 > s: runs.append((s, len(on) - 1))
     runs = [(a, b) for a, b in runs if np.hypot(x[b] - x[a], y[b] - y[a]) > 30.0]
     if len(runs) < 2: raise LogError('Fewer than two spray runs longer than 30 m were found.')
-    T['runs'] = runs; T['width'] = 20.0; T['north_up'] = north_up; T['origin'] = origin
+    T['runs'] = runs; T['width'] = 20.0; T['north_up'] = north_up; T['origin'] = origin; T['read_as'] = read_as
     if lane_spacing: T['width'] = float(lane_spacing)
     else:
         J = JR.Job(filled(T), cell=8.0, reach=10.0); wm = sorted(float(np.mean([J.runs[j]['w_mean'] for j in ln])) for ln in J.lanes()); gaps = np.diff(wm)
@@ -199,6 +201,6 @@ def run(T, span, known=None, count_gaps_as_field=False, wind_from_deg=None, wind
     sheet = [dict(name=PLAIN.get(k, k), low=a, high=b, status=st, wind=k == JH.WIND) for k, (a, b, st) in res['sheet'].items()]
     return dict(area_ha=res['area_ha'], lanes=len(J.lanes()), runs=len(J.runs), lane_spacing_m=res['usual_spacing_m'], cell_m=J.cell, draws=len(R), has_flow=bool(has_flow), released_L=rel if has_flow else None,
                 sheet=sheet, assumed=sum(s['status'] == 'assumed' for s in sheet), inputs=len(sheet), cut=res['cut'], pattern_width_m=res['widths_m'], share_under=res['share_under'], share_over=res['share_over'], mean_agreement=float(np.nanmean(agree)),
-                ledger=dict(on_field=q('product_on_the_treated_area'), outside=q('within_250_m_outside_it'), not_landed=q('not_landed_within_600_m')), replay=rp, lane_gaps=res['lane_gaps'][:10], not_assessed_ha=float(res['not_assessed'].sum() * J.cell ** 2 / 1e4), boundary_given=boundary is not None, field_added_ha=float(res['field_added'].sum() * J.cell ** 2 / 1e4), log=res['log'], flow=flow,
+                ledger=dict(on_field=q('product_on_the_treated_area'), outside=q('within_250_m_outside_it'), not_landed=q('not_landed_within_600_m')), replay=rp, read_as=T.get('read_as', []), interval_s=round(float(np.median(np.diff(T['t'][T['on'] == 1]))), 2), lane_gaps=res['lane_gaps'][:10], not_assessed_ha=float(res['not_assessed'].sum() * J.cell ** 2 / 1e4), boundary_given=boundary is not None, field_added_ha=float(res['field_added'].sum() * J.cell ** 2 / 1e4), log=res['log'], flow=flow,
                 pictures=dict(median=picture(S['median'], 'RdYlGn', 0.4, 1.6, 'dose reaching the ground / dose asked for (middle draw)'), under=picture(S['p_under'], 'Reds', 0.0, 1.0, 'share of draws with less than 70 % of the dose'),
                               agreement=picture(agree, 'viridis', 1 / 3, 1.0, 'how far the draws agree on the cell (1 = all agree)')))

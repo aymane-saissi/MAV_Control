@@ -1,0 +1,401 @@
+{
+ "plan": {
+  "title": "Chapter 40: the commercial pilot: its protocol, and what the site needs so that it can be run and measured",
+  "written": "before any of the code below was written. No operator has used the site; no pilot record exists.",
+  "why": "The pilot is meant to measure two things with real operators: the time a review of a job takes with Aeris against without it, and how many of the discrepancies it lists an operator judges real and worth acting on. Neither can be measured from here. What can be done is to fix beforehand what will be measured and what will count as success, and to build what the site lacks for an operator to take part: it reads only one CSV layout, it has no way for an operator to say whether a finding is real, and nothing comes out of a review that could be counted.",
+  "what_is_built": {
+   "importer": "pilot/importer.py: reads a visitor's CSV as exported, not only the site's own layout. Delimiter comma, semicolon or tab; decimal comma with a semicolon delimiter; column names by a list of common spellings for time, position, spray switch, speed, flow asked and flow reported; units taken from the column name (mph, knots, km/h, m/s; gal/min, L/min; feet or metres for x, y); time as seconds, as a clock time or as a date and time (the date is not kept); the spray switch as 1/0, on/off, true/false, yes/no; with no spray column, spraying taken as asked flow above zero. The site shows the visitor what each column was read as and every conversion made, and refuses a file it cannot read with a reason. It is not an importer for any named recorder's native format: no sample of one is in hand.",
+   "verdicts": "in the workspace each flow finding and each lane gap has four buttons: real, act on it / real, minor / not real / cannot tell. They are kept in the visitor's browser only.",
+   "pilot_record": "a button makes a small file for the operator to download and send: the size of the job (area, lanes, runs, recorder interval, how many inputs were recorded), each finding with its kind, what was said and the operator's verdict, the minutes the workspace was open and in view, the operator's own estimate of the minutes the same review takes without Aeris, and a free note. It holds no position, no date or clock time, no file name and no track. The site does not receive or store it.",
+   "summary_tool": "pilot/summarise_records.py: reads the records sent in and gives the pilot's measures below.",
+   "page": "a page on the site that says what a pilot involves, what the operator sends and gets, and what Aeris can and cannot tell, with the figures of chapters 36-R and 38-R."
+  },
+  "software_marks_judged_now": {
+   "C1_importer_same_job": "the sample job rewritten in 12 other layouts (delimiters, decimal comma, column spellings, mph and knots, gal/min, feet, clock times, date-times, on/off words, no spray column) gives, in each, the same spray runs and the same listed findings as the site's own layout, with lane spacing within 1 % and volumes within 0.5 %.",
+   "C2_importer_refuses_with_a_reason": "8 files that cannot be read (no position; two columns that could both be the time; text in a number column; time going backwards; an unknown unit suffix on speed; no spraying; position partly blank; an empty file) are each refused with a message naming the column or the fault. None is read wrongly without complaint.",
+   "C3_record_holds_no_location": "a pilot record made from a job given in latitude and longitude with date-times contains no number within 0.01 of any latitude or longitude of the file, no date, no clock time and no file name; and it validates against the record's written layout.",
+   "C4_summary_is_right": "on 30 made-up records with known answers the summary tool returns the measures below exactly (counts) or within 0.01 (medians and shares).",
+   "C5_site_keeps_its_promises": "verdicts and records make no request to the server (checked in a browser, counting requests); the site's existing tests still pass; a 5 MB upload in a foreign layout creates no file."
+  },
+  "the_pilot_protocol_judged_when_records_exist": {
+   "who": "operators or applicators who review their own completed jobs; at least 5 operators and 30 jobs before any verdict is given. Fewer is reported as a count, with no verdict.",
+   "what_each_does": "uploads a job, looks at every finding, gives each a verdict, states how long the same review takes them without Aeris (their usual way, named in the note), downloads the record and sends it.",
+   "measures": {
+    "time": "per job, minutes with Aeris (workspace open and in view) and the operator's stated minutes without; the pilot's figure is the median over jobs of the ratio.",
+    "actionable": "of all findings with a verdict, the share judged 'real, act on it'; and the number of such findings per 10 jobs.",
+    "real": "the share judged real (act on it, or minor), of findings with a verdict other than 'cannot tell'.",
+    "not_real": "the share judged 'not real': the false alarms as operators see them.",
+    "not_judged": "the share left without a verdict or 'cannot tell'."
+   },
+   "marks": {
+    "P1_time": "median ratio of minutes with Aeris to minutes without at most 0.5.",
+    "P2_real": "at least 70 % of judged findings are real.",
+    "P3_actionable": "at least 3 findings judged 'real, act on it' per 10 jobs.",
+    "P4_not_real": "no more than 20 % of judged findings are 'not real'.",
+    "P5_judged": "at least 80 % of findings were given a verdict other than 'cannot tell'."
+   },
+   "known_weaknesses_of_the_protocol": "minutes without Aeris are the operator's own estimate, not a timing; operators who agree to a pilot are not a sample of operators; a verdict of 'real' is an opinion, not a measurement on the ground; minutes in view overstate attention. A timed comparison on the same jobs would be better and is not planned."
+  },
+  "not_done_here": "running the pilot; any claim about time saved or actionable discrepancies; native formats of named recorders; accounts, payment or storage of customers' files; a contact route (the button leads where the site's owner points it).",
+  "expectation_recorded_beforehand": "C1 met for 11 or 12 of 12 at first try; the likeliest slip is the layout with no spray column, where asked flow above zero may differ from the switch by a row at each end, which would move volumes by more than 0.5 %. C2 met; the hardest is 'two columns that could both be the time'. C3 met. C4 met. C5 met. Of the pilot itself: no expectation is given for P1 to P5; I have no basis for one."
+ },
+ "C1_layouts": {
+  "semicolons_decimal_comma": {
+   "same_runs": true,
+   "same_findings": true,
+   "lane_spacing_off_pct": 0.0,
+   "volume_off_pct": 0.0,
+   "read_as": [
+    "'t' read as time (seconds)",
+    "'x' read as x in metres (no unit given)",
+    "'y' read as y in metres (no unit given)",
+    "'speed' read as speed over the ground in m/s (no unit given)",
+    "'spray' read as the spray switch",
+    "'flow_asked' read as the flow asked for in L/min (no unit given)",
+    "'flow_reported' read as the flow reported in L/min (no unit given)",
+    "columns separated by semicolons; a comma in a number read as the decimal mark"
+   ],
+   "ok": true
+  },
+  "tabs": {
+   "same_runs": true,
+   "same_findings": true,
+   "lane_spacing_off_pct": 0.0,
+   "volume_off_pct": 0.0,
+   "read_as": [
+    "'t' read as time (seconds)",
+    "'x' read as x in metres (no unit given)",
+    "'y' read as y in metres (no unit given)",
+    "'speed' read as speed over the ground in m/s (no unit given)",
+    "'spray' read as the spray switch",
+    "'flow_asked' read as the flow asked for in L/min (no unit given)",
+    "'flow_reported' read as the flow reported in L/min (no unit given)",
+    "columns separated by tabs; a comma in a number read as the decimal mark"
+   ],
+   "ok": true
+  },
+  "other_names": {
+   "same_runs": true,
+   "same_findings": true,
+   "lane_spacing_off_pct": 0.0,
+   "volume_off_pct": 0.0,
+   "read_as": [
+    "'Time' read as time (seconds)",
+    "'Easting' read as x in metres (no unit given)",
+    "'Northing' read as y in metres (no unit given)",
+    "'Ground Speed' read as speed over the ground in m/s (no unit given)",
+    "'Boom' read as the spray switch",
+    "'Target Flow' read as the flow asked for in L/min (no unit given)",
+    "'Flow' read as the flow reported in L/min (no unit given)"
+   ],
+   "ok": true
+  },
+  "speed_in_mph": {
+   "same_runs": true,
+   "same_findings": true,
+   "lane_spacing_off_pct": 0.0,
+   "volume_off_pct": 0.0,
+   "read_as": [
+    "'time' read as time (seconds)",
+    "'x' read as x in metres (no unit given)",
+    "'y' read as y in metres (no unit given)",
+    "'Ground Speed (mph)' read as speed over the ground, converted from mph",
+    "'spray' read as the spray switch",
+    "'flow_asked' read as the flow asked for in L/min (no unit given)",
+    "'flow_reported' read as the flow reported in L/min (no unit given)"
+   ],
+   "ok": true
+  },
+  "speed_in_knots": {
+   "same_runs": true,
+   "same_findings": true,
+   "lane_spacing_off_pct": 0.0,
+   "volume_off_pct": 0.0,
+   "read_as": [
+    "'t' read as time (seconds)",
+    "'x' read as x in metres (no unit given)",
+    "'y' read as y in metres (no unit given)",
+    "'speed_kts' read as speed over the ground, converted from kts",
+    "'spray' read as the spray switch",
+    "'flow_asked' read as the flow asked for in L/min (no unit given)",
+    "'flow_reported' read as the flow reported in L/min (no unit given)"
+   ],
+   "ok": true
+  },
+  "flow_in_gallons": {
+   "same_runs": true,
+   "same_findings": true,
+   "lane_spacing_off_pct": 0.0,
+   "volume_off_pct": 0.0,
+   "read_as": [
+    "'t' read as time (seconds)",
+    "'x' read as x in metres (no unit given)",
+    "'y' read as y in metres (no unit given)",
+    "'speed' read as speed over the ground in m/s (no unit given)",
+    "'spray' read as the spray switch",
+    "'Flow Target [gal/min]' read as the flow asked for, converted from gal/min",
+    "'Flow Actual [gal/min]' read as the flow reported, converted from gal/min"
+   ],
+   "ok": true
+  },
+  "position_in_feet": {
+   "same_runs": true,
+   "same_findings": true,
+   "lane_spacing_off_pct": 0.0,
+   "volume_off_pct": 0.0,
+   "read_as": [
+    "'t' read as time (seconds)",
+    "'x (ft)' read as x, converted from ft",
+    "'y (ft)' read as y, converted from ft",
+    "'speed' read as speed over the ground in m/s (no unit given)",
+    "'spray' read as the spray switch",
+    "'flow_asked' read as the flow asked for in L/min (no unit given)",
+    "'flow_reported' read as the flow reported in L/min (no unit given)"
+   ],
+   "ok": true
+  },
+  "clock_times_past_midnight": {
+   "same_runs": true,
+   "same_findings": true,
+   "lane_spacing_off_pct": 0.0,
+   "volume_off_pct": 0.0,
+   "read_as": [
+    "'UTC' read as time (a clock time or date and time, turned into seconds from the first row; the date is not kept)",
+    "'x' read as x in metres (no unit given)",
+    "'y' read as y in metres (no unit given)",
+    "'speed' read as speed over the ground in m/s (no unit given)",
+    "'spray' read as the spray switch",
+    "'flow_asked' read as the flow asked for in L/min (no unit given)",
+    "'flow_reported' read as the flow reported in L/min (no unit given)"
+   ],
+   "ok": true
+  },
+  "date_times_latitude_longitude": {
+   "same_runs": true,
+   "same_findings": true,
+   "lane_spacing_off_pct": 0.002,
+   "volume_off_pct": 0.0,
+   "read_as": [
+    "'timestamp' read as time (a clock time or date and time, turned into seconds from the first row; the date is not kept)",
+    "'Latitude' read as latitude",
+    "'Longitude' read as longitude",
+    "'spray' read as the spray switch",
+    "'flow_asked' read as the flow asked for in L/min (no unit given)",
+    "'flow_reported' read as the flow reported in L/min (no unit given)"
+   ],
+   "ok": true
+  },
+  "on_off_words": {
+   "same_runs": true,
+   "same_findings": true,
+   "lane_spacing_off_pct": 0.0,
+   "volume_off_pct": 0.0,
+   "read_as": [
+    "'t' read as time (seconds)",
+    "'x' read as x in metres (no unit given)",
+    "'y' read as y in metres (no unit given)",
+    "'speed' read as speed over the ground in m/s (no unit given)",
+    "'Boom State' read as the spray switch",
+    "'flow_asked' read as the flow asked for in L/min (no unit given)",
+    "'flow_reported' read as the flow reported in L/min (no unit given)"
+   ],
+   "ok": true
+  },
+  "no_spray_column": {
+   "same_runs": true,
+   "same_findings": true,
+   "lane_spacing_off_pct": 0.0,
+   "volume_off_pct": 0.0,
+   "read_as": [
+    "'t' read as time (seconds)",
+    "'x' read as x in metres (no unit given)",
+    "'y' read as y in metres (no unit given)",
+    "'speed' read as speed over the ground in m/s (no unit given)",
+    "'flow_asked' read as the flow asked for in L/min (no unit given)",
+    "'flow_reported' read as the flow reported in L/min (no unit given)",
+    "no spray-switch column: spraying taken as the flow asked for being above zero"
+   ],
+   "ok": true
+  },
+  "extra_columns_other_order_no_speed": {
+   "same_runs": true,
+   "same_findings": true,
+   "lane_spacing_off_pct": 0.0,
+   "volume_off_pct": 0.0,
+   "read_as": [
+    "'Flow' read as the flow reported in L/min (no unit given)",
+    "'y' read as y in metres (no unit given)",
+    "'Spray On' read as the spray switch",
+    "'x' read as x in metres (no unit given)",
+    "'Set Flow' read as the flow asked for in L/min (no unit given)",
+    "'time' read as time (seconds)"
+   ],
+   "ok": true
+  }
+ },
+ "C2_refusals": {
+  "no_position": {
+   "ok": true,
+   "message": "The file needs positions: columns 'x' and 'y' in metres, or 'lat' and 'lon' in degrees.",
+   "must_name": "positions"
+  },
+  "two_time_columns": {
+   "ok": true,
+   "message": "Two columns could both be time: 'time' and 'utc'. Remove or rename one.",
+   "must_name": "both be time"
+  },
+  "text_in_a_number_column": {
+   "ok": true,
+   "message": "Column 'x' holds something that is not a number.",
+   "must_name": "'x'"
+  },
+  "time_going_backwards": {
+   "ok": true,
+   "message": "Column 't' must not go backwards.",
+   "must_name": "backwards"
+  },
+  "unknown_speed_unit": {
+   "ok": true,
+   "message": "Column 'speed_furlongs': the unit 'furlongs' is not one this site knows for speed over the ground (km_h, kmh, kn, knots, kph, kt, kts, m_s, mph, mps, ms).",
+   "must_name": "furlongs"
+  },
+  "no_spraying": {
+   "ok": true,
+   "message": "Fewer than 20 rows have 'spray' set to 1.",
+   "must_name": "spray"
+  },
+  "position_partly_blank": {
+   "ok": true,
+   "message": "Time and position must be filled in on every row.",
+   "must_name": "every row"
+  },
+  "empty_file": {
+   "ok": true,
+   "message": "The file has no rows.",
+   "must_name": "no rows"
+  }
+ },
+ "C3_record": {
+  "numbers_in_the_record": 22,
+  "numbers_near_a_latitude_or_longitude": [],
+  "holds_a_date": false,
+  "holds_a_clock_time": false,
+  "holds_the_file_name": false,
+  "follows_the_written_layout": true,
+  "findings": 2,
+  "verdicts": [
+   "act",
+   "not_real"
+  ],
+  "minutes_without_stated": 25,
+  "file_offered_as": "aeris-pilot-record.json",
+  "ok": true
+ },
+ "C4_summary": {
+  "expected": {
+   "operators": 6,
+   "jobs": 29,
+   "findings": 59,
+   "time_ratio_median": 0.22670638322685394,
+   "real_share": 0.7727272727272727,
+   "actionable_share": 0.35294117647058826,
+   "actionable_per_10_jobs": 6.206896551724138,
+   "not_real_share": 0.22727272727272727,
+   "judged_share": 0.7457627118644068
+  },
+  "got": {
+   "operators": 6,
+   "jobs": 29,
+   "findings": 59,
+   "time_ratio_median": 0.22670638322685394,
+   "real_share": 0.7727272727272727,
+   "actionable_share": 0.35294117647058826,
+   "actionable_per_10_jobs": 6.206896551724138,
+   "not_real_share": 0.22727272727272727,
+   "judged_share": 0.7457627118644068
+  },
+  "enough_for_a_verdict": false,
+  "marks": {
+   "P1_time": null,
+   "P2_real": null,
+   "P3_actionable": null,
+   "P4_not_real": null,
+   "P5_judged": null
+  },
+  "few_records_give_no_verdict": true,
+  "ok": true
+ },
+ "C5_promises": {
+  "requests_made_by_verdicts_and_the_record": 0,
+  "verdict_rows_clicked": 2,
+  "upload_5_MB_foreign_layout": {
+   "state": "done",
+   "lanes": 23,
+   "moved_to_disk": 0,
+   "new_temporary_files": 0
+  },
+  "site_tests": "16 passed in 90.49s (0:01:30)",
+  "ok": true
+ },
+ "example_record": {
+  "aeris_pilot_record": 1,
+  "job": {
+   "sample": false,
+   "area_ha": 35.5,
+   "lanes": 23,
+   "spray_runs": 23,
+   "recorder_interval_s": 0.2,
+   "has_flow": true,
+   "inputs_recorded": 2,
+   "inputs": 13,
+   "flow_findings_not_shown": 0
+  },
+  "findings": [
+   {
+    "id": "f0",
+    "type": "flow",
+    "run": 15,
+    "kind": "flow fault",
+    "what": [
+     "volume -12.0 %",
+     "2 s of steady spraying at 30 % of expected",
+     "unsteady: flow varies by 29 % in steady spraying (usual 1 %)"
+    ],
+    "flown_again": false,
+    "verdict": "act"
+   },
+   {
+    "id": "g0",
+    "type": "lane gap",
+    "between_runs": [
+     9,
+     10
+    ],
+    "what": [
+     "40 m apart where 20 m is usual"
+    ],
+    "verdict": "not_real"
+   }
+  ],
+  "minutes_with_aeris": 0.1,
+  "minutes_without_stated": 25,
+  "usual_way": "the recorder map on a laptop",
+  "note": ""
+ },
+ "pass": {
+  "C1_importer_same_job": true,
+  "C2_importer_refuses_with_a_reason": true,
+  "C3_record_holds_no_location": true,
+  "C4_summary_is_right": true,
+  "C5_site_keeps_its_promises": true
+ },
+ "the_pilot": {
+  "records_received": 0,
+  "P1_time": null,
+  "P2_real": null,
+  "P3_actionable": null,
+  "P4_not_real": null,
+  "P5_judged": null,
+  "note": "not run: no operator has taken part"
+ }
+}

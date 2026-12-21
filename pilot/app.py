@@ -95,6 +95,7 @@ REPORT = """<div class="wrap" style="padding-top:38px;padding-bottom:30px">
 <div class="eyebrow">Report</div>
 <h1 style="font-size:clamp(1.8rem,3.6vw,2.5rem)">{% if sample %}The sample job{% else %}Your spray job{% endif %}</h1>
 <div class="chips"><span class="chip">{{ '%.1f'|format(r.area_ha) }} ha {{ 'inside the boundary' if r.boundary_given else 'treated' }}</span>{% if r.not_assessed_ha > 0 %}<span class="chip">{{ '%.1f'|format(r.not_assessed_ha) }} ha not assessed (speed outside the model)</span>{% endif %}<span class="chip">{{ r.lanes }} lanes, about {{ '%.0f'|format(r.lane_spacing_m) }} m apart</span>{% if r.released_L %}<span class="chip">{{ '%.0f'|format(r.released_L) }} L released</span>{% endif %}<span class="chip">{{ r.assumed }} of {{ r.inputs }} inputs guessed</span></div>
+{% if r.read_as and not sample %}<details style="margin:10px 0"><summary class="soft" style="cursor:pointer;font-size:.9rem">How your file was read</summary><ul class="soft" style="font-size:.9rem">{% for n in r.read_as %}<li>{{ n }}</li>{% endfor %}</ul></details>{% endif %}
 {% if no3d %}<div class="note"><strong>Your browser could not start 3D graphics,</strong> so here is the written report. Everything Aeris found is on this page; only the replay is missing.</div>{% endif %}
 <div class="note"><strong>Simulation, not measurement.</strong> {{ r.assumed }} of {{ r.inputs }} inputs were not recorded and were guessed across the whole range the model covers.{% if sample %} This job is made up.{% endif %}</div>
 
@@ -155,7 +156,7 @@ MAIN = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name=
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2314181e'/%3E%3Cpath d='M5 23L16 7l11 16' fill='none' stroke='%23ffb224' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M10 19h12' stroke='%23e6eaf0' stroke-width='2.4'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="{{ url_for('static', filename='main.css') }}"></head><body>
 <header class="top"><div class="wrap"><a class="logo" href="{{ url_for('home') }}"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 25L16 6l11 19" fill="none" stroke="#ffb224" stroke-width="3" stroke-linejoin="round"/><path d="M10 20h12" stroke="#e6eaf0" stroke-width="2.4"/></svg>AERIS</a>
-<nav><a class="opt" href="#finds">What it finds</a><a class="opt" href="#how">How it works</a><a class="opt" href="#trust">What to trust</a><a class="opt" href="{{ contact }}">Request a pilot</a><a class="btn sm" href="{{ url_for('job', job_id='sample') }}">Open the demo</a></nav></div></header>
+<nav><a class="opt" href="#finds">What it finds</a><a class="opt" href="#how">How it works</a><a class="opt" href="#trust">What to trust</a><a class="opt" href="{{ url_for('pilot') }}">The pilot</a><a class="opt" href="{{ contact }}">Request a pilot</a><a class="btn sm" href="{{ url_for('job', job_id='sample') }}">Open the demo</a></nav></div></header>
 
 <section class="hero" style="padding-bottom:0"><div class="wrap">
 <div class="lab">Aerial application · job review</div>
@@ -219,7 +220,7 @@ WORK = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name=
 <form method="post" action="{{ url_for('run') }}" style="display:contents"><input type="hidden" name="span" value="15.9"><button class="tb opt" name="sample" value="1">Sample job</button></form>
 <span class="sep opt"></span><span class="seglab">View</span><div class="seg" role="group" aria-label="view"><button data-mode="3d">3D</button><button data-mode="split">Split</button><button data-mode="map">Map</button></div>
 <span class="seglab">Ground</span><div class="seg" role="group" aria-label="what the ground shows"><button data-layer="dose">Dose</button><button data-layer="under">Too little</button><button data-layer="agreement">How sure</button></div>
-<span class="grow"></span><a class="tb opt" href="{{ url_for('report', job_id=job_id) }}">Full report</a><button class="tb" id="about">About &amp; limits</button><a class="tb opt" href="{{ contact }}" style="color:var(--amber);text-decoration:none">Request a pilot</a><span class="sim" title="Nothing here is measured on the ground">SIMULATION</span>
+<span class="grow"></span><a class="tb opt" href="{{ url_for('report', job_id=job_id) }}">Full report</a><button class="tb" id="record">Pilot record</button><button class="tb" id="about">About &amp; limits</button><a class="tb opt" href="{{ contact }}" style="color:var(--amber);text-decoration:none">Request a pilot</a><span class="sim" title="Nothing here is measured on the ground">SIMULATION</span>
 </header>
 
 <aside class="side left">
@@ -227,6 +228,7 @@ WORK = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name=
 <div class="sect"><h2>Lane gaps <span class="n" id="n-gaps">0</span></h2><div id="gaps"></div></div>
 <div class="sect"><h2>Inputs recorded <span class="n" id="n-inputs"></span></h2><dl class="kv" id="inputs"></dl>
 <p class="hint" style="margin-top:10px">Everything marked guess is tried across the whole range the model covers. <button class="link" id="open2">Add what you know</button> to narrow the result.</p><div class="limits" id="unsupported" style="margin-top:8px"></div>
+<details id="readas" style="margin-top:10px;display:none"><summary class="hint" style="cursor:pointer">How your file was read</summary><ul class="hint" id="readas-list" style="margin:6px 0 0 16px;padding:0"></ul></details>
 {% if job_id != 'sample' %}<form method="post" action="{{ url_for('delete', job_id=job_id) }}" style="margin-top:10px"><button class="link" style="color:var(--soft)">Delete this review now</button></form>{% endif %}</div>
 </aside>
 
@@ -268,6 +270,15 @@ WORK = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name=
 <label class="chk"><input type="checkbox" name="gaps" value="1"><span>No boundary file: count ground between lanes as field (up to three lane spacings), for when a gap is a lane that should have been flown.</span></label></details>
 <p class="hint">Your file is read in memory and not kept. The review stays in memory for up to 30 minutes so you can reload it, and you can delete it sooner. Nothing is written to disk.</p></div>
 <div class="dfoot"><button type="button" class="tb" id="cancel">Cancel</button><button class="tb primary" type="submit">Review this job</button></div></form></dialog>
+
+<dialog id="dlg-record"><div class="dhead"><h3>Pilot record</h3><button type="button" class="x" id="close3" aria-label="Close">×</button></div><div class="dbody about">
+<p>For operators taking part in a pilot. Give each finding on the left a verdict, then download this record and send it to SaySen. It is made in your browser; this site does not receive it.</p>
+<div id="rec-sum"></div>
+<div class="f" style="margin-top:12px"><label for="rec-without">How many minutes does the same review take you without Aeris?</label><input id="rec-without" type="number" min="0" step="1" placeholder="minutes"></div>
+<div class="f"><label for="rec-way">How do you review a job today?</label><input id="rec-way" type="text" maxlength="200" placeholder="for example: the recorder's own map, on a laptop"></div>
+<div class="f"><label for="rec-note">Anything to add (optional)</label><input id="rec-note" type="text" maxlength="400"></div>
+<p class="hint">The record holds the size of the job, each finding with your verdict, and the minutes above. It holds no position, no date or time of day, no file name and no track.</p></div>
+<div class="dfoot"><button type="button" class="tb" id="rec-show">Show what is in it</button><button type="button" class="tb primary" id="rec-save">Download the record</button></div><pre id="rec-pre" style="display:none;max-height:220px;overflow:auto;margin:0 18px 16px;font-size:11px;color:var(--soft)"></pre></dialog>
 
 <dialog id="dlg-about"><div class="dhead"><h3>About Aeris, and its limits</h3><button type="button" class="x" id="close2" aria-label="Close">×</button></div><div class="dbody about">
 <p><b>Aeris reviews an aerial spray job from its log.</b> It checks the flow the recorder reports against the aircraft's own behaviour, then lays a model of the spray along the recorded track for forty different sets of everything the log does not record: wind, height, drop size, load, nozzle setup, weather.</p>
@@ -317,6 +328,42 @@ def ensure_sample():
 def home():
     ensure_sample()                                    # so the demo is ready by the time a visitor clicks through
     return render_template_string(MAIN, contact=CONTACT)
+
+
+PILOT = """<div class="wrap" style="padding-top:38px;padding-bottom:30px;max-width:820px">
+<div class="eyebrow">The pilot</div><h1 style="font-size:clamp(1.8rem,3.6vw,2.5rem)">Try Aeris on your own jobs, and tell us if it is right</h1>
+<p>A pilot is a few weeks in which you review your own completed spray jobs with Aeris and say, finding by finding, whether it was right and whether it mattered. It costs you a few minutes a job. What comes out of it is two numbers we do not have yet: how much time a review takes with Aeris against without it, and how many of the things it lists are real and worth acting on.</p>
+<h2>What you do</h2>
+<ol><li><strong>Export a job as CSV</strong> from your recorder or flow controller: time, position, the spray switch, and the flow asked for and reported if you have them. The site reads common layouts (commas or semicolons, mph or knots, gallons or litres a minute, clock times) and shows you how it read each column.</li>
+<li><strong>Open it in the workspace.</strong> The review takes about half a minute.</li>
+<li><strong>Give each finding a verdict:</strong> real and worth acting on, real but minor, not real, or cannot tell.</li>
+<li><strong>Download the pilot record and send it to us.</strong> It is a small file made in your browser. It holds the size of the job, the findings with your verdicts and the minutes spent. It holds no position, no date, no file name and no track.</li></ol>
+<h2>What you get</h2>
+<p>For every job: the flow faults the recorder holds, named by spray run; lanes left out; a map of where the dose was likely too little, with how sure that is; and a report you can print. At the end of the pilot: the figures across your jobs, and across all operators without names.</p>
+<h2>What Aeris can and cannot tell you</h2>
+<div class="card tablewrap" style="padding:6px 10px"><table><tr><th>it can</th><th>how well, in our own tests</th></tr>
+<tr><td>find a steady loss of flow on a run</td><td>from 7.5 % of the flow, nine times in ten or better</td></tr>
+<tr><td>find a late start, an early or late shut-off</td><td>from about 1 second</td></tr>
+<tr><td>find a run with no flow, a stop, or missing readings</td><td>every time in our tests</td></tr>
+<tr><td>find unsteady flow</td><td>swings of a fifth of the flow or more</td></tr>
+<tr><td>leave good runs alone</td><td>about 1 good run in 300 listed by mistake</td></tr></table></div>
+<div class="card tablewrap" style="padding:6px 10px;margin-top:14px"><table><tr><th>it cannot</th><th>why</th></tr>
+<tr><td>tell you what reached the crop</td><td>its maps are a simulation; they have not been tested blind against collectors in a field</td></tr>
+<tr><td>class single spots of a field</td><td>from track and flow alone only 2 to 3 % of a field can be classed spot by spot; read totals and whole lanes</td></tr>
+<tr><td>find small faults in a file that records once a second</td><td>at that rate only large faults show: a steady loss from about a quarter of the flow</td></tr>
+<tr><td>see a fault that is on most runs of a job</td><td>the usual flow is learned from the job itself</td></tr>
+<tr><td>see a meter that reads normally while the boom does not spray</td><td>it reads the recorder, nothing else</td></tr></table></div>
+<p class="soft" style="font-size:.9rem">The tests were made with faults planted by hand in one recorded job and in made-up jobs. Your recorder may behave differently; finding that out is part of the pilot.</p>
+<h2>What we will count</h2>
+<p>Fixed before the first operator took part, so that the answer cannot be chosen afterwards. With at least 5 operators and 30 jobs: the review takes half the time or less; at least 70 % of judged findings are real; at least 3 findings worth acting on per 10 jobs; no more than 20 % judged not real; at least 80 % of findings could be judged. If a mark is not met, we will say so.</p>
+<h2>Your files</h2>
+<p>Your file is read in memory and not kept. The review stays in memory for up to 30 minutes, or until you delete it. Nothing is written to disk. The pilot record is made in your browser and reaches us only if you send it.</p>
+<p style="margin-top:22px"><a class="btn" href="{{ contact }}">Request a pilot</a> &nbsp; <a href="{{ url_for('job', job_id='sample') }}">or open the demo job first</a></p></div>"""
+
+
+@app.get('/pilot')
+def pilot():
+    return page(PILOT, title='the pilot', job_id='sample', contact=CONTACT)
 
 
 @app.get('/demo')

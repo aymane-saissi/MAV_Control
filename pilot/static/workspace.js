@@ -57,6 +57,32 @@ $('inputs').innerHTML = R.sheet.map((s) => { const rec = s.status !== 'assumed',
 $('n-inputs').textContent = `${R.inputs - R.assumed}/${R.inputs}`;
 if (R.not_assessed_ha > 0) $('jobmeta').textContent += ` · ${R.not_assessed_ha.toFixed(1)} ha not assessed`;
 if (R.cut.length || R.log.spray_rows_outside_speed_range) $('unsupported').innerHTML = '<p style="color:var(--red)"><b style="color:var(--red)">Outside what the model covers:</b> ' + [...R.cut.map((c) => c.input.replace(/_/g, ' ')), ...(R.log.spray_rows_outside_speed_range ? [R.log.spray_rows_outside_speed_range + ' spraying rows by speed; that ground is grey and left out of the totals'] : [])].join('; ') + '.</p>';
+// ---- the pilot: a verdict on each finding, kept in this browser only, and a record to download (chapter 40)
+const VERDICTS = [['act', 'Real, act on it'], ['minor', 'Real, minor'], ['not_real', 'Not real'], ['cannot_tell', 'Cannot tell']], VKEY = 'aeris-verdicts:' + location.pathname;
+let verdicts = {}; try { verdicts = JSON.parse(sessionStorage.getItem(VKEY) || '{}'); } catch (e) { verdicts = {}; }
+document.querySelectorAll('#faults .item, #gaps .item').forEach((item) => { const k = item.dataset.k, row = document.createElement('div'); row.className = 'verdict'; row.dataset.k = k;
+  row.innerHTML = VERDICTS.map(([v, label]) => `<button type="button" data-v="${v}" aria-pressed="${verdicts[k] === v}">${label}</button>`).join('');
+  row.onclick = (ev) => { const b = ev.target.closest('button'); if (!b) return; verdicts[k] = verdicts[k] === b.dataset.v ? undefined : b.dataset.v; try { sessionStorage.setItem(VKEY, JSON.stringify(verdicts)); } catch (e) { /* private mode: kept for this page only */ }
+    row.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', verdicts[k] === x.dataset.v)); };
+  item.after(row); });
+let inView = 0, since = document.visibilityState === 'visible' ? performance.now() : null;
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') since = performance.now(); else if (since !== null) { inView += performance.now() - since; since = null; } });
+const minutesInView = () => Math.round((inView + (since !== null ? performance.now() - since : 0)) / 6000) / 10;
+function pilotRecord() {
+  const findings = [...D.events.map((e, i) => ({ id: 'f' + i, type: 'flow', run: e.run, kind: e.kind, what: e.what, flown_again: !!e.flown_again, verdict: verdicts['f' + i] || null })),
+    ...D.gaps.map((e, i) => ({ id: 'g' + i, type: 'lane gap', between_runs: e.between_runs, what: [`${e.spacing_m.toFixed(0)} m apart where ${e.usual_m.toFixed(0)} m is usual`], verdict: verdicts['g' + i] || null }))];
+  const w = parseFloat($('rec-without').value);
+  return { aeris_pilot_record: 1, job: { sample: !!R.sample, area_ha: +R.area_ha.toFixed(1), lanes: R.lanes, spray_runs: R.runs, recorder_interval_s: R.interval_s, has_flow: !!R.has_flow, inputs_recorded: R.inputs - R.assumed, inputs: R.inputs, flow_findings_not_shown: (R.flow && R.flow.more) || 0 },
+    findings, minutes_with_aeris: minutesInView(), minutes_without_stated: Number.isFinite(w) ? w : null, usual_way: $('rec-way').value.trim().slice(0, 200), note: $('rec-note').value.trim().slice(0, 400) };
+}
+$('record').onclick = () => { const r = pilotRecord(), judged = r.findings.filter((f) => f.verdict).length;
+  $('rec-sum').innerHTML = `<p><b>${r.findings.length}</b> finding${r.findings.length === 1 ? '' : 's'} on this job, <b>${judged}</b> with your verdict. Open and in view for <b>${r.minutes_with_aeris.toFixed(1)}</b> minutes.</p>` + (R.sample ? '<p style="color:var(--amber)">This is the made-up sample job. A record of it is marked as such and is not counted.</p>' : '');
+  $('rec-pre').style.display = 'none'; $('dlg-record').showModal(); };
+$('close3').onclick = () => $('dlg-record').close();
+$('rec-show').onclick = () => { const p = $('rec-pre'); p.textContent = JSON.stringify(pilotRecord(), null, 1); p.style.display = p.style.display === 'none' ? 'block' : 'none'; };
+$('rec-save').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(pilotRecord(), null, 1)], { type: 'application/json' })); a.download = 'aeris-pilot-record.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
+if (!R.sample && R.read_as && R.read_as.length) { $('readas').style.display = 'block'; $('readas-list').innerHTML = R.read_as.map((n) => `<li>${n.replace(/</g, '&lt;')}</li>`).join(''); }
+window.aerisPilotRecord = pilotRecord;
 function select(b) { document.querySelectorAll('.item.sel').forEach((e) => e.classList.remove('sel')); b.classList.add('sel'); }
 function clock(s) { return `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`; }
 
