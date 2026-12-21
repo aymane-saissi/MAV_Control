@@ -183,6 +183,8 @@ def run(T, span, known=None, count_gaps_as_field=False, wind_from_deg=None, wind
     has_flow = 'applied' in T and np.nanmax(np.nan_to_num(T['applied'])) > 0; fc = FR.check(T) if has_flow else None
     res = JH.run_job(filled(T), fam, JH.sheet(fam, **given), None, shift_half=SIDEWAYS_M, cell=cell_size(T), field=boundary if boundary is not None else ('rule' if count_gaps_as_field else None), seed=seed, set_aside_speeds=True)
     J, S, R, ok = res['job'], res['summary'], res['summary']['ratio'], res['assessed']; ext = [0, J.nu * J.cell, 0, J.nw * J.cell]; rel = res['ledger'][0]['released']
+    if not ok.any():
+        v = T['v'][T['on'] == 1]; raise LogError(f'No part of this job was flown at a speed the spray model covers (45 to 75 m/s). The speeds read while spraying are {np.percentile(v, 5):.0f} to {np.percentile(v, 95):.0f} m/s. If that is not right, check the unit of the speed column.')
     f = np.stack([np.mean(R < JR.LOW, 0), np.mean((R >= JR.LOW) & (R <= JR.HIGH), 0), np.mean(R > JR.HIGH, 0)]); agree = np.where(ok, f.max(0), np.nan)
     uu, ww = np.where(ok.any(0))[0], np.where(ok.any(1))[0]; xl, yl = (max(uu[0] * J.cell - 60, 0), (uu[-1] + 1) * J.cell + 60), (max(ww[0] * J.cell - 60, 0), (ww[-1] + 1) * J.cell + 60)
     def picture(v, cmap, lo, hi, label):

@@ -129,3 +129,31 @@ def test_the_flow_findings_come_with_the_cautions_the_benchmark_calls_for():
 
 def test_a_fault_on_the_first_run_is_listed_and_does_not_make_good_runs_look_wrong():
     r = engine.run(engine.read_log(with_run('180', run=1)), 15.9); got = {f['run']: f['kind'] for f in r['flow']['listed']}; assert got == {1: 'flow fault', 15: 'flow fault'}
+
+
+def test_common_layouts_read_as_the_same_job_and_say_how_they_were_read():
+    import importer
+    rows = [l.split(',') for l in SAMPLE.strip().split('\n')][1:]; base = engine.read_log(SAMPLE)
+    text = 'Time;Easting (ft);Northing (ft);Ground Speed (mph);Boom State;Flow Target [gal/min];Flow Actual [gal/min]\n' + ''.join(';'.join([f'{float(t):.2f}', f'{float(x) / 0.3048:.3f}', f'{float(y) / 0.3048:.3f}', f'{float(v) / 0.44704:.4f}', 'on' if on == '1' else 'off', f'{float(a) / 3.785411784:.5f}', f'{float(r) / 3.785411784:.5f}']).replace('.', ',') + '\n' for t, x, y, v, on, a, r in rows)
+    T = engine.read_log(text); assert T['runs'] == base['runs'] and np.allclose(T['v'], base['v'], atol=1e-3) and np.allclose(T['applied'], base['applied'], atol=1e-2) and abs(T['width'] / base['width'] - 1) < 0.01
+    said = ' | '.join(T['read_as']); assert 'converted from mph' in said and 'converted from gal/min' in said and 'converted from ft' in said and 'decimal mark' in said
+    cols, notes = importer.read('timestamp,lat,lon,spray\n2001-01-01T23:59:59.5,45,3,1\n2001-01-02T00:00:00.5,45,3,1\n'); assert np.allclose(cols['t'], [0, 1]) and 'date is not kept' in notes[0]
+    assert np.allclose(importer.read('utc,x,y,spray\n23:59:59,0,0,1\n00:00:01,0,0,1\n')[0]['t'], [0, 2])                       # a clock time passing midnight
+    for bad, word in (('time,utc,x,y,spray\n1,1,0,0,1\n', 'both be time'), ('t,x,y,spray,speed_furlongs\n1,0,0,1,3\n', 'furlongs'), ('x,y,spray\n0,0,1\n', 'time column'), ('t,x,y,spray\nnoon,0,0,1\n', 'neither seconds')):
+        with pytest.raises(engine.LogError, match=word): engine.read_log(bad)
+
+
+def test_a_job_flown_wholly_outside_the_speed_range_is_refused_with_the_speeds_read():
+    slow = SAMPLE.replace('t,x,y,speed,', 't,x,y,Ground Speed (mph),')                                                           # the numbers are m/s: read as mph they are about 28 m/s
+    with pytest.raises(engine.LogError, match='45 to 75 m/s'): engine.run(engine.read_log(slow), 15.9)
+
+
+def test_the_pilot_page_the_verdict_buttons_and_the_summary_of_records():
+    import summarise_records as SR
+    c = web.app.test_client(); page = c.get('/pilot').data.decode(); assert 'What we will count' in page and 'no position' in page and 'Request a pilot' in page and '/pilot' in c.get('/').data.decode()
+    work = c.get('/job/sample').data.decode(); assert 'id="record"' in work and 'id="rec-save"' in work; js = c.get('/static/workspace.js').data.decode(); assert 'aeris_pilot_record' in js and 'fetch(' not in js.split('// ---- the pilot')[1].split('function select')[0]
+    rec = lambda vs, w, wo, sample=False: dict(aeris_pilot_record=1, job=dict(sample=sample), findings=[dict(id=f'f{i}', type='flow', kind='flow fault', what=[], verdict=v) for i, v in enumerate(vs)], minutes_with_aeris=w, minutes_without_stated=wo)
+    few = SR.summarise({'a': [rec(['act', 'not_real'], 4, 20), rec(['minor'], 3, None), rec(['act'], 1, 1, sample=True)]})
+    assert few['jobs'] == 2 and few['findings'] == 3 and few['time_ratio_median'] == 0.2 and abs(few['real_share'] - 2 / 3) < 1e-9 and few['actionable_per_10_jobs'] == 5.0 and not few['enough_for_a_verdict'] and few['marks']['P1_time'] is None
+    many = SR.summarise({f'op{k}': [rec(['act', 'minor', 'minor', 'not_real', None], 5, 20) for _ in range(6)] for k in range(5)})
+    assert many['enough_for_a_verdict'] and many['marks'] == dict(P1_time=True, P2_real=True, P3_actionable=True, P4_not_real=False, P5_judged=True)

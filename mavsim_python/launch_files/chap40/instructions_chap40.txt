@@ -1,0 +1,45 @@
+What it is
+  The commercial pilot: its protocol fixed beforehand, and what the
+  site needed for an operator to take part. An importer for common
+  CSV layouts (pilot/importer.py), a verdict on each finding, a pilot
+  record made in the browser, a tool that counts the records
+  (pilot/summarise_records.py) and a page that explains the pilot.
+  The pilot itself has not been run: no operator, no record.
+
+Run the demo
+  python launch_files/chap40/mavsim_chap40.py
+  Starts the site on this machine and opens the browser. At the top
+  of the file: OPEN ('pilot', 'sample' or 'foreign'), LAYOUT, PORT.
+  As delivered it uploads the sample job written with semicolons,
+  decimal commas, feet, mph, gallons a minute and on/off words. In
+  the workspace: "How your file was read" is at the bottom left; give
+  each finding a verdict; "Pilot record" in the top bar makes the file
+  an operator would send. The 3D replay is the workspace itself.
+
+Run the check (about 6 minutes; needs node with playwright)
+  python pilot/check_pilot.py          (from the top of the repository)
+  Plan and protocol, frozen beforehand: water_release/chap40_plan.json
+  Five software marks, five met: 12 of 12 layouts read as the same
+  job; 8 of 8 unreadable files refused with a reason; the record holds
+  no position, date or file name; the summary is exact; verdicts and
+  the record make no request to the server.
+
+Count the records of a pilot
+  python pilot/summarise_records.py records/
+  records/ holds one folder per operator. A verdict on the pilot's
+  marks (time at most half; 70 % of findings real; 3 actionable per 10
+  jobs; at most 20 % not real; 80 % judged) is given only with at
+  least 5 operators and 30 jobs.
+
+Limits
+  No file from a real recorder has been tried. Jobs flown wholly
+  outside 45 to 75 m/s are refused. Time saved and actionable
+  discrepancies have not been measured.
+
+Record the video
+  python launch_files/chap40/record_chap40_video.py out.mp4
+  The result is chap40_commercial_pilot.mp4 at the top of the
+  repository.
+
+Report
+  water_release/chap40_report.md

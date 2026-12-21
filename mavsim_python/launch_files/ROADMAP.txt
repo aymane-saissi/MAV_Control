@@ -358,6 +358,23 @@ Next
     from 25 %), the price of not raising false alarms there. The pilot
     site uses this rule. Report: water_release/chap38R_report.md.
 
+40 The commercial pilot: protocol and readiness (done; the pilot itself not run)
+    The pilot is to measure, with operators, the time a review takes
+    with Aeris against without it and how many findings are real and
+    worth acting on. Neither is measured yet. Fixed beforehand: five
+    marks, judged only with at least 5 operators and 30 jobs. Built: an
+    importer for common CSV layouts that says how it read the file, a
+    verdict on each finding, a record made in the browser with no
+    position or date in it, a tool that counts the records, and a page
+    that explains the pilot. Five software marks, five met.
+    Report: water_release/chap40_report.md.
+
+40b The pilot run (waiting for operators)
+    Records from at least 5 operators and 30 jobs, counted with
+    pilot/summarise_records.py against the marks of chapter 40. Also
+    wanted: files as real recorders export them, and a flow-only review
+    for jobs flown outside the spray model's speed range.
+
 28d Blind end-to-end validation (waiting for data)
     Needs matched flight, controller, weather and collector records with
     the collector measurements withheld until predictions are frozen.

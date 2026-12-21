@@ -44,6 +44,24 @@ it). Nothing in it comes from a real flight.
 Limits: 6 MB, 80,000 rows, 25,000 spraying rows. Larger jobs are mapped on
 coarser cells.
 
+The site also reads the layouts an operator is likely to have
+(`importer.py`): semicolons or tabs, a decimal comma, common column names,
+units in the column name (`Ground Speed (mph)`, `speed_kts`,
+`Flow [gal/min]`, `x (ft)`), clock times or dates and times, and on/off
+words for the spray switch. It shows the visitor how each column was read.
+It does not read any recorder's native format.
+
+## The pilot
+
+`/pilot` explains the pilot to an operator. In the workspace every finding
+has four verdict buttons, and "Pilot record" makes a small file in the
+browser for the operator to send: the size of the job, the findings with
+their verdicts and the minutes spent, with no position, date or file name.
+The site does not receive it. `python pilot/summarise_records.py records/`
+counts the records sent in (one folder per operator) against the marks
+fixed in `mavsim_python/water_release/chap40_plan.json`.
+`python pilot/check_pilot.py` checks all of this on the running site.
+
 ## What it does with the file
 
 Reads it into memory, turns latitude and longitude into metres from the

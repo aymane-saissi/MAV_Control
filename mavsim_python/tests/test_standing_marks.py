@@ -176,3 +176,9 @@ def test_38R_repaired_flow_check_eight_of_nine_and_chapter_38_untouched():
     c = r['checks']; assert c['R1_listed_by_interval']['1.0'] < 0.05 and c['R2_clear_found_by_family']['swings_pct_with_a_2s_period'] == 1.0 and c['R3_clear_found_by_family_and_interval']['1.0']['swings_pct_with_a_2s_period'] == 0.0
     assert min(v for dt, d in c['R3_clear_found_by_family_and_interval'].items() if dt != '1.0' for v in d.values()) >= 0.9 and [e['run'] for e in r['recorded_as_it_is']['at502b_2024']] == [42, 43, 44, 45]
     assert sum(J('chap38_results.json')['pass'].values()) == 2
+
+
+def test_40_pilot_ready_five_of_five_and_the_pilot_itself_not_run():
+    r = J('chap40_results.json'); assert all(r['pass'].values()) and len(r['pass']) == 5 and len(r['C1_layouts']) == 12 and len(r['C2_refusals']) == 8
+    assert r['the_pilot']['records_received'] == 0 and all(r['the_pilot'][k] is None for k in ('P1_time', 'P2_real', 'P3_actionable', 'P4_not_real', 'P5_judged'))
+    assert r['C5_promises']['requests_made_by_verdicts_and_the_record'] == 0 and not r['C3_record']['numbers_near_a_latitude_or_longitude']
