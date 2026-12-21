@@ -1,0 +1,34 @@
+{
+ "title": "Chapter 37: the flow check made per spray run, with total loss and missing readings caught, and four repairs to the pilot site",
+ "written": "before any of the new code was run. Known beforehand: the reviewer's four failures, each reproduced (the AT-502B fault on run 42 labelled 'run 30'; its footprint worked out on run 41, 80 m2; a whole run set to zero flow not listed; a whole run with readings removed not listed). Also seen while planning: on the recorded AT-502B job runs 43, 44 and 45 (about 2,950 m of lane) have the spray flag on and no reported flow at all, and the same lanes are flown again by later runs. Chapter 28b noted the zero flow and excluded those windows by rule; nothing from chapter 34 on has listed it.",
+ "why": "A review found that the flow check, and the pilot built on it, confuse flow-analysis windows with spray runs. The check of chapters 28b to 36-R groups nearby runs into windows, numbers the windows, and drops any window that is mostly zero flow before looking at it. So a fault is reported under the wrong number, its footprint is worked out on the wrong run, and the worst fault there is, a run with no flow, is never reported. The verdicts of earlier chapters stand; their flow listings by 'window' should be read with this in mind.",
+ "the_check": {
+  "unit": "the spray run: one unbroken stretch with the spray switch on, numbered as in the track. Nothing is dropped before it is looked at.",
+  "ordinary_runs": "the table of reported over asked flow against time since switch-on and switch-off is learned, as in 32-R, from the first three runs that are neither missing readings nor without flow.",
+  "what_is_listed_for_a_run": {
+   "readings_missing": "more than 20 % of its rows, or 2 s on end, have no reported flow (a blank, not a zero)",
+   "no_flow": "reported flow below 5 % of the flow asked for on more than half its rows, or for 2 s on end after the first 2 s",
+   "as_before": "volume more than 5 % from the table's; the mean difference over the 2 s after switch-on or after switch-off above 25 % of steady flow; any 2 s of steady spraying below 80 % or above 120 % of the table's"
+  },
+  "flown_again": "a run listed for no flow or missing readings is marked 'flown again' if a later run covers at least 80 % of its length within half a lane spacing of it.",
+  "footprint": "worked out on the run named, against the same flight with the flow asked for on that run (36-R). For a run with readings missing the map uses the flow asked for and says so."
+ },
+ "the_pilot": {
+  "labels": "every fault is named by its spray run; the camera, the timeline mark and the footprint all use that run.",
+  "no_3d": "if the browser cannot start 3D graphics the visitor is taken to the written report, which needs none.",
+  "privacy": "uploads are read into memory only (never a temporary file, whatever their size); the wording says what is true: the file is not kept, the review made from it stays in memory for up to 30 minutes and can be deleted at once; nothing is written to disk.",
+  "science": "ground flown outside the model's speed range is set aside and shown as not assessed (36-R); a field boundary can be uploaded as a second file (36-R).",
+  "contact": "a 'Request a pilot' button on the main page and in the workspace."
+ },
+ "pass_marks": {
+  "K1_the_right_run": "on the recorded AT-502B job every listed fault carries the number of the run in which it lies (checked against the track independently of the check's own bookkeeping), the fault of 36-R is listed on run 42, and its footprint's median is inside 36-R's range of 1,790 to 3,780 m2.",
+  "K2_total_loss": "each run after the first three, in turn, with its reported flow set to zero: listed as 'no flow' every time, on the sample job and on the AT-502B job.",
+  "K3_missing_readings": "each run after the first three, in turn, with its reported flow blanked: listed as 'readings missing' every time, and never as 'no flow'.",
+  "K4_nothing_lost": "the four faults of chapter 34 (10 % low throughout; opening 1 s late; shut-off 1 s late; 3 s at half flow) put into each later run of the AT-502B job in turn: each kind found in at least 90 % of runs. Of the runs as recorded, not counting runs with no flow at all, no more than 10 % are listed.",
+  "K5_the_recorded_loss": "on the AT-502B job runs 43, 44 and 45 are listed as 'no flow' and marked 'flown again'.",
+  "K6_the_pilot": "with 3D graphics switched off in the browser the visitor ends on the written report; a 5 MB upload creates no file on disk; a field boundary and the speed set-aside reach the result; the pilot's tests pass."
+ },
+ "reported_without_a_mark": "how many runs each rule lists on the recorded job; what the same job's listing was before (by window); the sample job with a total loss planted.",
+ "not_done_here": "a benchmark of precision and recall on many faults (proposed as chapter 38); importers for real recorder formats.",
+ "expectation_recorded_beforehand": "K1 met; the footprint about 2,500 m2. K2 and K3 met: they are what the rules are written for. K4: doubtful on 'opening 1 s late', which was the weakest in chapter 34 (92 %); per run it should be a little better because two runs no longer share one window's averages; the clean share about 5 %. K5 met. K6 met. The recorded job will list five or six runs: 42, the three without flow, the early shut-off chapter 34 listed as window 18, and perhaps one more."
+}
