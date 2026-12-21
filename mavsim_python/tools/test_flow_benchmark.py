@@ -58,12 +58,12 @@ def learning(T, others, check=FC.check, run=2):
     for fam, size in (('low_throughout_pct', 10), ('opens_late_s', 1), ('dip_to_half_for_s', 2), ('no_flow', 1)):
         Tk = FB.plant(T, run, fam, size)
         if Tk is None: continue
-        c = check(Tk); listed = {e['run'] for e in c['listed']}; new = [k for k in others if k in listed and k not in was]
-        out[f'{fam}={size}'] = dict(listed=run in listed, learned_from=c['learned_from'], others_made_listed=len(new) / max(len(others), 1))
+        c = check(Tk); listed = {e['run'] for e in c['listed']}; new = [k for k in others if k in listed and k not in was and k != run]
+        out[f'{fam}={size}'] = dict(listed=run in listed, learned_from=c['learned_from'], others_made_listed=len(new) / max(len([k for k in others if k != run]), 1))
     return out
 
 
-def main(check=FC.check, write=True):
+def main(check=FC.check, write=True, seeds=range(16)):
     out = dict(plan=PLAN); rec = {}
     # ---- the recorded jobs
     T = load_track('at502b'); c0 = check(T); ordinary = [e['run'] for e in c0['runs'] if not e['learned'] and e['run'] not in (42, 43, 44, 45)]
@@ -74,7 +74,7 @@ def main(check=FC.check, write=True):
     out['recorded'] = rec
     # ---- the made-up jobs
     made = {}; clean = {dt: [0, 0] for dt in FB.INTERVALS}; clean_zero = {dt: [0, 0] for dt in FB.INTERVALS}; by_dt = {dt: [] for dt in FB.INTERVALS}
-    for seed in range(16):
+    for seed in seeds:
         J = FB.made_up_job(seed); dt = J['dt']; cj = check(J); later = [e['run'] for e in cj['runs'] if not e['learned']]; listed = [e['run'] for e in cj['listed']]
         clean[dt][0] += len(listed); clean[dt][1] += len(later); targets = sorted(np.random.default_rng(seed).choice(later, 6, replace=False).tolist()); base_j, cs = bench(J, targets, check)
         by_dt[dt] += cs; all_cases += [dict(c, job=f'made_up_{seed}', dt=dt) for c in cs]; made[str(seed)] = dict(interval_s=dt, later_runs=len(later), listed_without_a_fault=[(e['run'], e['what']) for e in cj['listed']], targets=targets)
@@ -90,7 +90,7 @@ def main(check=FC.check, write=True):
     kind_right = {fam: float(np.mean([c['kind'] == want(c) for c in named if c['family'] == fam])) for fam in FB.KIND}; kind_wrong = float(np.mean([c['kind'] in ('no flow', 'readings missing') for c in rest]))
     neg_rec = float(np.mean([c['found'] for c in all_cases if is_neg(c) and c['job'] == 'at502b_2024'])); neg_made = float(np.mean([c['found'] for c in all_cases if is_neg(c) and c['job'].startswith('made')]))
     b7_listed = float(np.mean([v['listed'] for j in B7.values() for v in j.values()])); b7_others = float(max(v['others_made_listed'] for j in B7.values() for v in j.values()))
-    b7_by = {f: dict(listed=float(np.mean([j[f]['listed'] for j in B7.values() if f in j])), others_made_listed_mean=float(np.mean([j[f]['others_made_listed'] for j in B7.values() if f in j])), others_made_listed_worst=float(max(j[f]['others_made_listed'] for j in B7.values() if f in j))) for f in B7['made_up_0']}
+    b7_by = {f: dict(listed=float(np.mean([j[f]['listed'] for j in B7.values() if f in j])), others_made_listed_mean=float(np.mean([j[f]['others_made_listed'] for j in B7.values() if f in j])), others_made_listed_worst=float(max(j[f]['others_made_listed'] for j in B7.values() if f in j))) for f in B7[f'made_up_{list(seeds)[0]}']}
     out['checks'] = dict(B1_listed_overall=fa_all, B1_listed_by_interval=fa_dt, B2_clear_found_by_family=B2, B3_clear_found_by_family_and_interval=B3, B4_cases=len(all_cases), B4_another_run_listed=spill, B5_right_kind=kind_right, B5_other_faults_called_no_flow_or_missing=kind_wrong,
                          B6_negligible_listed=dict(recorded=neg_rec, made_up=neg_made), B7_by_fault=b7_by, B7_listed=b7_listed, B7_others_worst=b7_others)
     out['deviations'] = ['B7 on the 2024 job: the faults are put into run 1, not run 2. Run 2 lasts 5.8 s and the faults need 6 s. Found when the test was first run; it stopped before printing any result.']
@@ -108,7 +108,9 @@ def main(check=FC.check, write=True):
     out['without_a_mark'] = dict(smallest_found_90pct_recorded={fam: smallest(cur[fam], fam in desc) for fam in cur}, smallest_found_90pct_made_up={str(dt): {fam: smallest(out['made_up']['curves'][str(dt)][fam], fam in desc) for fam in cur} for dt in FB.INTERVALS},
                                  which_measure_found_it_recorded=did, recall_clear=dict(recorded=recall_rec, made_up=recall_made), false_alarm=dict(recorded=fa_rec, made_up=fa_all),
                                  precision=dict(recorded={'1_in_20': prec(0.05, recall_rec, fa_rec), '1_in_5': prec(0.2, recall_rec, fa_rec)}, made_up={'1_in_20': prec(0.05, recall_made, fa_all), '1_in_5': prec(0.2, recall_made, fa_all)}))
+    out['all_cases'] = all_cases if not write else None
     if not write: return out
+    del out['all_cases']
     json.dump(out, open(WR / 'chap38_results.json', 'w'), indent=1); figure(out)
     for kk, v in out['pass'].items(): print(('met     ' if v else 'NOT MET ') + kk)
     return out
