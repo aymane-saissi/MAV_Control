@@ -169,3 +169,10 @@ def test_38_benchmark_two_of_seven():
     c = r['checks']; assert c['B4_another_run_listed'] == 0.0 and c['B1_listed_by_interval']['1.0'] > 0.15 and c['B2_clear_found_by_family']['swings_pct_with_a_2s_period'] < 0.05
     assert min(v for f, v in c['B2_clear_found_by_family'].items() if not f.startswith('swings')) > 0.9 and c['B7_by_fault']['low_throughout_pct=10']['listed'] == 0.0 and len(r['deviations']) == 1
     assert sum(J('chap37_results.json')['pass'].values()) == 5
+
+
+def test_38R_repaired_flow_check_eight_of_nine_and_chapter_38_untouched():
+    r = J('chap38R_results.json'); want = dict.fromkeys(r['pass'], True); want['R3_clear_faults_made_up_jobs'] = False; assert r['pass'] == want and len(want) == 9
+    c = r['checks']; assert c['R1_listed_by_interval']['1.0'] < 0.05 and c['R2_clear_found_by_family']['swings_pct_with_a_2s_period'] == 1.0 and c['R3_clear_found_by_family_and_interval']['1.0']['swings_pct_with_a_2s_period'] == 0.0
+    assert min(v for dt, d in c['R3_clear_found_by_family_and_interval'].items() if dt != '1.0' for v in d.values()) >= 0.9 and [e['run'] for e in r['recorded_as_it_is']['at502b_2024']] == [42, 43, 44, 45]
+    assert sum(J('chap38_results.json')['pass'].values()) == 2

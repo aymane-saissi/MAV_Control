@@ -1,0 +1,40 @@
+What it is
+  The flow check repaired against the benchmark of chapter 38
+  (water_release/flow_check_r.py): the usual flow is the median over
+  all ordinary runs and every run is checked; a measure of
+  unsteadiness; lines that widen with the recorder interval; asked
+  flow zero between runs handled; a stop inside a run named a flow
+  fault. Judged on chapter 38's benchmark and on 16 new made-up jobs
+  (tools/test_flow_benchmark_r.py). The pilot site uses it.
+
+Run the demo
+  python launch_files/chap38R/mavsim_chap38R.py
+  At the top of the file: RULE ('repaired' or 'chapter 37'), FAMILY,
+  SIZE, RUN, REPLAY_SPEED, FOLLOW_AIRCRAFT. As delivered: flow swinging
+  by 40 % in run 32, listed as unsteady by the repaired rule and not
+  at all by the old one. With RUN = 1 and 'low_throughout_pct', 10 the
+  old rule lists 54 good runs and not run 1; the repaired rule lists
+  run 1 (and the four real ones, 42 to 45).
+
+Run the test (about 10 minutes)
+  python tools/test_flow_benchmark_r.py
+  Plan, frozen beforehand: water_release/chap38R_plan.json
+  Nine marks, eight met. False alarms on new made-up jobs 0.3 % (old
+  rule 5.5 %; at one reading a second 1.2 % against 22 %). Swinging
+  flow found 100 % on the recorded job (was 2 %). A fault in an early
+  run listed 94 to 100 % and no longer spoils other runs. Asked flow
+  zero between runs: 0.3 % listed (was 17 %). Not met: clear faults at
+  one reading a second, where a steady loss is found nine times in ten
+  only from 25 % and swinging flow not at all.
+
+Limits
+  Faults planted by hand; all jobs but two made up, from one
+  generator. The repairs were designed knowing chapter 38's results.
+
+Record the video
+  xvfb-run -a python launch_files/chap38R/record_chap38R_video.py out.mp4
+  The result is chap38R_flow_check_repaired.mp4 at the top of the
+  repository.
+
+Report
+  water_release/chap38R_report.md

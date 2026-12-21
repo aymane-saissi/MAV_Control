@@ -13,7 +13,7 @@ SAMPLE = (HERE / 'sample_job.csv').read_text()
 def test_sample_job_finds_the_flow_fault_and_the_lane_left_out():
     T = engine.read_log(SAMPLE); r = engine.run(T, 15.9)
     assert r['lanes'] == 23 and 19.0 < r['lane_spacing_m'] < 21.5 and r['assumed'] == 11 and not r['cut']
-    assert [(f['run'], f['kind']) for f in r['flow']['listed']] == [(15, 'flow fault')] and r['flow']['learned_from'] == [1, 2, 3] and r['flow']['listed'][0]['footprint']['draws_with_more'] >= 38
+    assert [(f['run'], f['kind']) for f in r['flow']['listed']] == [(15, 'flow fault')] and r['flow']['usual_from'] == 23 and r['flow']['listed'][0]['footprint']['draws_with_more'] >= 38
     assert len(r['lane_gaps']) == 1 and 38 < r['lane_gaps'][0]['spacing_m'] < 43
     assert 0.0 < r['share_under'][0] <= r['share_under'][1] <= r['share_under'][2] < 0.6 and all(p.startswith('data:image/png;base64,') for p in r['pictures'].values())
 
@@ -122,7 +122,10 @@ def test_the_site_says_what_is_kept_and_offers_a_pilot():
 
 
 def test_the_flow_findings_come_with_the_cautions_the_benchmark_calls_for():
-    T = engine.read_log(SAMPLE); fc = engine.FC.check(T); c = engine.flow_cautions(T, fc); assert len(c) == 1 and 'runs 1, 2, 3' in c[0]
-    slow = dict(T); keep = np.arange(0, len(T['t']), 6); slow = {k: (v[keep] if isinstance(v, np.ndarray) and len(v) == len(T['t']) else v) for k, v in T.items()}
+    T = engine.read_log(SAMPLE); fc = engine.FR.check(T); c = engine.flow_cautions(T, fc); assert len(c) == 1 and 'most runs' in c[0]
+    keep = np.arange(0, len(T['t']), 6); slow = {k: (v[keep] if isinstance(v, np.ndarray) and len(v) == len(T['t']) else v) for k, v in T.items()}
     edge = np.flatnonzero(np.diff(np.concatenate(([0.0], slow['on'], [0.0])))); slow['runs'] = [(int(a), int(b) - 1) for a, b in zip(edge[::2], edge[1::2])]; assert any('every 1.2 s' in x for x in engine.flow_cautions(slow, fc))
-    zero = dict(T, required=np.where(T['on'] == 1, T['required'], 0.0)); assert any('zero between runs' in x for x in engine.flow_cautions(zero, fc))
+
+
+def test_a_fault_on_the_first_run_is_listed_and_does_not_make_good_runs_look_wrong():
+    r = engine.run(engine.read_log(with_run('180', run=1)), 15.9); got = {f['run']: f['kind'] for f in r['flow']['listed']}; assert got == {1: 'flow fault', 15: 'flow fault'}

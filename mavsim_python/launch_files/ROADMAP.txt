@@ -346,12 +346,17 @@ Next
     repaired; the pilot site says these three things.
     Report: water_release/chap38_report.md.
 
-38-R The flow check repaired against the benchmark (proposed)
-    Learn from all runs by medians and check the first runs too; a
-    measure of unsteadiness; a volume line that widens with the
-    recorder interval; flow after shut-off compared whatever the asked
-    flow is. Marks fixed first, judged on chapter 38's benchmark and on
-    new made-up jobs.
+38-R The flow check repaired against the benchmark (done)
+    Four plain repairs, fixed in a plan before the rule was written:
+    the usual flow is the median over all ordinary runs and every run
+    is checked; a measure of unsteadiness; lines that widen with the
+    recorder interval; asked flow zero between runs handled. Nine
+    marks, eight met, on chapter 38's benchmark and 16 new made-up
+    jobs. False alarms 0.3 % (were 5.5 %); swinging flow found; a fault
+    in an early run listed and no longer spoiling the rest. Not met: at
+    one reading a second only large faults are found (a steady loss
+    from 25 %), the price of not raising false alarms there. The pilot
+    site uses this rule. Report: water_release/chap38R_report.md.
 
 28d Blind end-to-end validation (waiting for data)
     Needs matched flight, controller, weather and collector records with

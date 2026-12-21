@@ -52,8 +52,8 @@ hour so the page can be reloaded; "Delete this review now" in the
 workspace removes it at once. Nothing is written to disk and the file
 itself is not kept: uploads are held in memory whatever their size.
 
-The flow is checked for every spray run (`water_release/flow_check.py`,
-chapter 37): a run with no flow reported, or with its readings missing, is
+The flow is checked for every spray run (`water_release/flow_check_r.py`,
+chapters 37 to 38-R): a run with no flow reported, or with its readings missing, is
 listed under its own run number, with whether a later run flew the same
 ground again. Ground flown outside the speed range the model covers is
 shown grey and left out of the totals. A field boundary can be given as a

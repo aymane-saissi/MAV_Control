@@ -39,7 +39,7 @@ gauge($('g-over'), 'Field likely over-dosed', R.share_over, 'var(--blue)', Math.
 $('certainty').textContent = R.mean_agreement.toFixed(2);
 { const f = $('faults'), ev = D.events; $('n-faults').textContent = ev.length; $('n-faults').classList.toggle('hot', ev.length > 0);
   if (!R.has_flow) f.innerHTML = '<div class="none">No flow columns in the log, so the flow could not be checked.</div>';
-  else if (!ev.length) f.innerHTML = `<div class="none">${R.flow ? R.flow.checked + ' spray runs checked against runs ' + R.flow.learned_from.join(', ') + '. None stood out.' : 'Too few ordinary spray runs to learn the usual flow.'}</div>`;
+  else if (!ev.length) f.innerHTML = `<div class="none">${R.flow ? R.flow.checked + ' spray runs checked against the usual flow of this job. None stood out.' : 'Too few ordinary spray runs to learn the usual flow.'}</div>`;
   const HEAD = { 'no flow': 'NO FLOW', 'readings missing': 'NO READINGS', 'flow fault': 'FLOW FAULT' };
   ev.forEach((e, i) => { const b = document.createElement('button'); b.className = 'item' + (e.kind === 'flow fault' ? '' : ' loss'); b.dataset.k = 'f' + i;
     const cost = e.flown_again ? `<span>the same ground was flown again by run${e.flown_again_by.length > 1 ? 's' : ''} <em>${e.flown_again_by.join(', ')}</em></span>` : (e.footprint ? `<span>likely cost: <em>${fmt(e.footprint.extra_m2[1])} m²</em> more under-dosed (${fmt(e.footprint.extra_m2[0])} to ${fmt(e.footprint.extra_m2[2])})</span>` : (e.kind === 'readings missing' ? '<span>cost not known: the map assumes the flow asked for</span>' : ''));

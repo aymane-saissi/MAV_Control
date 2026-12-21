@@ -579,3 +579,23 @@ def test_the_benchmark_finds_what_the_report_says_on_one_made_up_job():
     found = lambda fam, size: bool(next(e for e in FC.check(FB.plant(J_, 10, fam, size))['runs'] if e['run'] == 10)['what'])
     assert found('low_throughout_pct', 15) and found('no_flow', 1) and found('readings_blank_for_s', 3) and not found('swings_pct_with_a_2s_period', 40) and not found('low_throughout_pct', 2)
     low = FC.check(FB.plant(J_, 2, 'low_throughout_pct', 10)); assert 2 not in [e['run'] for e in low['listed']]                                     # a fault in a learning run is not listed
+
+
+# ---------------------------------------------------------------- chapter 38-R: the repaired flow check
+from water_release import flow_check_r as FR
+
+
+def test_the_repaired_check_lists_what_the_old_one_could_not():
+    J_ = FB.made_up_job(4); assert not FR.check(J_)['listed']
+    listed = lambda T: {e['run']: (e['kind'], e['what']) for e in FR.check(T)['listed']}
+    sw = listed(FB.plant(J_, 10, 'swings_pct_with_a_2s_period', 40)); assert list(sw) == [10] and any('unsteady' in w for w in sw[10][1])
+    early = listed(FB.plant(J_, 2, 'low_throughout_pct', 10)); assert list(early) == [2] and early[2][0] == 'flow fault'                    # a fault on an early run: listed, and nothing else is
+    stop = listed(FB.plant(J_, 10, 'dip_to_zero_for_s', 2)); assert stop[10][0] == 'flow fault' and any(w.startswith('no flow for') for w in stop[10][1])
+    assert listed(FB.plant(J_, 10, 'no_flow', 1))[10][0] == 'no flow' and listed(FB.plant(J_, 10, 'readings_blank_for_s', 1))[10][0] == 'readings missing'
+    assert not FR.check(FB.made_up_job(4, asked_when_off=False))['listed']                                                                  # asked flow written as zero between runs
+
+
+def test_the_lines_widen_with_the_recorder_interval():
+    slow = FB.made_up_job(3); m = next(e for e in FR.check(slow)['runs'] if e['kind'] is None)['measures']; a, b = slow['runs'][0]
+    assert slow['dt'] == 1.0 and m['edge_line'] == 37.5 and m['volume_line'] >= 100 * 1.0 / 30 and m['volume_line'] >= 5.0
+    fast = next(e for e in FR.check(FB.made_up_job(4))['runs'] if e['kind'] is None)['measures']; assert fast['edge_line'] == 25.0 and fast['volume_line'] == 5.0

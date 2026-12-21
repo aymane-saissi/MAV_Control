@@ -52,7 +52,7 @@ part of the result.
 | 30 to 32 | What a line of cards can and cannot tell; which extra measurement is worth asking for; learning an aircraft's flow from its first spray runs. |
 | 34 to 36 | One run from a flight log to a deposit map with its uncertainty and a written list of discrepancies; the sideways error; how far a whole-field map can be relied on. |
 
-Chapters marked `-R` (30-R, 31-R, 32-R, 34-R, 36-R) are reruns made after
+Chapters marked `-R` (30-R, 31-R, 32-R, 34-R, 36-R, 38-R) are reruns made after
 an outside review found a fault. The original chapter and its verdict are
 kept; the rerun says what changed.
 
@@ -120,6 +120,7 @@ top of the repository (`chapNN_*.mp4`).
 | A flow failure on one lane of a recorded job (34 to 36-R) | found in the recorder; its footprint on the ground about 2,700 m² in simulation, place uncertain |
 | The flow check made per spray run (37) | a run with no flow or no readings is always listed, under its own number; planted faults found 95 to 100 %; the rule as first planned raised false alarms on 46 % of ordinary runs and was repaired afterwards (1.7 %) |
 | The flow check against 6,682 planted faults (38) | finds a steady loss from 7.5 %, timing errors from 1 to 2 s, any stop or gap in the readings; misses unsteady flow; unreliable with a recorder reading once a second or a fault on the first three runs. Two of seven marks met; not yet repaired |
+| The flow check repaired (38-R) | eight of nine marks: false alarms 0.3 %, unsteady flow found, a fault on an early run listed without spoiling the rest. With a recorder reading once a second only large faults are found (a steady loss from 25 %) |
 | How much of a field map can be trusted cell by cell (36-R) | 3 % from track and flow alone; 40 % with everything recorded; 79 % if the model had no sideways error |
 
 ## Data
