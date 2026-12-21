@@ -40,7 +40,10 @@ def wait_for(c, where):
 
 
 def test_the_workspace_opens_on_the_sample_job():
-    c = web.app.test_client(); r = c.get('/')
+    c = web.app.test_client(); m = c.get('/')
+    assert m.status_code == 200 and b'Open the demo' in m.data and b'/job/sample' in m.data and b'Do not rely on' in m.data and c.get('/demo').headers['Location'].endswith('/job/sample')
+    for f in ('main.css', 'shot-workspace.jpg', 'shot-gap.jpg'): assert c.get('/static/' + f).status_code == 200, f
+    r = c.get('/job/sample'); assert b'o();' not in r.data and b'o();' in c.get('/job/sample?open=1').data
     assert r.status_code == 200 and b'id="app"' in r.data and b'SIMULATION' in r.data and c.get('/healthz').data == b'ok' and c.get('/sample.csv').data.startswith(b't,x,y')
     for f in ('workspace.js', 'workspace.css', 'vendor/three.module.min.js', 'vendor/OrbitControls.js'): assert c.get('/static/' + f).status_code == 200, f
     d = wait_for(c, '/job/sample'); t = d['replay']['track']; n = len(t['p'])

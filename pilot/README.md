@@ -8,7 +8,9 @@ recorded, what was guessed and what the model does not cover.
 
 It says on every page that it is a simulation and not a measurement.
 
-It opens as a workspace, already loaded with a made-up sample job: a 3D
+The site opens on a main page that says what Aeris does and what to trust,
+with the figures of the sample job. From there a visitor goes to the
+workspace, already loaded with that made-up sample job: a 3D
 replay of the flight beside a map from above, a timeline of the flow asked
 for and reported, a list of findings on the left (click one and the view
 goes there), and instruments on the right. "Open log" takes a visitor's

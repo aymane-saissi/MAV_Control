@@ -1,6 +1,7 @@
 """The Aeris pilot as a small web application.
 
-    /                    the workspace, opened on the made-up sample job
+    /                    the main page
+    /job/sample          the workspace on the made-up sample job (also /demo)
     /run                 starts a job from an uploaded log
     /job/<id>            the workspace on that job (it waits while the job is made)
     /job/<id>/data.json  what the workspace draws
@@ -72,7 +73,7 @@ footer{border-top:1px solid var(--line);padding:30px 0 50px;color:var(--faint);f
 .sec{margin-top:46px}.sec>h2{margin-bottom:.35em}.sec>p.soft{margin-top:0}
 </style></head><body>
 <header class="top"><div class="wrap"><a class="brand" href="{{ url_for('home') }}"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#145c3c"/><path d="M6 22h20M6 16h20M6 10h12" stroke="#d9f2e3" stroke-width="2.6" stroke-linecap="round"/></svg>Aeris<small>pilot</small></a>
-<nav class="links"><a href="{{ url_for('home') }}">Workspace</a></nav></div></header>
+<nav class="links"><a href="{{ url_for('job', job_id=job_id) }}">Workspace</a></nav></div></header>
 {{ body|safe }}
 <footer><div class="wrap"><p><strong>Aeris</strong> is research software by SaySen. This pilot is a simulation: it measures nothing on the ground and must not be used to decide or to judge a real application.</p><p>Files you upload are read into memory, used for one report and discarded. Nothing is stored.</p></div></footer>
 <script>
@@ -138,12 +139,67 @@ REPORT = """<div class="wrap" style="padding-top:38px;padding-bottom:30px">
 """
 
 
+MAIN = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aeris · review an aerial spray job from its log</title><meta name="description" content="Aeris reads the log of an aerial spray job and shows what it can and cannot tell you: flow faults, lanes not flown, and coverage as an honest range, replayed in 3D.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2314181e'/%3E%3Cpath d='M5 23L16 7l11 16' fill='none' stroke='%23ffb224' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M10 19h12' stroke='%23e6eaf0' stroke-width='2.4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="{{ url_for('static', filename='main.css') }}"></head><body>
+<header class="top"><div class="wrap"><a class="logo" href="{{ url_for('home') }}"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 25L16 6l11 19" fill="none" stroke="#ffb224" stroke-width="3" stroke-linejoin="round"/><path d="M10 20h12" stroke="#e6eaf0" stroke-width="2.4"/></svg>AERIS</a>
+<nav><a class="opt" href="#finds">What it finds</a><a class="opt" href="#how">How it works</a><a class="opt" href="#trust">What to trust</a><a class="btn sm" href="{{ url_for('job', job_id='sample') }}">Open the demo</a></nav></div></header>
+
+<section class="hero" style="padding-bottom:0"><div class="wrap">
+<div class="lab">Aerial application · job review</div>
+<h1>Every spray job leaves a log. <em>Read it properly.</em></h1>
+<p class="lead">Aeris takes the log your aircraft already records and shows what happened on the job: where the flow failed, which lanes were not flown, and how the field was likely covered, replayed in 3D with honest ranges for everything the log leaves out.</p>
+<div class="cta"><a class="btn" href="{{ url_for('job', job_id='sample') }}">Open the demo job<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a><a class="btn line" href="{{ url_for('job', job_id='sample', open=1) }}">Review your own log</a></div>
+<div class="fine">NO SIGN-UP · ABOUT HALF A MINUTE · YOUR FILE IS NEVER STORED</div>
+<a class="window" href="{{ url_for('job', job_id='sample') }}" aria-label="Open the demo job in the workspace"><div class="chrome"><i></i><i></i><i></i><span>AERIS · SAMPLE JOB · 35.5 HA · 23 LANES</span></div>
+<img src="{{ url_for('static', filename='shot-workspace.jpg') }}" width="1440" height="860" alt="The Aeris workspace: a flow fault on spray run 15 selected, shown in the 3D replay and on the map from above, with the flow timeline underneath and coverage gauges at the right"></a>
+</div></section>
+
+<svg class="trace" viewBox="0 0 1200 74" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60 L40 60 L46 16 L52 20 L150 20 L156 60 L190 60 L196 16 L202 20 L300 20 L306 60 L340 60 L346 16 L352 20 L450 20 L456 60 L490 60 L496 16 L502 20 L548 20 L552 47 L574 47 L578 20 L600 20 L606 60 L640 60 L646 16 L652 20 L750 20 L756 60 L790 60 L796 16 L802 20 L900 20 L906 60 L940 60 L946 16 L952 20 L1050 20 L1056 60 L1090 60 L1096 16 L1102 20 L1200 20" fill="none" stroke="#ffb224" stroke-width="1.6" vector-effect="non-scaling-stroke"/><path d="M563 4 l-5 -0 l5 8 l5 -8z" fill="#ffb224"/></svg>
+
+<section id="finds"><div class="wrap"><div class="lab">What it finds</div><h2>Three kinds of finding, kept apart by how far you can trust them</h2>
+<p class="sub">These figures are from the demo job, a made-up flight of 23 lanes with two problems planted in it. Aeris found both.</p>
+<div class="tiles">
+<div class="tile a"><div class="src">From the recorder</div><div class="big">−12<small> % volume</small></div><p class="cap">spray run 15 · two seconds at 30 % of the flow asked for</p><h3>Flow faults</h3><p>Each spray run is checked against the aircraft's own behaviour on its first three. A run that departs from it is listed, with what it likely cost on the ground.</p></div>
+<div class="tile c"><div class="src">From the track</div><div class="big">40<small> m where 20 m is usual</small></div><p class="cap">between runs 9 and 10</p><h3>Lanes not flown</h3><p>Gaps between neighbouring lanes wider than one and a half spacings are listed and outlined on the map. A lane skipped, or ground that is not field: you decide.</p></div>
+<div class="tile"><div class="src">From the spray model</div><div class="big">14<small> % likely under-dosed</small></div><div class="rng"><i></i><b></b></div><p class="cap" style="margin-top:-8px">anything from 8 to 35 %, depending on what was not recorded</p><h3>Coverage, as a range</h3><p>A model of the spray is laid along your track forty times, for forty sets of wind, height, drop size and load. You get the middle and the spread, not one confident number.</p></div>
+</div></div></section>
+
+<section class="band" id="how"><div class="wrap"><div class="lab">How it works</div><h2>From a log file to a review in under a minute</h2><p class="sub">No hardware, no install. If your recorder can export a CSV, that is enough.</p>
+<ol class="steps">
+<li><h3>Give it the log</h3><p>Time, position and the spray switch are all it needs. Add flow asked for and flow reported and it checks the flow as well.</p></li>
+<li><h3>Add what you know</h3><p>Wind, nozzle setup, height, weather. Each one you can supply narrows the ranges. Leave the rest blank and Aeris tries every plausible value.</p></li>
+<li><h3>Review the job</h3><p>Watch the flight in 3D, scrub the flow timeline, click a finding to go to it. Take the written report with you.</p></li>
+</ol></div></section>
+
+<section><div class="wrap"><div class="split">
+<div><div class="lab">The workspace</div><h2>Built to be worked in, not just looked at</h2>
+<ul><li><b>3D replay and a map from above, side by side.</b> The ground is coloured lane by lane as it is flown.</li><li><b>A flow timeline for the whole job.</b> Asked against reported, with every fault marked. Click to jump.</li>
+<li><b>Findings you can click.</b> The camera flies to the fault or the gap and the replay goes to that moment.</li><li><b>Three ways to colour the ground.</b> Dose, chance of too little, and how sure the map is.</li></ul>
+<div class="cta"><a class="btn line" href="{{ url_for('job', job_id='sample') }}">Try it on the demo job</a></div></div>
+<figure class="frame" style="margin:0"><img src="{{ url_for('static', filename='shot-gap.jpg') }}" width="844" height="646" loading="lazy" alt="The 3D view and the map coloured by chance of too little, with the flow fault ringed in amber and the gap between two lanes outlined"><figcaption>GROUND: CHANCE OF TOO LITTLE · FAULT RINGED · GAP OUTLINED</figcaption></figure>
+</div></div></section>
+
+<section class="band" id="trust"><div class="wrap"><div class="lab">What to trust</div><h2>It tells you where its own answer is weak</h2><p class="sub">Aeris is built in the open against published field measurements, failures included. The workspace carries a SIMULATION badge on every screen for a reason.</p>
+<div class="trust">
+<div class="y"><h3>Rely on</h3><p><b>Flow faults.</b> They come from the recorder alone. No model of the spray is involved.</p><p><b>Lane gaps.</b> They come from the track alone.</p><p><b>Totals and whole lanes,</b> read as ranges. Supplying wind and nozzle setup tightens them.</p></div>
+<div class="n"><h3>Do not rely on</h3><p><b>Single spots on the map.</b> On eight published field passes the model's pattern sat 4 to 18 m to one side of where the spray landed. Aeris allows for that, and will not point at a spot.</p><p><b>Drift beyond the field's edge.</b></p><p><b>Any decision about a real application.</b> This is research software and has not yet been tested blind against collectors in a field.</p></div>
+</div></div></section>
+
+<section class="close"><div class="wrap"><div class="lab">Try it</div><h2>See what your last job's log has to say</h2>
+<div class="cta"><a class="btn" href="{{ url_for('job', job_id='sample', open=1) }}">Review your own log</a><a class="btn line" href="{{ url_for('job', job_id='sample') }}">Open the demo job first</a></div><div class="fine">CSV · UP TO 6 MB · READ IN MEMORY, NEVER STORED</div></div></section>
+
+<footer><div class="wrap"><p><strong>Aeris</strong> is research software by SaySen. It is a simulation: it measures nothing on the ground and must not be used to decide or to judge a real application.</p><p>Files you upload are used for one review and discarded.</p></div></footer>
+</body></html>"""
+
+
 WORK = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Aeris · spray job review</title><meta name="description" content="Aeris: review an aerial spray job from its log. Flow faults, coverage with honest ranges, and the flight replayed in 3D.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2314181e'/%3E%3Cpath d='M5 23L16 7l11 16' fill='none' stroke='%23ffb224' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M10 19h12' stroke='%23e6eaf0' stroke-width='2.4'/%3E%3C/svg%3E">
 <script type="importmap">{"imports":{"three":"{{ url_for('static', filename='vendor/three.module.min.js') }}","three/addons/controls/OrbitControls.js":"{{ url_for('static', filename='vendor/OrbitControls.js') }}"}}</script>
 <link rel="stylesheet" href="{{ url_for('static', filename='workspace.css') }}"></head><body>
-<div class="app" id="app" data-src="{{ url_for('data', job_id=job_id) }}" data-home="{{ url_for('home') }}">
+<div class="app" id="app" data-src="{{ url_for('data', job_id=job_id) }}" data-home="{{ url_for('job', job_id='sample') }}">
 <header class="bar">
 <a class="logo" href="{{ url_for('home') }}"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 25L16 6l11 19" fill="none" stroke="#ffb224" stroke-width="3" stroke-linejoin="round"/><path d="M10 20h12" stroke="#e6eaf0" stroke-width="2.4"/></svg>AERIS</a>
 <div class="job"><b id="jobname">Loading</b><i id="jobmeta"></i></div>
@@ -209,7 +265,7 @@ WORK = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name=
 (function(){var d=document.getElementById('dlg'),a=document.getElementById('dlg-about');function o(){d.showModal()}
 ['open','open2'].forEach(function(i){document.getElementById(i).onclick=o});document.getElementById('close').onclick=document.getElementById('cancel').onclick=function(){d.close()};
 document.getElementById('about').onclick=function(){a.showModal()};document.getElementById('close2').onclick=function(){a.close()};
-[d,a].forEach(function(x){x.addEventListener('click',function(e){if(e.target===x)x.close()})});{% if error %}o();{% endif %}
+[d,a].forEach(function(x){x.addEventListener('click',function(e){if(e.target===x)x.close()})});{% if error or open %}o();{% endif %}
 var z=d.querySelector('.drop'),i=z.querySelector('input'),b=z.querySelector('b'),t=b.textContent;function show(){b.textContent=i.files.length?i.files[0].name:t}
 i.addEventListener('change',show);['dragenter','dragover'].forEach(function(e){z.addEventListener(e,function(v){v.preventDefault();z.classList.add('over')})});['dragleave','drop'].forEach(function(e){z.addEventListener(e,function(v){v.preventDefault();z.classList.remove('over')})});
 z.addEventListener('drop',function(v){if(v.dataTransfer.files.length){i.files=v.dataTransfer.files;show()}})})();
@@ -244,8 +300,13 @@ def ensure_sample():
 
 @app.get('/')
 def home():
-    ensure_sample()
-    return render_template_string(WORK, job_id='sample', known=engine.KNOWN, error=request.args.get('error'))
+    ensure_sample()                                    # so the demo is ready by the time a visitor clicks through
+    return render_template_string(MAIN)
+
+
+@app.get('/demo')
+def demo():
+    return redirect(url_for('job', job_id='sample'))
 
 
 @app.get('/sample.csv')
@@ -258,13 +319,13 @@ def run():
     now = time.time()
     with LOCK:
         for k in [k for k, j in JOBS.items() if now - j['t'] > KEEP_S and not j.get('keep')]: del JOBS[k]
-        if sum(j['state'] == 'running' for j in JOBS.values()) >= MAX_RUNNING: return redirect(url_for('home', error='The pilot is busy with other reports. Please try again in a minute.'))
+        if sum(j['state'] == 'running' for j in JOBS.values()) >= MAX_RUNNING: return redirect(url_for('job', job_id='sample', error='The pilot is busy with other reports. Please try again in a minute.'))
     is_sample = request.form.get('sample') == '1'; f = request.files.get('log')
-    if is_sample: return redirect(url_for('home'))
+    if is_sample: return redirect(url_for('job', job_id='sample'))
     if f and f.filename:
         try: text = f.read().decode('utf-8-sig')
-        except UnicodeDecodeError: return redirect(url_for('home', error='The file is not plain text. Save it as CSV (UTF-8).'))
-    else: return redirect(url_for('home', error='Choose a file, or run the sample job.'))
+        except UnicodeDecodeError: return redirect(url_for('job', job_id='sample', error='The file is not plain text. Save it as CSV (UTF-8).'))
+    else: return redirect(url_for('job', job_id='sample', error='Choose a file, or run the sample job.'))
     num = lambda name: float(request.form[name]) if request.form.get(name, '').strip() else None
     try:
         span = num('span') or 15.9; known = {}
@@ -272,7 +333,7 @@ def run():
             v = num(key)
             if v is not None: pm = abs(num(key + '_pm') or 0.0); known[name] = (v - pm, v + pm)
         lane, wind_from, wind_pm = num('lane_spacing'), num('wind_from'), num('wind_from_pm') or 20.0
-    except ValueError: return redirect(url_for('home', error='One of the numbers on the form could not be read.'))
+    except ValueError: return redirect(url_for('job', job_id='sample', error='One of the numbers on the form could not be read.'))
     job_id = uuid.uuid4().hex; JOBS[job_id] = dict(state='running', t=now, sample=is_sample)
     threading.Thread(target=work, args=(job_id, text, span, lane, known, request.form.get('gaps') == '1', wind_from, wind_pm), daemon=True).start()
     return redirect(url_for('job', job_id=job_id))
@@ -282,7 +343,7 @@ def run():
 def job(job_id):
     if job_id == 'sample': ensure_sample()
     if job_id not in JOBS: abort(404)
-    return render_template_string(WORK, job_id=job_id, known=engine.KNOWN, error=None)
+    return render_template_string(WORK, job_id=job_id, known=engine.KNOWN, error=request.args.get('error'), open=request.args.get('open'))
 
 
 @app.get('/job/<job_id>/data.json')
