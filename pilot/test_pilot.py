@@ -157,3 +157,35 @@ def test_the_pilot_page_the_verdict_buttons_and_the_summary_of_records():
     assert few['jobs'] == 2 and few['findings'] == 3 and few['time_ratio_median'] == 0.2 and abs(few['real_share'] - 2 / 3) < 1e-9 and few['actionable_per_10_jobs'] == 5.0 and not few['enough_for_a_verdict'] and few['marks']['P1_time'] is None
     many = SR.summarise({f'op{k}': [rec(['act', 'minor', 'minor', 'not_real', None], 5, 20) for _ in range(6)] for k in range(5)})
     assert many['enough_for_a_verdict'] and many['marks'] == dict(P1_time=True, P2_real=True, P3_actionable=True, P4_not_real=False, P5_judged=True)
+
+
+def test_request_a_pilot_is_a_form_that_sends_one_e_mail_and_keeps_nothing(monkeypatch):
+    c = web.app.test_client(); assert c.get('/request').status_code == 302                         # with nowhere to send it, the button leads to the contact address
+    for k, v in (('AERIS_REQUEST_TO', 'owner@example.org'), ('AERIS_SMTP_USER', 'sender@example.org'), ('AERIS_SMTP_PASSWORD', 'x')): monkeypatch.setenv(k, v)
+    sent = []; monkeypatch.setattr(web, 'send_request', lambda f: sent.append(dict(f))); web.ASKED.clear()
+    page = c.get('/request').data.decode(); assert 'Tell us about your operation' in page and 'main.css' in page and 'owner@example.org' not in page
+    good = dict(name='Ana  Ruiz', email='ana@farm.example', company='Ruiz Aerial', region='Spain', aircraft='AT-502B', recorder='', message='40 jobs a season\nflow checks please')
+    r = c.post('/request', data=good); assert r.status_code == 302 and 'sent=1' in r.headers['Location'] and len(sent) == 1 and sent[0]['name'] == 'Ana Ruiz' and 'flow checks' in sent[0]['message']
+    assert 'on its way' in c.get('/request?sent=1').data.decode()
+    assert c.post('/request', data=dict(good, email='not-an-address')).status_code == 400 and c.post('/request', data=dict(good, name='')).status_code == 400 and len(sent) == 1
+    assert c.post('/request', data=dict(good, website='http://spam')).status_code == 302 and len(sent) == 1                              # the hidden field filled in: thanked, nothing sent
+    injected = c.post('/request', data=dict(good, name='x\r\nBcc: other@example.org')); assert injected.status_code == 302 and '\n' not in sent[-1]['name'] and '\r' not in sent[-1]['name']
+    c.post('/request', data=good); assert len(sent) == 3 and c.post('/request', data=good).status_code == 400 and len(sent) == 3          # a fourth within the hour from one place is refused
+    def fails(f): raise OSError('no route')
+    web.ASKED.clear(); monkeypatch.setattr(web, 'send_request', fails); r = c.post('/request', data=good); assert r.status_code == 400 and b'could not be sent' in r.data and b'Ana Ruiz' in r.data
+
+
+def test_the_e_mail_itself_is_addressed_as_configured(monkeypatch):
+    import smtplib
+    for k, v in (('AERIS_REQUEST_TO', 'owner@example.org'), ('AERIS_SMTP_USER', 'sender@example.org'), ('AERIS_SMTP_PASSWORD', 'pw')): monkeypatch.setenv(k, v)
+    seen = {}
+    class Fake:
+        def __init__(self, host, port, timeout=None): seen.update(host=host, port=port)
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def starttls(self): seen['tls'] = True
+        def login(self, u, p): seen.update(user=u, password=p)
+        def send_message(self, m): seen['m'] = m
+    monkeypatch.setattr(smtplib, 'SMTP', Fake)
+    web.send_request(dict(name='Ana Ruiz', email='ana@farm.example', company='Ruiz Aerial', region='Spain', aircraft='AT-502B', recorder='', message='hello'))
+    m = seen['m']; assert m['To'] == 'owner@example.org' and m['From'] == 'sender@example.org' and m['Reply-To'] == 'ana@farm.example' and 'Ana Ruiz' in m['Subject'] and seen['tls'] and seen['host'] == 'smtp.gmail.com' and 'hello' in m.get_content()

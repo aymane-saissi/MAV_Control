@@ -81,9 +81,15 @@ it that was never flown then counts.
 If the browser cannot start 3D graphics, the visitor is taken to the
 written report.
 
-"Request a pilot" leads to the address in the environment variable
-`AERIS_CONTACT` (a page, or a `mailto:` address); without it, to
-https://saysen.org.
+"Request a pilot" is a form on the site (`/request`) once the site has
+been told where to send requests and how. Set these in the service's
+environment, never in the code: `AERIS_REQUEST_TO` (the address requests
+go to), `AERIS_SMTP_USER` and `AERIS_SMTP_PASSWORD` (the mail account
+that sends them; for Gmail, an app password), and optionally
+`AERIS_SMTP_HOST` and `AERIS_SMTP_PORT` (Gmail's by default). A request is
+sent as one e-mail and not kept. Without those settings the button leads
+to `AERIS_CONTACT` instead (a page, or a `mailto:` address; by default
+https://saysen.org).
 
 `python pilot/check_site.py` checks these on the running site (it needs
 node with playwright for the browser part).

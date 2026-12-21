@@ -27,7 +27,16 @@ class MemoryRequest(Request):
 
 
 app = Flask(__name__); app.request_class = MemoryRequest; app.config['MAX_CONTENT_LENGTH'] = 6 * 1024 * 1024
-CONTACT = os.environ.get('AERIS_CONTACT', 'https://saysen.org')          # where "Request a pilot" leads: a page or a mailto: address
+# "Request a pilot": a form on this site, sent by e-mail, when the site has been given somewhere to send it and the means (all in the environment, never in the code):
+#   AERIS_REQUEST_TO     the address requests go to
+#   AERIS_SMTP_USER, AERIS_SMTP_PASSWORD     the mail account that sends them (for Gmail: an app password); AERIS_SMTP_HOST and AERIS_SMTP_PORT default to Gmail's
+# Without them the button leads to AERIS_CONTACT instead (a page, or a mailto: address).
+def mail_ready():
+    return all(os.environ.get(k) for k in ('AERIS_REQUEST_TO', 'AERIS_SMTP_USER', 'AERIS_SMTP_PASSWORD'))
+
+
+CONTACT = '/request' if mail_ready() else os.environ.get('AERIS_CONTACT', 'https://saysen.org')
+ASKED = {}                                                                 # address -> times of recent requests, to refuse a flood
 JOBS, LOCK, KEEP_S, MAX_RUNNING = {}, threading.Lock(), 1800, 2
 HERE = Path(__file__).resolve().parent
 
@@ -342,6 +351,66 @@ def ensure_sample():
 def home():
     ensure_sample()                                    # so the demo is ready by the time a visitor clicks through
     return render_template_string(MAIN, contact=CONTACT)
+
+
+REQUEST = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Aeris · request a pilot</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2314181e'/%3E%3Cpath d='M5 23L16 7l11 16' fill='none' stroke='%23ffb224' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M10 19h12' stroke='%23e6eaf0' stroke-width='2.4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="{{ url_for('static', filename='main.css') }}"></head><body>
+<header class="top"><div class="wrap"><a class="logo" href="{{ url_for('home') }}"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 25L16 6l11 19" fill="none" stroke="#ffb224" stroke-width="3" stroke-linejoin="round"/><path d="M10 20h12" stroke="#e6eaf0" stroke-width="2.4"/></svg>AERIS</a>
+<nav><a class="opt" href="{{ url_for('home') }}#pilot">The pilot</a><a class="btn sm" href="{{ url_for('job', job_id='sample') }}">Open the demo</a></nav></div></header>
+<section class="ask"><div class="wrap">
+{% if sent %}<div class="lab">Request a pilot</div><h1>Thank you. Your request is on its way.</h1>
+<p class="lead">We will write back to the address you gave. In the meantime the demo job shows what a review looks like.</p>
+<div class="cta"><a class="btn" href="{{ url_for('job', job_id='sample') }}">Open the demo job</a><a class="btn line" href="{{ url_for('home') }}">Back to the main page</a></div>
+{% else %}<div class="lab">Request a pilot</div><h1>Tell us about your operation</h1>
+<p class="lead">A pilot is a few weeks of reviewing your own completed jobs with Aeris. Leave a few details and we will write back.</p>
+{% if error %}<p class="err" role="alert">{{ error }}</p>{% endif %}
+<form class="form" method="post" action="{{ url_for('ask') }}">
+<div class="row"><label>Your name<input name="name" required maxlength="100" autocomplete="name" value="{{ f.name }}"></label><label>E-mail<input name="email" type="email" required maxlength="150" autocomplete="email" value="{{ f.email }}"></label></div>
+<div class="row"><label>Company or operation<input name="company" maxlength="150" autocomplete="organization" value="{{ f.company }}"></label><label>Country or region<input name="region" maxlength="100" value="{{ f.region }}"></label></div>
+<div class="row"><label>Aircraft<input name="aircraft" maxlength="150" placeholder="for example: two AT-502B" value="{{ f.aircraft }}"></label><label>Recorder or flow controller<input name="recorder" maxlength="150" placeholder="make and model, if you know it" value="{{ f.recorder }}"></label></div>
+<label>Anything else we should know<textarea name="message" rows="5" maxlength="2000" placeholder="How many jobs a season, what you would like Aeris to check, questions">{{ f.message }}</textarea></label>
+<label class="trap" aria-hidden="true">Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label>
+<div class="cta"><button class="btn" type="submit">Send the request</button><a class="btn line" href="{{ url_for('home') }}#pilot">What a pilot involves</a></div>
+<p class="fine">SENT TO SAYSEN BY E-MAIL · NOT STORED ON THIS SITE · USED ONLY TO ANSWER YOU</p></form>{% endif %}
+</div></section>
+<footer><div class="wrap"><p><strong>Aeris</strong> is research software by SaySen. It is a simulation: it measures nothing on the ground and must not be used to decide or to judge a real application.</p></div></footer>
+</body></html>"""
+FIELDS = (('name', 100), ('email', 150), ('company', 150), ('region', 100), ('aircraft', 150), ('recorder', 150), ('message', 2000))
+
+
+def send_request(f):
+    """one request for a pilot, sent by e-mail; nothing is kept here"""
+    import smtplib
+    from email.message import EmailMessage
+    m = EmailMessage(); m['Subject'] = 'Aeris: request for a pilot from ' + f['name'][:60]; m['From'] = os.environ['AERIS_SMTP_USER']; m['To'] = os.environ['AERIS_REQUEST_TO']; m['Reply-To'] = f['email']
+    m.set_content('\n'.join(f'{k.capitalize()}: {f[k]}' for k, _ in FIELDS[:-1]) + '\n\n' + f['message'] + '\n\n(sent from the Request a pilot form of the Aeris site)')
+    host, port = os.environ.get('AERIS_SMTP_HOST', 'smtp.gmail.com'), int(os.environ.get('AERIS_SMTP_PORT', '587'))
+    with (smtplib.SMTP_SSL(host, port, timeout=20) if port == 465 else smtplib.SMTP(host, port, timeout=20)) as srv:
+        if port != 465: srv.starttls()
+        srv.login(os.environ['AERIS_SMTP_USER'], os.environ['AERIS_SMTP_PASSWORD']); srv.send_message(m)
+
+
+@app.route('/request', methods=['GET', 'POST'])
+def ask():
+    if not mail_ready(): return redirect(os.environ.get('AERIS_CONTACT', 'https://saysen.org'))
+    blank = {k: '' for k, _ in FIELDS}
+    if request.method == 'GET': return render_template_string(REQUEST, f=blank, sent=request.args.get('sent'), error=None)
+    f = {k: ' '.join(request.form.get(k, '').split())[:n] if k != 'message' else request.form.get(k, '').replace('\r', '').strip()[:n] for k, n in FIELDS}
+    again = lambda why: (render_template_string(REQUEST, f=f, sent=None, error=why), 400)
+    if request.form.get('website'): return redirect(url_for('ask', sent=1))                       # a field people cannot see was filled in: not a person. Say thank you, send nothing
+    if not f['name'] or '@' not in f['email'] or '.' not in f['email'].split('@')[-1] or ' ' in f['email']: return again('Please give your name and an e-mail address we can answer.')
+    now = time.time(); who = request.headers.get('X-Forwarded-For', request.remote_addr or '').split(',')[0].strip()
+    with LOCK:
+        for k in list(ASKED):
+            ASKED[k] = [t for t in ASKED[k] if now - t < 3600]
+            if not ASKED[k]: del ASKED[k]
+        if len(ASKED.get(who, [])) >= 3 or sum(len(v) for v in ASKED.values()) >= 40: return again('Too many requests have come from here in the last hour. Please try again later.')
+        ASKED.setdefault(who, []).append(now)
+    try: send_request(f)
+    except Exception:
+        traceback.print_exc(); return again('The request could not be sent just now. Nothing was lost on your side: please try again in a few minutes.')
+    return redirect(url_for('ask', sent=1))
 
 
 @app.get('/pilot')
