@@ -333,10 +333,25 @@ Next
     is no 3D, uploads held in memory, field boundary, speed set-aside,
     "Request a pilot". Report: water_release/chap37_report.md.
 
-38 Benchmark of the flow check (proposed)
-    Many planted faults of sizes and kinds the rule has not seen, on
-    more than one job: how many are found, how many are false alarms,
-    and how small a fault can be before it is missed.
+38 Benchmark of the flow check (done)
+    The rule of chapter 37, unchanged, against 6,682 planted faults of
+    13 kinds and 44 sizes, on a recorded job and 16 made-up jobs with
+    recorders reading every 0.1 to 1 s. Seven marks, two met. It finds a
+    steady loss from 7.5 %, a timing error from 1 to 2 s, any stop and
+    any gap in the readings, nine times in ten or better, and never
+    blames the wrong run. It does not find unsteady flow (2 %); it
+    lists 18 % of good runs when the recorder reads once a second; and
+    a fault on one of the three runs it learns from is not listed and
+    makes good runs look wrong (54 of 58 in one case). Nothing was
+    repaired; the pilot site says these three things.
+    Report: water_release/chap38_report.md.
+
+38-R The flow check repaired against the benchmark (proposed)
+    Learn from all runs by medians and check the first runs too; a
+    measure of unsteadiness; a volume line that widens with the
+    recorder interval; flow after shut-off compared whatever the asked
+    flow is. Marks fixed first, judged on chapter 38's benchmark and on
+    new made-up jobs.
 
 28d Blind end-to-end validation (waiting for data)
     Needs matched flight, controller, weather and collector records with

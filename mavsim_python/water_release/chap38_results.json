@@ -1,0 +1,1249 @@
+{
+ "plan": {
+  "title": "Chapter 38: a benchmark of the per-run flow check on faults, sizes and recorders it has not seen",
+  "written": "before any of the benchmark was run. Known beforehand: chapter 37's results on the 2024 AT-502B job (rule as repaired: four runs listed, planted faults of six kinds found 95 to 100 %); and, seen while planning, that the repaired rule lists nothing on the 2018 AT-502B job (9 runs). Not seen: any fault family or size below other than chapter 37's six, any made-up job below, any fault in a learning run.",
+  "why": "Chapter 37 repaired its rule on the job it was tested on, with six faults planted by hand. That says little about faults of other shapes and sizes, about recorders that sample faster or slower, or about how often an ordinary run is listed. This chapter measures those, with the rule exactly as chapter 37 left it (flow_check.check with as_planned=False; no threshold is changed before the results).",
+  "jobs": {
+   "recorded": "the 2024 AT-502B job, ordinary runs only (not the learning runs 1 to 3, not runs 42 to 45): 58 runs. The 2018 AT-502B job: its 6 later runs. Reported apart.",
+   "made_up": "16 jobs from flow_benchmark.made_up_job(seed), seeds 0 to 15, four at each recorder interval 0.1, 0.2, 0.4 and 1.0 s. Each: 20 parallel lanes 20 m apart flown at 60 m/s; run length drawn per job from 8 to 25 s and varied 15 % from run to run; flow asked for drawn from 150 to 500 L/min and varied 3 % slowly along the job; reported flow follows a first-order rise (time constant 0.1 to 0.6 s) with an overshoot of 0 to 25 % dying out over 0.5 s, a first-order fall after shut-off (0.1 to 0.5 s), a gain differing from run to run by 1 % (one standard deviation) and reading noise of 0.5 to 3 %. These are inventions: they test the rule's arithmetic against sampling and noise, not against real recorders."
+  },
+  "faults": {
+   "how": "each fault is put into one later run at a time (every ordinary later run of the recorded jobs; six later runs of each made-up job, drawn with the job's seed) and the whole job is checked again.",
+   "families_and_sizes": {
+    "low_throughout_pct": [
+     2,
+     3,
+     5,
+     7.5,
+     10,
+     15,
+     25
+    ],
+    "high_throughout_pct": [
+     2,
+     5,
+     10,
+     20
+    ],
+    "opens_late_s": [
+     0.1,
+     0.25,
+     0.5,
+     1,
+     2
+    ],
+    "shuts_early_s": [
+     0.1,
+     0.5,
+     1,
+     2
+    ],
+    "shuts_late_s": [
+     0.1,
+     0.5,
+     1,
+     2
+    ],
+    "dip_to_half_for_s": [
+     0.5,
+     1,
+     2,
+     4
+    ],
+    "dip_to_zero_for_s": [
+     0.5,
+     1,
+     2
+    ],
+    "dip_to_80pct_for_s": [
+     4
+    ],
+    "ramp_down_to_pct_at_the_end": [
+     85,
+     70,
+     50
+    ],
+    "swings_pct_with_a_2s_period": [
+     10,
+     20,
+     40
+    ],
+    "readings_blank_share_pct": [
+     10,
+     30,
+     60
+    ],
+    "readings_blank_for_s": [
+     1,
+     3
+    ],
+    "no_flow": [
+     1
+    ]
+   },
+   "clear": "low or high by 10 % or more; opening late, shutting early or shutting late by 1 s or more; a dip to half for 2 s or more; a dip to zero for 2 s; a ramp ending at 70 % or lower; swings of 40 %; readings blank on 30 % of rows or more, or for 3 s; no flow. Faults too long for a run (longer than the run less 3 s) are not tried in it.",
+   "negligible": "low or high by 2 %; opening late, shutting early or late by 0.1 s."
+  },
+  "pass_marks": {
+   "B1_false_alarms_on_unseen_jobs": "of the later runs of the 16 made-up jobs as generated, no more than 5 % are listed overall, and no more than 10 % at any one recorder interval.",
+   "B2_clear_faults_recorded_job": "on the 2024 job, every family's clear sizes are found in at least 90 % of the runs they are put into (each family judged on its clear sizes together).",
+   "B3_clear_faults_made_up_jobs": "the same on the made-up jobs, at every recorder interval.",
+   "B4_the_right_run_only": "a planted fault makes some other run listed (one not listed without it) in no more than 1 % of cases, on recorded and made-up jobs together.",
+   "B5_the_right_kind": "no flow is called 'no flow' and clear blank readings 'readings missing' in at least 95 % of cases; no other clear fault is called either of those in more than 1 % of cases.",
+   "B6_not_over_sensitive": "negligible changes are listed in no more than 10 % of cases, on recorded and made-up jobs alike.",
+   "B7_a_fault_in_a_learning_run": "four clear faults (10 % low; opening 1 s late; a dip to half for 2 s; no flow) put into run 2, one of the three the usual flow is learned from, on the 2024 job and on each made-up job: the fault is listed in at least 90 % of cases, and no more than 10 % of the other ordinary runs become listed."
+  },
+  "reported_without_a_mark": "the share found against size for every family (the smallest size found 90 % of the time); precision and recall of a mixed set in which 1 run in 20 and 1 run in 5 carries a clear fault; the 2018 job; which of the rule's five measures did the finding.",
+  "not_done_here": "any change to the rule before the results; a learned classifier (proposed as chapter 39, only if the rules fall short here); a meter that reads normally while the boom does not spray, which no check of the readings can find.",
+  "expectation_recorded_beforehand": "B1 doubtful: at 1.0 s the 2 s windows hold two or three rows and the start-up and shut-off means rest on one or two; expect more than 10 % listed there, under 5 % at 0.1 to 0.4 s. B2 not met: swings of 40 % average out over 2 s and leave the volume unchanged, so they will be missed; shutting early by 1 s on an 11 s run is a 9 % loss and should be found; all other families met. B3 not met, for the same family and at 1.0 s. B4 met. B5 met for no flow; 'readings blank on 30 % of rows' is over the rule's 20 % line and should be met. B6 met on the recorded job; doubtful on made-up jobs with 3 % noise. B7 not met: a learning run is never listed by design unless it has no flow or no readings; expect only 'no flow' to be listed, and the 10 % low run to shift the table by about 3 % without making other runs listed. Smallest fault found 90 % of the time: low by about 7.5 %; opening late by about 0.5 s."
+ },
+ "recorded": {
+  "at502b_2024": {
+   "runs_used": 58,
+   "cases": 2462,
+   "listed_without_a_fault": [
+    42,
+    43,
+    44,
+    45
+   ],
+   "curves": {
+    "low_throughout_pct": {
+     "2": 0.05357142857142857,
+     "3": 0.17857142857142858,
+     "5": 0.6785714285714286,
+     "7.5": 0.9821428571428571,
+     "10": 1.0,
+     "15": 1.0,
+     "25": 1.0
+    },
+    "high_throughout_pct": {
+     "2": 0.017857142857142856,
+     "5": 0.32142857142857145,
+     "10": 1.0,
+     "20": 1.0
+    },
+    "opens_late_s": {
+     "0.1": 0.0,
+     "0.25": 0.10714285714285714,
+     "0.5": 0.75,
+     "1": 1.0,
+     "2": 1.0
+    },
+    "shuts_early_s": {
+     "0.1": 0.03571428571428571,
+     "0.5": 0.6428571428571429,
+     "1": 0.8392857142857143,
+     "2": 1.0
+    },
+    "shuts_late_s": {
+     "0.1": 0.0,
+     "0.5": 0.625,
+     "1": 0.9464285714285714,
+     "2": 0.9464285714285714
+    },
+    "dip_to_half_for_s": {
+     "0.5": 0.08928571428571429,
+     "1": 1.0,
+     "2": 1.0,
+     "4": 1.0
+    },
+    "dip_to_zero_for_s": {
+     "0.5": 0.9821428571428571,
+     "1": 1.0,
+     "2": 1.0
+    },
+    "dip_to_80pct_for_s": {
+     "4": 0.9272727272727272
+    },
+    "ramp_down_to_pct_at_the_end": {
+     "85": 0.9642857142857143,
+     "70": 1.0,
+     "50": 1.0
+    },
+    "swings_pct_with_a_2s_period": {
+     "10": 0.0,
+     "20": 0.0,
+     "40": 0.017857142857142856
+    },
+    "readings_blank_share_pct": {
+     "10": 0.9821428571428571,
+     "30": 1.0,
+     "60": 1.0
+    },
+    "readings_blank_for_s": {
+     "1": 1.0,
+     "3": 1.0
+    },
+    "no_flow": {
+     "1": 1.0
+    }
+   },
+   "clear": {
+    "low_throughout_pct": 1.0,
+    "high_throughout_pct": 1.0,
+    "opens_late_s": 1.0,
+    "shuts_early_s": 0.9196428571428571,
+    "shuts_late_s": 0.9464285714285714,
+    "dip_to_half_for_s": 1.0,
+    "dip_to_zero_for_s": 1.0,
+    "ramp_down_to_pct_at_the_end": 1.0,
+    "swings_pct_with_a_2s_period": 0.017857142857142856,
+    "readings_blank_share_pct": 1.0,
+    "readings_blank_for_s": 1.0,
+    "no_flow": 1.0
+   }
+  },
+  "at502b_2018": {
+   "runs_used": 6,
+   "cases": 264,
+   "listed_without_a_fault": [],
+   "curves": {
+    "low_throughout_pct": {
+     "2": 0.0,
+     "3": 0.0,
+     "5": 0.5,
+     "7.5": 1.0,
+     "10": 1.0,
+     "15": 1.0,
+     "25": 1.0
+    },
+    "high_throughout_pct": {
+     "2": 0.0,
+     "5": 0.5,
+     "10": 1.0,
+     "20": 1.0
+    },
+    "opens_late_s": {
+     "0.1": 0.0,
+     "0.25": 0.0,
+     "0.5": 0.8333333333333334,
+     "1": 1.0,
+     "2": 1.0
+    },
+    "shuts_early_s": {
+     "0.1": 0.0,
+     "0.5": 0.16666666666666666,
+     "1": 1.0,
+     "2": 1.0
+    },
+    "shuts_late_s": {
+     "0.1": 0.0,
+     "0.5": 1.0,
+     "1": 1.0,
+     "2": 1.0
+    },
+    "dip_to_half_for_s": {
+     "0.5": 1.0,
+     "1": 1.0,
+     "2": 1.0,
+     "4": 1.0
+    },
+    "dip_to_zero_for_s": {
+     "0.5": 1.0,
+     "1": 1.0,
+     "2": 1.0
+    },
+    "dip_to_80pct_for_s": {
+     "4": 1.0
+    },
+    "ramp_down_to_pct_at_the_end": {
+     "85": 1.0,
+     "70": 1.0,
+     "50": 1.0
+    },
+    "swings_pct_with_a_2s_period": {
+     "10": 0.0,
+     "20": 0.0,
+     "40": 0.0
+    },
+    "readings_blank_share_pct": {
+     "10": 1.0,
+     "30": 1.0,
+     "60": 1.0
+    },
+    "readings_blank_for_s": {
+     "1": 1.0,
+     "3": 1.0
+    },
+    "no_flow": {
+     "1": 1.0
+    }
+   },
+   "clear": {
+    "low_throughout_pct": 1.0,
+    "high_throughout_pct": 1.0,
+    "opens_late_s": 1.0,
+    "shuts_early_s": 1.0,
+    "shuts_late_s": 1.0,
+    "dip_to_half_for_s": 1.0,
+    "dip_to_zero_for_s": 1.0,
+    "ramp_down_to_pct_at_the_end": 1.0,
+    "swings_pct_with_a_2s_period": 0.0,
+    "readings_blank_share_pct": 1.0,
+    "readings_blank_for_s": 1.0,
+    "no_flow": 1.0
+   }
+  }
+ },
+ "made_up": {
+  "jobs": {
+   "0": {
+    "interval_s": 0.1,
+    "later_runs": 17,
+    "listed_without_a_fault": [],
+    "targets": [
+     4,
+     8,
+     11,
+     12,
+     14,
+     19
+    ]
+   },
+   "1": {
+    "interval_s": 0.2,
+    "later_runs": 17,
+    "listed_without_a_fault": [],
+    "targets": [
+     4,
+     6,
+     9,
+     10,
+     14,
+     18
+    ]
+   },
+   "2": {
+    "interval_s": 0.4,
+    "later_runs": 17,
+    "listed_without_a_fault": [],
+    "targets": [
+     5,
+     7,
+     8,
+     10,
+     14,
+     17
+    ]
+   },
+   "3": {
+    "interval_s": 1.0,
+    "later_runs": 17,
+    "listed_without_a_fault": [
+     [
+      12,
+      [
+       "shut-off -26 % of steady flow"
+      ]
+     ],
+     [
+      13,
+      [
+       "shut-off -26 % of steady flow"
+      ]
+     ],
+     [
+      16,
+      [
+       "shut-off -26 % of steady flow"
+      ]
+     ],
+     [
+      17,
+      [
+       "volume -8.1 %"
+      ]
+     ],
+     [
+      18,
+      [
+       "volume -9.3 %"
+      ]
+     ],
+     [
+      20,
+      [
+       "volume +5.1 %"
+      ]
+     ]
+    ],
+    "targets": [
+     5,
+     6,
+     7,
+     13,
+     17,
+     19
+    ]
+   },
+   "4": {
+    "interval_s": 0.1,
+    "later_runs": 17,
+    "listed_without_a_fault": [],
+    "targets": [
+     11,
+     12,
+     16,
+     17,
+     19,
+     20
+    ]
+   },
+   "5": {
+    "interval_s": 0.2,
+    "later_runs": 17,
+    "listed_without_a_fault": [],
+    "targets": [
+     4,
+     11,
+     12,
+     14,
+     16,
+     20
+    ]
+   },
+   "6": {
+    "interval_s": 0.4,
+    "later_runs": 17,
+    "listed_without_a_fault": [],
+    "targets": [
+     9,
+     10,
+     11,
+     18,
+     19,
+     20
+    ]
+   },
+   "7": {
+    "interval_s": 1.0,
+    "later_runs": 17,
+    "listed_without_a_fault": [
+     [
+      11,
+      [
+       "volume -8.0 %"
+      ]
+     ],
+     [
+      14,
+      [
+       "volume +6.8 %"
+      ]
+     ],
+     [
+      19,
+      [
+       "volume -9.1 %"
+      ]
+     ]
+    ],
+    "targets": [
+     12,
+     13,
+     15,
+     17,
+     19,
+     20
+    ]
+   },
+   "8": {
+    "interval_s": 0.1,
+    "later_runs": 17,
+    "listed_without_a_fault": [],
+    "targets": [
+     6,
+     7,
+     8,
+     9,
+     12,
+     18
+    ]
+   },
+   "9": {
+    "interval_s": 0.2,
+    "later_runs": 17,
+    "listed_without_a_fault": [],
+    "targets": [
+     5,
+     8,
+     9,
+     14,
+     15,
+     17
+    ]
+   },
+   "10": {
+    "interval_s": 0.4,
+    "later_runs": 17,
+    "listed_without_a_fault": [
+     [
+      7,
+      [
+       "volume -5.1 %"
+      ]
+     ]
+    ],
+    "targets": [
+     7,
+     13,
+     16,
+     18,
+     19,
+     20
+    ]
+   },
+   "11": {
+    "interval_s": 1.0,
+    "later_runs": 17,
+    "listed_without_a_fault": [
+     [
+      10,
+      [
+       "volume +12.4 %",
+       "shut-off +36 % of steady flow"
+      ]
+     ],
+     [
+      20,
+      [
+       "shut-off +31 % of steady flow"
+      ]
+     ]
+    ],
+    "targets": [
+     5,
+     11,
+     13,
+     14,
+     15,
+     16
+    ]
+   },
+   "12": {
+    "interval_s": 0.1,
+    "later_runs": 17,
+    "listed_without_a_fault": [],
+    "targets": [
+     5,
+     7,
+     11,
+     17,
+     18,
+     20
+    ]
+   },
+   "13": {
+    "interval_s": 0.2,
+    "later_runs": 17,
+    "listed_without_a_fault": [],
+    "targets": [
+     5,
+     14,
+     15,
+     16,
+     17,
+     20
+    ]
+   },
+   "14": {
+    "interval_s": 0.4,
+    "later_runs": 17,
+    "listed_without_a_fault": [],
+    "targets": [
+     5,
+     9,
+     13,
+     14,
+     15,
+     19
+    ]
+   },
+   "15": {
+    "interval_s": 1.0,
+    "later_runs": 17,
+    "listed_without_a_fault": [
+     [
+      6,
+      [
+       "volume -5.8 %"
+      ]
+     ]
+    ],
+    "targets": [
+     7,
+     9,
+     13,
+     15,
+     16,
+     17
+    ]
+   }
+  },
+  "listed_without_a_fault": {
+   "0.1": {
+    "listed": 0,
+    "runs": 68,
+    "share": 0.0
+   },
+   "0.2": {
+    "listed": 0,
+    "runs": 68,
+    "share": 0.0
+   },
+   "0.4": {
+    "listed": 1,
+    "runs": 68,
+    "share": 0.014705882352941176
+   },
+   "1.0": {
+    "listed": 12,
+    "runs": 68,
+    "share": 0.17647058823529413
+   }
+  },
+  "curves": {
+   "0.1": {
+    "low_throughout_pct": {
+     "2": 0.0,
+     "3": 0.041666666666666664,
+     "5": 0.5,
+     "7.5": 1.0,
+     "10": 1.0,
+     "15": 1.0,
+     "25": 1.0
+    },
+    "high_throughout_pct": {
+     "2": 0.0,
+     "5": 0.5,
+     "10": 1.0,
+     "20": 1.0
+    },
+    "opens_late_s": {
+     "0.1": 0.0,
+     "0.25": 0.041666666666666664,
+     "0.5": 0.5833333333333334,
+     "1": 1.0,
+     "2": 1.0
+    },
+    "shuts_early_s": {
+     "0.1": 0.0,
+     "0.5": 0.3333333333333333,
+     "1": 1.0,
+     "2": 1.0
+    },
+    "shuts_late_s": {
+     "0.1": 0.0,
+     "0.5": 0.7083333333333334,
+     "1": 1.0,
+     "2": 1.0
+    },
+    "dip_to_half_for_s": {
+     "0.5": 0.041666666666666664,
+     "1": 1.0,
+     "2": 1.0,
+     "4": 1.0
+    },
+    "dip_to_zero_for_s": {
+     "0.5": 1.0,
+     "1": 1.0,
+     "2": 1.0
+    },
+    "dip_to_80pct_for_s": {
+     "4": 0.8636363636363636
+    },
+    "ramp_down_to_pct_at_the_end": {
+     "85": 1.0,
+     "70": 1.0,
+     "50": 1.0
+    },
+    "swings_pct_with_a_2s_period": {
+     "10": 0.0,
+     "20": 0.0,
+     "40": 0.0
+    },
+    "readings_blank_share_pct": {
+     "10": 1.0,
+     "30": 1.0,
+     "60": 1.0
+    },
+    "readings_blank_for_s": {
+     "1": 1.0,
+     "3": 1.0
+    },
+    "no_flow": {
+     "1": 1.0
+    }
+   },
+   "0.2": {
+    "low_throughout_pct": {
+     "2": 0.0,
+     "3": 0.041666666666666664,
+     "5": 0.4166666666666667,
+     "7.5": 0.9583333333333334,
+     "10": 1.0,
+     "15": 1.0,
+     "25": 1.0
+    },
+    "high_throughout_pct": {
+     "2": 0.041666666666666664,
+     "5": 0.5833333333333334,
+     "10": 1.0,
+     "20": 1.0
+    },
+    "opens_late_s": {
+     "0.1": 0.0,
+     "0.25": 0.0,
+     "0.5": 0.4583333333333333,
+     "1": 1.0,
+     "2": 1.0
+    },
+    "shuts_early_s": {
+     "0.1": 0.0,
+     "0.5": 0.25,
+     "1": 0.7916666666666666,
+     "2": 1.0
+    },
+    "shuts_late_s": {
+     "0.1": 0.041666666666666664,
+     "0.5": 0.75,
+     "1": 1.0,
+     "2": 1.0
+    },
+    "dip_to_half_for_s": {
+     "0.5": 0.0,
+     "1": 1.0,
+     "2": 1.0,
+     "4": 1.0
+    },
+    "dip_to_zero_for_s": {
+     "0.5": 0.8333333333333334,
+     "1": 1.0,
+     "2": 1.0
+    },
+    "dip_to_80pct_for_s": {
+     "4": 0.875
+    },
+    "ramp_down_to_pct_at_the_end": {
+     "85": 0.9583333333333334,
+     "70": 1.0,
+     "50": 1.0
+    },
+    "swings_pct_with_a_2s_period": {
+     "10": 0.0,
+     "20": 0.0,
+     "40": 0.041666666666666664
+    },
+    "readings_blank_share_pct": {
+     "10": 0.9583333333333334,
+     "30": 1.0,
+     "60": 1.0
+    },
+    "readings_blank_for_s": {
+     "1": 1.0,
+     "3": 1.0
+    },
+    "no_flow": {
+     "1": 1.0
+    }
+   },
+   "0.4": {
+    "low_throughout_pct": {
+     "2": 0.125,
+     "3": 0.20833333333333334,
+     "5": 0.5416666666666666,
+     "7.5": 0.9583333333333334,
+     "10": 1.0,
+     "15": 1.0,
+     "25": 1.0
+    },
+    "high_throughout_pct": {
+     "2": 0.041666666666666664,
+     "5": 0.4583333333333333,
+     "10": 0.9583333333333334,
+     "20": 1.0
+    },
+    "opens_late_s": {
+     "0.1": 0.041666666666666664,
+     "0.25": 0.125,
+     "0.5": 0.375,
+     "1": 1.0,
+     "2": 1.0
+    },
+    "shuts_early_s": {
+     "0.1": 0.041666666666666664,
+     "0.5": 0.3333333333333333,
+     "1": 0.875,
+     "2": 1.0
+    },
+    "shuts_late_s": {
+     "0.1": 0.0,
+     "0.5": 0.4583333333333333,
+     "1": 1.0,
+     "2": 1.0
+    },
+    "dip_to_half_for_s": {
+     "0.5": 0.375,
+     "1": 0.8333333333333334,
+     "2": 1.0,
+     "4": 1.0
+    },
+    "dip_to_zero_for_s": {
+     "0.5": 0.875,
+     "1": 1.0,
+     "2": 1.0
+    },
+    "dip_to_80pct_for_s": {
+     "4": 0.8333333333333334
+    },
+    "ramp_down_to_pct_at_the_end": {
+     "85": 0.9583333333333334,
+     "70": 1.0,
+     "50": 1.0
+    },
+    "swings_pct_with_a_2s_period": {
+     "10": 0.0,
+     "20": 0.0,
+     "40": 0.0
+    },
+    "readings_blank_share_pct": {
+     "10": 1.0,
+     "30": 1.0,
+     "60": 1.0
+    },
+    "readings_blank_for_s": {
+     "1": 1.0,
+     "3": 1.0
+    },
+    "no_flow": {
+     "1": 1.0
+    }
+   },
+   "1.0": {
+    "low_throughout_pct": {
+     "2": 0.25,
+     "3": 0.4166666666666667,
+     "5": 0.625,
+     "7.5": 0.875,
+     "10": 1.0,
+     "15": 1.0,
+     "25": 1.0
+    },
+    "high_throughout_pct": {
+     "2": 0.25,
+     "5": 0.4166666666666667,
+     "10": 0.8333333333333334,
+     "20": 1.0
+    },
+    "opens_late_s": {
+     "0.1": 0.20833333333333334,
+     "0.25": 0.3333333333333333,
+     "0.5": 0.5833333333333334,
+     "1": 0.9166666666666666,
+     "2": 1.0
+    },
+    "shuts_early_s": {
+     "0.1": 0.20833333333333334,
+     "0.5": 0.5833333333333334,
+     "1": 0.9166666666666666,
+     "2": 1.0
+    },
+    "shuts_late_s": {
+     "0.1": 0.20833333333333334,
+     "0.5": 0.5416666666666666,
+     "1": 0.9583333333333334,
+     "2": 1.0
+    },
+    "dip_to_half_for_s": {
+     "0.5": 0.625,
+     "1": 1.0,
+     "2": 1.0,
+     "4": 1.0
+    },
+    "dip_to_zero_for_s": {
+     "0.5": 0.625,
+     "1": 1.0,
+     "2": 1.0
+    },
+    "dip_to_80pct_for_s": {
+     "4": 0.9583333333333334
+    },
+    "ramp_down_to_pct_at_the_end": {
+     "85": 0.875,
+     "70": 1.0,
+     "50": 1.0
+    },
+    "swings_pct_with_a_2s_period": {
+     "10": 0.125,
+     "20": 0.125,
+     "40": 0.125
+    },
+    "readings_blank_share_pct": {
+     "10": 0.9583333333333334,
+     "30": 1.0,
+     "60": 1.0
+    },
+    "readings_blank_for_s": {
+     "1": 1.0,
+     "3": 1.0
+    },
+    "no_flow": {
+     "1": 1.0
+    }
+   }
+  },
+  "clear": {
+   "0.1": {
+    "low_throughout_pct": 1.0,
+    "high_throughout_pct": 1.0,
+    "opens_late_s": 1.0,
+    "shuts_early_s": 1.0,
+    "shuts_late_s": 1.0,
+    "dip_to_half_for_s": 1.0,
+    "dip_to_zero_for_s": 1.0,
+    "ramp_down_to_pct_at_the_end": 1.0,
+    "swings_pct_with_a_2s_period": 0.0,
+    "readings_blank_share_pct": 1.0,
+    "readings_blank_for_s": 1.0,
+    "no_flow": 1.0
+   },
+   "0.2": {
+    "low_throughout_pct": 1.0,
+    "high_throughout_pct": 1.0,
+    "opens_late_s": 1.0,
+    "shuts_early_s": 0.8958333333333334,
+    "shuts_late_s": 1.0,
+    "dip_to_half_for_s": 1.0,
+    "dip_to_zero_for_s": 1.0,
+    "ramp_down_to_pct_at_the_end": 1.0,
+    "swings_pct_with_a_2s_period": 0.041666666666666664,
+    "readings_blank_share_pct": 1.0,
+    "readings_blank_for_s": 1.0,
+    "no_flow": 1.0
+   },
+   "0.4": {
+    "low_throughout_pct": 1.0,
+    "high_throughout_pct": 0.9791666666666666,
+    "opens_late_s": 1.0,
+    "shuts_early_s": 0.9375,
+    "shuts_late_s": 1.0,
+    "dip_to_half_for_s": 1.0,
+    "dip_to_zero_for_s": 1.0,
+    "ramp_down_to_pct_at_the_end": 1.0,
+    "swings_pct_with_a_2s_period": 0.0,
+    "readings_blank_share_pct": 1.0,
+    "readings_blank_for_s": 1.0,
+    "no_flow": 1.0
+   },
+   "1.0": {
+    "low_throughout_pct": 1.0,
+    "high_throughout_pct": 0.9166666666666666,
+    "opens_late_s": 0.9583333333333334,
+    "shuts_early_s": 0.9583333333333334,
+    "shuts_late_s": 0.9791666666666666,
+    "dip_to_half_for_s": 1.0,
+    "dip_to_zero_for_s": 1.0,
+    "ramp_down_to_pct_at_the_end": 1.0,
+    "swings_pct_with_a_2s_period": 0.125,
+    "readings_blank_share_pct": 1.0,
+    "readings_blank_for_s": 1.0,
+    "no_flow": 1.0
+   }
+  },
+  "cases": 4220,
+  "asked_zero_between_runs_listed_without_a_fault": {
+   "0.1": {
+    "listed": 17,
+    "runs": 68,
+    "share": 0.25
+   },
+   "0.2": {
+    "listed": 20,
+    "runs": 68,
+    "share": 0.29411764705882354
+   },
+   "0.4": {
+    "listed": 15,
+    "runs": 68,
+    "share": 0.22058823529411764
+   },
+   "1.0": {
+    "listed": 18,
+    "runs": 68,
+    "share": 0.2647058823529412
+   }
+  }
+ },
+ "checks": {
+  "B1_listed_overall": 0.04779411764705882,
+  "B1_listed_by_interval": {
+   "0.1": 0.0,
+   "0.2": 0.0,
+   "0.4": 0.014705882352941176,
+   "1.0": 0.17647058823529413
+  },
+  "B2_clear_found_by_family": {
+   "low_throughout_pct": 1.0,
+   "high_throughout_pct": 1.0,
+   "opens_late_s": 1.0,
+   "shuts_early_s": 0.9196428571428571,
+   "shuts_late_s": 0.9464285714285714,
+   "dip_to_half_for_s": 1.0,
+   "dip_to_zero_for_s": 1.0,
+   "ramp_down_to_pct_at_the_end": 1.0,
+   "swings_pct_with_a_2s_period": 0.017857142857142856,
+   "readings_blank_share_pct": 1.0,
+   "readings_blank_for_s": 1.0,
+   "no_flow": 1.0
+  },
+  "B3_clear_found_by_family_and_interval": {
+   "0.1": {
+    "low_throughout_pct": 1.0,
+    "high_throughout_pct": 1.0,
+    "opens_late_s": 1.0,
+    "shuts_early_s": 1.0,
+    "shuts_late_s": 1.0,
+    "dip_to_half_for_s": 1.0,
+    "dip_to_zero_for_s": 1.0,
+    "ramp_down_to_pct_at_the_end": 1.0,
+    "swings_pct_with_a_2s_period": 0.0,
+    "readings_blank_share_pct": 1.0,
+    "readings_blank_for_s": 1.0,
+    "no_flow": 1.0
+   },
+   "0.2": {
+    "low_throughout_pct": 1.0,
+    "high_throughout_pct": 1.0,
+    "opens_late_s": 1.0,
+    "shuts_early_s": 0.8958333333333334,
+    "shuts_late_s": 1.0,
+    "dip_to_half_for_s": 1.0,
+    "dip_to_zero_for_s": 1.0,
+    "ramp_down_to_pct_at_the_end": 1.0,
+    "swings_pct_with_a_2s_period": 0.041666666666666664,
+    "readings_blank_share_pct": 1.0,
+    "readings_blank_for_s": 1.0,
+    "no_flow": 1.0
+   },
+   "0.4": {
+    "low_throughout_pct": 1.0,
+    "high_throughout_pct": 0.9791666666666666,
+    "opens_late_s": 1.0,
+    "shuts_early_s": 0.9375,
+    "shuts_late_s": 1.0,
+    "dip_to_half_for_s": 1.0,
+    "dip_to_zero_for_s": 1.0,
+    "ramp_down_to_pct_at_the_end": 1.0,
+    "swings_pct_with_a_2s_period": 0.0,
+    "readings_blank_share_pct": 1.0,
+    "readings_blank_for_s": 1.0,
+    "no_flow": 1.0
+   },
+   "1.0": {
+    "low_throughout_pct": 1.0,
+    "high_throughout_pct": 0.9166666666666666,
+    "opens_late_s": 0.9583333333333334,
+    "shuts_early_s": 0.9583333333333334,
+    "shuts_late_s": 0.9791666666666666,
+    "dip_to_half_for_s": 1.0,
+    "dip_to_zero_for_s": 1.0,
+    "ramp_down_to_pct_at_the_end": 1.0,
+    "swings_pct_with_a_2s_period": 0.125,
+    "readings_blank_share_pct": 1.0,
+    "readings_blank_for_s": 1.0,
+    "no_flow": 1.0
+   }
+  },
+  "B4_cases": 6682,
+  "B4_another_run_listed": 0.0,
+  "B5_right_kind": {
+   "readings_blank_share_pct": 1.0,
+   "readings_blank_for_s": 1.0,
+   "no_flow": 1.0
+  },
+  "B5_other_faults_called_no_flow_or_missing": 0.0581170089112747,
+  "B6_negligible_listed": {
+   "recorded": 0.02142857142857143,
+   "made_up": 0.07291666666666667
+  },
+  "B7_by_fault": {
+   "low_throughout_pct=10": {
+    "listed": 0.0,
+    "others_made_listed_mean": 0.22392291417765706,
+    "others_made_listed_worst": 0.8620689655172413
+   },
+   "opens_late_s=1": {
+    "listed": 0.0,
+    "others_made_listed_mean": 0.19115207764831918,
+    "others_made_listed_worst": 0.5294117647058824
+   },
+   "dip_to_half_for_s=2": {
+    "listed": 0.0,
+    "others_made_listed_mean": 0.18574678165568273,
+    "others_made_listed_worst": 0.6666666666666666
+   },
+   "no_flow=1": {
+    "listed": 1.0,
+    "others_made_listed_mean": 0.0034602076124567475,
+    "others_made_listed_worst": 0.058823529411764705
+   }
+  },
+  "B7_listed": 0.25,
+  "B7_others_worst": 0.8620689655172413
+ },
+ "deviations": [
+  "B7 on the 2024 job: the faults are put into run 1, not run 2. Run 2 lasts 5.8 s and the faults need 6 s. Found when the test was first run; it stopped before printing any result."
+ ],
+ "pass": {
+  "B1_false_alarms_on_unseen_jobs": false,
+  "B2_clear_faults_recorded_job": false,
+  "B3_clear_faults_made_up_jobs": false,
+  "B4_the_right_run_only": true,
+  "B5_the_right_kind": false,
+  "B6_not_over_sensitive": true,
+  "B7_a_fault_in_a_learning_run": false
+ },
+ "without_a_mark": {
+  "smallest_found_90pct_recorded": {
+   "low_throughout_pct": 7.5,
+   "high_throughout_pct": 10.0,
+   "opens_late_s": 1.0,
+   "shuts_early_s": 2.0,
+   "shuts_late_s": 1.0,
+   "dip_to_half_for_s": 1.0,
+   "dip_to_zero_for_s": 0.5,
+   "dip_to_80pct_for_s": 4.0,
+   "ramp_down_to_pct_at_the_end": 85.0,
+   "swings_pct_with_a_2s_period": null,
+   "readings_blank_share_pct": 10.0,
+   "readings_blank_for_s": 1.0,
+   "no_flow": 1.0
+  },
+  "smallest_found_90pct_made_up": {
+   "0.1": {
+    "low_throughout_pct": 7.5,
+    "high_throughout_pct": 10.0,
+    "opens_late_s": 1.0,
+    "shuts_early_s": 1.0,
+    "shuts_late_s": 1.0,
+    "dip_to_half_for_s": 1.0,
+    "dip_to_zero_for_s": 0.5,
+    "dip_to_80pct_for_s": null,
+    "ramp_down_to_pct_at_the_end": 85.0,
+    "swings_pct_with_a_2s_period": null,
+    "readings_blank_share_pct": 10.0,
+    "readings_blank_for_s": 1.0,
+    "no_flow": 1.0
+   },
+   "0.2": {
+    "low_throughout_pct": 7.5,
+    "high_throughout_pct": 10.0,
+    "opens_late_s": 1.0,
+    "shuts_early_s": 2.0,
+    "shuts_late_s": 1.0,
+    "dip_to_half_for_s": 1.0,
+    "dip_to_zero_for_s": 1.0,
+    "dip_to_80pct_for_s": null,
+    "ramp_down_to_pct_at_the_end": 85.0,
+    "swings_pct_with_a_2s_period": null,
+    "readings_blank_share_pct": 10.0,
+    "readings_blank_for_s": 1.0,
+    "no_flow": 1.0
+   },
+   "0.4": {
+    "low_throughout_pct": 7.5,
+    "high_throughout_pct": 10.0,
+    "opens_late_s": 1.0,
+    "shuts_early_s": 2.0,
+    "shuts_late_s": 1.0,
+    "dip_to_half_for_s": 2.0,
+    "dip_to_zero_for_s": 1.0,
+    "dip_to_80pct_for_s": null,
+    "ramp_down_to_pct_at_the_end": 85.0,
+    "swings_pct_with_a_2s_period": null,
+    "readings_blank_share_pct": 10.0,
+    "readings_blank_for_s": 1.0,
+    "no_flow": 1.0
+   },
+   "1.0": {
+    "low_throughout_pct": 10.0,
+    "high_throughout_pct": 20.0,
+    "opens_late_s": 1.0,
+    "shuts_early_s": 1.0,
+    "shuts_late_s": 1.0,
+    "dip_to_half_for_s": 1.0,
+    "dip_to_zero_for_s": 1.0,
+    "dip_to_80pct_for_s": 4.0,
+    "ramp_down_to_pct_at_the_end": 70.0,
+    "swings_pct_with_a_2s_period": null,
+    "readings_blank_share_pct": 10.0,
+    "readings_blank_for_s": 1.0,
+    "no_flow": 1.0
+   }
+  },
+  "which_measure_found_it_recorded": {
+   "low_throughout_pct": {
+    "volume": 274,
+    "shut-off": 4,
+    "start-up": 30,
+    "steady stretch": 56
+   },
+   "high_throughout_pct": {
+    "volume": 131,
+    "start-up": 4,
+    "steady stretch": 46
+   },
+   "opens_late_s": {
+    "volume": 141,
+    "start-up": 151
+   },
+   "shuts_early_s": {
+    "shut-off": 23,
+    "volume": 133,
+    "steady stretch": 59
+   },
+   "shuts_late_s": {
+    "volume": 84,
+    "shut-off": 137
+   },
+   "dip_to_half_for_s": {
+    "volume": 140,
+    "steady stretch": 167
+   },
+   "dip_to_zero_for_s": {
+    "steady stretch": 116,
+    "volume": 79
+   },
+   "dip_to_80pct_for_s": {
+    "volume": 43,
+    "steady stretch": 45
+   },
+   "ramp_down_to_pct_at_the_end": {
+    "volume": 166,
+    "steady stretch": 112
+   },
+   "swings_pct_with_a_2s_period": {
+    "volume": 1
+   }
+  },
+  "recall_clear": {
+   "recorded": 0.9069940476190478,
+   "made_up": 0.9123263888888888
+  },
+  "false_alarm": {
+   "recorded": 0.0,
+   "made_up": 0.04779411764705882
+  },
+  "precision": {
+   "recorded": {
+    "1_in_20": 1.0,
+    "1_in_5": 1.0
+   },
+   "made_up": {
+    "1_in_20": 0.5011640627191384,
+    "1_in_5": 0.8267548933413539
+   }
+  }
+ }
+}

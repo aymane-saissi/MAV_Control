@@ -45,7 +45,8 @@ $('certainty').textContent = R.mean_agreement.toFixed(2);
     const cost = e.flown_again ? `<span>the same ground was flown again by run${e.flown_again_by.length > 1 ? 's' : ''} <em>${e.flown_again_by.join(', ')}</em></span>` : (e.footprint ? `<span>likely cost: <em>${fmt(e.footprint.extra_m2[1])} m²</em> more under-dosed (${fmt(e.footprint.extra_m2[0])} to ${fmt(e.footprint.extra_m2[2])})</span>` : (e.kind === 'readings missing' ? '<span>cost not known: the map assumes the flow asked for</span>' : ''));
     b.innerHTML = `<b>Spray run ${e.run}${e.kind === 'flow fault' ? '' : ' · ' + HEAD[e.kind].toLowerCase()}</b><span>${e.what.join(' · ')}</span>${cost}<div class="where">FROM THE RECORDER · ${clock(e.t)}</div>`;
     b.onclick = () => { select(b); now = Math.max(0, e.t - 3); playing = true; paintPlay(); fly(e.u, -e.w, 260); }; f.append(b); });
-  if (R.flow && R.flow.more) f.insertAdjacentHTML('beforeend', `<div class="none">and ${R.flow.more} more, in the full report.</div>`); }
+  if (R.flow && R.flow.more) f.insertAdjacentHTML('beforeend', `<div class="none">and ${R.flow.more} more, in the full report.</div>`);
+  for (const c of (R.flow && R.flow.cautions) || []) f.insertAdjacentHTML('beforeend', `<div class="none" style="text-align:left">${c}</div>`); }
 { const g = $('gaps'); $('n-gaps').textContent = D.gaps.length;
   if (!D.gaps.length) g.innerHTML = '<div class="none">No gap wider than one and a half lane spacings.</div>';
   D.gaps.forEach((e, i) => { const b = document.createElement('button'); b.className = 'item gap'; b.dataset.k = 'g' + i;

@@ -1,0 +1,41 @@
+What it is
+  A benchmark of the per-run flow check of chapter 37, with the rule
+  unchanged: 6,682 faults of 13 kinds and 44 sizes planted one at a
+  time in a recorded job and in 16 made-up jobs whose recorders read
+  every 0.1 to 1 second (water_release/flow_benchmark.py,
+  tools/test_flow_benchmark.py).
+
+Run the demo
+  python launch_files/chap38/mavsim_chap38.py
+  At the top of the file: FAMILY, SIZE, RUN, REPLAY_SPEED,
+  FOLLOW_AIRCRAFT. The 2024 AT-502B replayed with that fault in that
+  run; the terminal says whether the check lists it. As delivered: flow
+  swinging by 40 % in run 32, which is not listed. Try
+  'low_throughout_pct' with 10 (listed) and 3 (usually not), and RUN = 1
+  with 'low_throughout_pct', 10: the fault is not listed and 54 good
+  runs are.
+
+Run the test (about 5 minutes)
+  python tools/test_flow_benchmark.py
+  Plan, frozen beforehand: water_release/chap38_plan.json
+  Seven marks, two met (no spill to other runs; not over-sensitive).
+  Not met: false alarms with a recorder reading once a second (17.6 %;
+  0 to 1.5 % at 0.4 s and faster); swinging flow (found 2 %; the other
+  eleven families 92 to 100 %); shutting early on made-up jobs at 0.2 s
+  (89.6 %); a 2 s stop named "no flow"; a fault in a learning run
+  (not listed, and up to 86 % of other runs listed by mistake).
+  Found nine times in ten: a steady loss from 7.5 %, timing errors from
+  1 to 2 s, stops from 0.5 s, blank readings from 1 s.
+
+Limits
+  Faults planted by hand, one at a time. The made-up jobs are
+  inventions. The recorded job is the one the rule was repaired on.
+  Nothing was repaired in this chapter.
+
+Record the video
+  xvfb-run -a python launch_files/chap38/record_chap38_video.py out.mp4
+  The result is chap38_flow_check_benchmark.mp4 at the top of the
+  repository.
+
+Report
+  water_release/chap38_report.md

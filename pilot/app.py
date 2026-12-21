@@ -117,6 +117,7 @@ REPORT = """<div class="wrap" style="padding-top:38px;padding-bottom:30px">
 {% for f in r.flow.listed %}<tr><td><strong>{{ f.run }}</strong></td><td>{{ '%.0f'|format(f.t_start) }} s</td><td>{% if f.kind != 'flow fault' %}<strong class="bad">{{ f.kind }}</strong>: {% endif %}{{ f.what|join('; ') }}</td>
 <td>{% if f.flown_again %}the same ground was flown again by run{{ 's' if f.flown_again_by|length > 1 else '' }} {{ f.flown_again_by|join(', ') }}{% elif f.footprint %}about <strong>{{ '{:,.0f}'.format(f.footprint.extra_m2[1]) }} m²</strong> more under-dosed ground than if the flow had been as asked ({{ '{:,.0f}'.format(f.footprint.extra_m2[0]) }} to {{ '{:,.0f}'.format(f.footprint.extra_m2[2]) }}); more in {{ f.footprint.draws_with_more }} of {{ f.footprint.draws }} sets of conditions{% elif f.kind == 'readings missing' %}<span class="soft">not known: the map assumes the flow asked for on this run</span>{% else %}<span class="soft">not worked out</span>{% endif %}</td></tr>{% endfor %}</table></div>
 {% if r.flow.more %}<p class="soft" style="font-size:.9rem">and {{ r.flow.more }} more.</p>{% endif %}
+{% for c in r.flow.cautions %}<p class="soft" style="font-size:.9rem">{{ c }}</p>{% endfor %}
 <p class="soft" style="font-size:.9rem">The cost is an estimate from the spray model: its size is of the right order, its exact place is not known.</p>{% endif %}</div>
 
 <div class="sec"><h2>Lanes</h2>

@@ -161,3 +161,11 @@ def test_37_flow_check_per_run_five_of_six_and_chapter_34_untouched():
     rep = r['repaired_after_the_result']; assert [e['run'] for e in rep['listed']] == [42, 43, 44, 45] and rep['ordinary_runs_listed'] < 0.02 and min(rep['found'].values()) >= 0.9
     assert all(r['site']['parts'].values()) and r['site']['upload_5_MB']['moved_to_disk'] == 0
     assert [f['window'] for f in J('chap34R_results.json')['at502b']['flow_listed']] == [18, 30]                # the earlier listing stays as it was recorded
+
+
+def test_38_benchmark_two_of_seven():
+    r = J('chap38_results.json')
+    assert r['pass'] == dict(B1_false_alarms_on_unseen_jobs=False, B2_clear_faults_recorded_job=False, B3_clear_faults_made_up_jobs=False, B4_the_right_run_only=True, B5_the_right_kind=False, B6_not_over_sensitive=True, B7_a_fault_in_a_learning_run=False)
+    c = r['checks']; assert c['B4_another_run_listed'] == 0.0 and c['B1_listed_by_interval']['1.0'] > 0.15 and c['B2_clear_found_by_family']['swings_pct_with_a_2s_period'] < 0.05
+    assert min(v for f, v in c['B2_clear_found_by_family'].items() if not f.startswith('swings')) > 0.9 and c['B7_by_fault']['low_throughout_pct=10']['listed'] == 0.0 and len(r['deviations']) == 1
+    assert sum(J('chap37_results.json')['pass'].values()) == 5

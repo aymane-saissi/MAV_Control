@@ -2,6 +2,7 @@
 import os, sys, time
 from pathlib import Path
 import pytest
+import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, os.fspath(HERE))
 import engine, app as web
@@ -118,3 +119,10 @@ def test_the_site_says_what_is_kept_and_offers_a_pilot():
         page = c.get(where).data.decode(); assert 'never stored' not in page.lower() and 'nothing is stored' not in page.lower() and '30 minutes' in page, where
     assert 'Request a pilot' in c.get('/').data.decode() and 'Request a pilot' in c.get('/job/sample').data.decode() and web.CONTACT in c.get('/').data.decode()
     assert 'could not start 3D' in c.get('/job/sample/report?no3d=1').data.decode() and 'could not start 3D' not in c.get('/job/sample/report').data.decode()
+
+
+def test_the_flow_findings_come_with_the_cautions_the_benchmark_calls_for():
+    T = engine.read_log(SAMPLE); fc = engine.FC.check(T); c = engine.flow_cautions(T, fc); assert len(c) == 1 and 'runs 1, 2, 3' in c[0]
+    slow = dict(T); keep = np.arange(0, len(T['t']), 6); slow = {k: (v[keep] if isinstance(v, np.ndarray) and len(v) == len(T['t']) else v) for k, v in T.items()}
+    edge = np.flatnonzero(np.diff(np.concatenate(([0.0], slow['on'], [0.0])))); slow['runs'] = [(int(a), int(b) - 1) for a, b in zip(edge[::2], edge[1::2])]; assert any('every 1.2 s' in x for x in engine.flow_cautions(slow, fc))
+    zero = dict(T, required=np.where(T['on'] == 1, T['required'], 0.0)); assert any('zero between runs' in x for x in engine.flow_cautions(zero, fc))

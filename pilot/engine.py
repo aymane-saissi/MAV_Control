@@ -106,6 +106,18 @@ def read_boundary(text, T):
     return P
 
 
+def flow_cautions(T, fc):
+    """what the benchmark of chapter 38 says a reader of the flow findings should know about this file"""
+    out = []; on = T['on'] == 1; step = float(np.median(np.diff(T['t'][on]))) if on.sum() > 2 else 0.0
+    if step > 0.5: out.append(f'Flow is recorded every {step:.1f} s. At one reading a second the check lists about one ordinary run in six by mistake; treat volume differences under 10 % as doubtful.')
+    near = np.zeros(len(on), bool)
+    for a, b in T['runs']: near[b + 1:b + 1 + max(1, int(round(2.0 / max(step, 1e-3))))] = True
+    near &= ~on
+    if near.any() and np.mean(T['required'][near] <= 0) > 0.5: out.append('The flow asked for is zero between runs in this file. The check then counts the flow that tails off after shut-off as extra, and lists about one ordinary run in four by mistake.')
+    if fc['learned_from']: out.append('The usual flow is learned from runs %s. A fault on one of those runs is not listed, and it can make later runs look wrong.' % ', '.join(map(str, fc['learned_from'])))
+    return out
+
+
 def cell_size(T):
     on = np.concatenate([np.arange(a, b + 1) for a, b in T['runs']]); w, h = np.ptp(T['x'][on]) + 2 * JH.REACH, np.ptp(T['y'][on]) + 2 * JH.REACH
     for c in (3.0, 4.0, 5.0, 6.0, 8.0, 10.0, 12.0):
@@ -186,7 +198,7 @@ def run(T, span, known=None, count_gaps_as_field=False, wind_from_deg=None, wind
         for e in fc['listed'][:12]:
             again = bool(e.get('flown_again')); fp = footprint(res, e['run']) if len([x for x in listed if x['footprint']]) < 3 and not again and e['kind'] != 'readings missing' else None   # with no readings the cost is not known
             listed.append(dict(run=e['run'], window=e['run'], t_start=e['t_start'], kind=e['kind'], what=e['what'], flown_again=again, flown_again_by=e.get('flown_again_by', []), footprint=fp))
-        flow = dict(checked=fc['checked'], learned_from=fc['learned_from'], listed=listed, more=max(0, len(fc['listed']) - 12))
+        flow = dict(checked=fc['checked'], learned_from=fc['learned_from'], listed=listed, more=max(0, len(fc['listed']) - 12), cautions=flow_cautions(T, fc))
     rp = replay(T, res, agree, flow); rp['not_assessed'] = rgba_png(np.dstack([np.full(res['not_assessed'].shape, 150, np.uint8)] * 3 + [np.where(res['not_assessed'], 230, 0).astype(np.uint8)])) if res['not_assessed'].any() else None
     sheet = [dict(name=PLAIN.get(k, k), low=a, high=b, status=st, wind=k == JH.WIND) for k, (a, b, st) in res['sheet'].items()]
     return dict(area_ha=res['area_ha'], lanes=len(J.lanes()), runs=len(J.runs), lane_spacing_m=res['usual_spacing_m'], cell_m=J.cell, draws=len(R), has_flow=bool(has_flow), released_L=rel if has_flow else None,

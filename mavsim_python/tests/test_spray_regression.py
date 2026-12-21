@@ -559,3 +559,23 @@ def test_flown_again_needs_a_later_run_over_the_same_lane():
     T = made_up_job(); T = FC.inject(T, 5, 'no_flow'); e = FC.check(T)['listed'][0]; assert e['run'] == 5 and e['flown_again'] is False
     a, b = T['runs'][7]; T['y'] = T['y'].copy(); T['y'][a - 20:b + 21] = T['y'][T['runs'][4][0]]                # run 8 moved onto run 5's lane
     e = FC.check(T)['listed'][0]; assert e['flown_again'] is True and e['flown_again_by'] == [8]
+
+
+# ---------------------------------------------------------------- chapter 38: the benchmark of the flow check
+from water_release import flow_benchmark as FB
+
+
+def test_made_up_jobs_are_repeatable_and_planted_faults_change_one_run_only():
+    A, B = FB.made_up_job(5), FB.made_up_job(5); assert np.array_equal(A['applied'], B['applied']) and A['dt'] == 0.2 and len(A['runs']) == 20 and FB.made_up_job(3)['dt'] == 1.0
+    a, b = A['runs'][9]; lo, hi = A['runs'][8][1] + 1, A['runs'][10][0]
+    for fam, sizes in FB.FAMILIES.items():
+        P = FB.plant(A, 10, fam, sizes[-1]); changed = np.flatnonzero(~np.isclose(P['applied'], A['applied'], equal_nan=False)); assert len(changed) and lo <= changed.min() and changed.max() < hi, fam
+    low = FB.plant(A, 10, 'low_throughout_pct', 10); assert np.allclose(low['applied'][a:b + 1], 0.9 * A['applied'][a:b + 1]) and FB.plant(A, 10, 'dip_to_half_for_s', 60) is None
+    sw = FB.plant(A, 10, 'swings_pct_with_a_2s_period', 40); assert abs(sw['applied'][a:b + 1].sum() / A['applied'][a:b + 1].sum() - 1) < 0.05              # swings leave the volume nearly unchanged
+
+
+def test_the_benchmark_finds_what_the_report_says_on_one_made_up_job():
+    J_ = FB.made_up_job(4); assert not FC.check(J_)['listed']
+    found = lambda fam, size: bool(next(e for e in FC.check(FB.plant(J_, 10, fam, size))['runs'] if e['run'] == 10)['what'])
+    assert found('low_throughout_pct', 15) and found('no_flow', 1) and found('readings_blank_for_s', 3) and not found('swings_pct_with_a_2s_period', 40) and not found('low_throughout_pct', 2)
+    low = FC.check(FB.plant(J_, 2, 'low_throughout_pct', 10)); assert 2 not in [e['run'] for e in low['listed']]                                     # a fault in a learning run is not listed
