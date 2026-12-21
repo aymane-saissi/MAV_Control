@@ -61,7 +61,9 @@ def kind_of(m):
 
 class Table:
     """reported over asked flow against time since switch-on and since switch-off, from a few ordinary runs"""
-    def __init__(self, T, ps):
+    def __init__(self, T, ps, as_planned=False):
+        """as_planned: an empty bin after switch-off predicts zero, as the chapter's plan had it. Otherwise (the repair made after the result)
+        an empty bin takes the value of the nearest bin that has readings: the recorder's rows fall 0.1 s or 0.2 s after the switch from run to run."""
         on, off, steady = [[] for _ in EDGES], [[] for _ in EDGES], []
         for p in ps:
             r = T['applied'][p['rows']] / np.clip(T['required'][p['rows']], 1e-9, None)
@@ -69,7 +71,8 @@ class Table:
                 if y != y: continue
                 if inside: (steady if s > EDGES[-1] else on[int(np.searchsorted(EDGES, s))]).append(y)
                 elif 0 < s2 <= EDGES[-1]: off[int(np.searchsorted(EDGES, s2))].append(y)
-        self.steady = float(np.mean(steady)) if steady else 1.0; self.on = [float(np.mean(b)) if b else self.steady for b in on]; self.off = [float(np.mean(b)) if b else 0.0 for b in off]; self.runs = [p['k'] for p in ps]
+        self.steady = float(np.mean(steady)) if steady else 1.0; self.on = [float(np.mean(b)) if b else self.steady for b in on]; self.runs = [p['k'] for p in ps]
+        have = [i for i, b in enumerate(off) if b]; self.off = [float(np.mean(b)) if b else (0.0 if as_planned or not have else float(np.mean(off[min(have, key=lambda j: abs(j - i))]))) for i, b in enumerate(off)]
 
     def predict(self, T, p):
         req = T['required'][p['rows']]; out = np.zeros(len(req))
@@ -79,14 +82,15 @@ class Table:
         return out
 
 
-def against_the_table(T, p, table):
+def against_the_table(T, p, table, as_planned=False):
     t = T['t'][p['rows']]; a = np.nan_to_num(T['applied'][p['rows']]); pr = table.predict(T, p); steady_flow = float(np.median(T['required'][p['a']:p['b'] + 1]))
+    edge = (lambda m: float(np.mean(a[m] - pr[m]))) if as_planned else (lambda m: float(FL.integrate(t[m], a[m] - pr[m]) * 60.0 / max(t[m][-1] - t[m][0], 1e-9)) if m.sum() > 1 else 0.0)   # the repair: an average over time, not over rows
     va, vp = FL.integrate(t, a), FL.integrate(t, pr); st = p['inside'] & (p['s_on'] <= EDGE_S); sh = ~p['inside'] & (p['s_off'] > 0) & (p['s_off'] <= EDGE_S); m = p['inside'] & (p['s_on'] > EDGE_S) & (p['s_off'] < -0.5); lo = hi = 1.0
     if m.sum() >= 3:
         tt, ra, rp = t[m], a[m], pr[m]; n = max(int(round(EDGE_S / max(np.median(np.diff(tt)), 1e-3))), 2)
         if len(tt) >= n:
             k = np.ones(n); r = np.convolve(ra, k, 'valid') / np.clip(np.convolve(rp, k, 'valid'), 1e-9, None); lo, hi = float(r.min()), float(r.max())
-    return dict(volume_pct=100 * (va / max(vp, 1e-9) - 1), startup_pct=100 * float(np.mean(a[st] - pr[st])) / steady_flow if st.any() else 0.0, shutoff_pct=100 * float(np.mean(a[sh] - pr[sh])) / steady_flow if sh.any() else 0.0, steady_low=lo, steady_high=hi)
+    return dict(volume_pct=100 * (va / max(vp, 1e-9) - 1), startup_pct=100 * edge(st) / steady_flow if st.any() else 0.0, shutoff_pct=100 * edge(sh) / steady_flow if sh.any() else 0.0, steady_low=lo, steady_high=hi)
 
 
 def words(m):
@@ -110,17 +114,17 @@ def flown_again(T, k):
     return bool(near.mean() >= FLOWN_AGAIN_SHARE), by
 
 
-def check(T):
+def check(T, as_planned=False):
     """every spray run looked at; returns dict(runs=[one entry per run], listed=[those with something to say], learned_from=[...])"""
     ps = pieces(T); first = [plain(T, p) for p in ps]; kinds = [kind_of(m) for m in first]; ordinary = [p for p, k in zip(ps, kinds) if k is None][:LEARN]
     if len(ordinary) < LEARN: return dict(runs=[], listed=[], learned_from=[p['k'] for p in ordinary], checked=0)
-    table = Table(T, ordinary); out = []
+    table = Table(T, ordinary, as_planned); out = []
     for p, m, kind in zip(ps, first, kinds):
         e = dict(run=p['k'], t_start=float(T['t'][p['a']]), t_end=float(T['t'][p['b']]), kind=kind, what=[], measures=m, learned=p['k'] in table.runs)
         if kind == 'readings missing': e['what'] = ['no flow reading for %.0f s of %.0f s' % (max(m['missing_s'], m['missing_share'] * m['seconds']), m['seconds'])]
         elif kind == 'no flow': e['what'] = ['spray switch on, no flow reported for %.0f s of %.0f s' % (max(m['no_flow_s'], m['no_flow_share'] * m['seconds']), m['seconds'])]
         else:
-            mm = against_the_table(T, p, table); e['measures'] = dict(m, **mm); e['what'] = [] if e['learned'] else words(mm); e['kind'] = 'flow fault' if e['what'] else None
+            mm = against_the_table(T, p, table, as_planned); e['measures'] = dict(m, **mm); e['what'] = [] if e['learned'] else words(mm); e['kind'] = 'flow fault' if e['what'] else None
         if kind in ('readings missing', 'no flow'): e['flown_again'], e['flown_again_by'] = flown_again(T, p['k'])
         out.append(e)
     return dict(runs=out, listed=[e for e in out if e['what']], learned_from=table.runs, checked=sum(not e['learned'] for e in out))
