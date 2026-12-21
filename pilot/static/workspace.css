@@ -63,3 +63,5 @@ dialog{border:1px solid var(--line2);border-radius:10px;background:var(--panel);
 @media (prefers-reduced-motion:reduce){.veil .ring{animation-duration:4s}}
 @media (max-width:760px){.note{display:none}}
 @media (max-width:760px){.legendbar b{display:none}.legendbar i{width:70px}}
+.item.loss::before{background:var(--red)}.item.loss b{color:#ffb3a8}.toast.loss{border-color:var(--red);background:rgba(40,10,6,.94);color:#ffd0c8}.toast.loss b{color:var(--red)}.f input[type=file]{padding:5px}
+.seg{flex:none}.seg button{white-space:nowrap}

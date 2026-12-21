@@ -804,7 +804,8 @@
   "K2_total_loss": true,
   "K3_missing_readings": true,
   "K4_nothing_lost": false,
-  "K5_the_recorded_loss": true
+  "K5_the_recorded_loss": true,
+  "K6_the_pilot": true
  },
  "repaired_after_the_result": {
   "listed": [
@@ -861,5 +862,59 @@
     ]
    }
   ]
+ },
+ "site": {
+  "browser": {
+   "without_3d": {
+    "ends_on": "/job/sample/report?no3d=1",
+    "says_why": true,
+    "findings": 0
+   },
+   "with_3d": {
+    "ends_on": "/job/sample",
+    "says_why": false,
+    "findings": 2
+   }
+  },
+  "upload_5_MB": {
+   "bytes": 5242880,
+   "moved_to_disk": 0,
+   "new_files_in_the_temporary_folder": 0,
+   "review_made": true,
+   "deleted_on_request": true
+  },
+  "boundary": {
+   "given": true,
+   "area_ha": [
+    35.48,
+    60.29
+   ],
+   "share_under_dosed_middle": [
+    0.139,
+    0.498
+   ],
+   "note": "the boundary is the rectangle around the whole track, turns included, widened by 60 m on two sides; first figure without the boundary, second with",
+   "rectangle_ha": 60.12
+  },
+  "speed_outside_the_model": {
+   "runs_flown_fast": [
+    20,
+    21
+   ],
+   "speed_m_s": 92.8,
+   "state": "done",
+   "error": null,
+   "not_assessed_ha": 3.2634,
+   "spray_rows_outside": 126,
+   "map_has_a_not_assessed_layer": true
+  },
+  "pilot_tests": "14 passed in 56.55s",
+  "parts": {
+   "no_3d_ends_on_the_report": true,
+   "upload_stays_in_memory": true,
+   "boundary_reaches_the_result": true,
+   "speed_set_aside_reaches_the_result": true,
+   "tests_pass": true
+  }
  }
 }

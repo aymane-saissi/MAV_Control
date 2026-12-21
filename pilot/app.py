@@ -16,10 +16,18 @@ worker process (the job store is in memory):
 """
 import os, time, uuid, threading, traceback
 from pathlib import Path
-from flask import Flask, request, redirect, url_for, render_template_string, send_file, abort
+import io
+from flask import Flask, Request, request, redirect, url_for, render_template_string, send_file, abort
 import engine
 
-app = Flask(__name__); app.config['MAX_CONTENT_LENGTH'] = 6 * 1024 * 1024
+class MemoryRequest(Request):
+    """uploads are held in memory whatever their size: the default would put anything over 500 kB in a temporary file on disk"""
+    def _get_file_stream(self, total_content_length, content_type, filename=None, content_length=None):
+        return io.BytesIO()
+
+
+app = Flask(__name__); app.request_class = MemoryRequest; app.config['MAX_CONTENT_LENGTH'] = 6 * 1024 * 1024
+CONTACT = os.environ.get('AERIS_CONTACT', 'https://saysen.org')          # where "Request a pilot" leads: a page or a mailto: address
 JOBS, LOCK, KEEP_S, MAX_RUNNING = {}, threading.Lock(), 1800, 2
 HERE = Path(__file__).resolve().parent
 
@@ -75,7 +83,7 @@ footer{border-top:1px solid var(--line);padding:30px 0 50px;color:var(--faint);f
 <header class="top"><div class="wrap"><a class="brand" href="{{ url_for('home') }}"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#145c3c"/><path d="M6 22h20M6 16h20M6 10h12" stroke="#d9f2e3" stroke-width="2.6" stroke-linecap="round"/></svg>Aeris<small>pilot</small></a>
 <nav class="links"><a href="{{ url_for('job', job_id=job_id) }}">Workspace</a></nav></div></header>
 {{ body|safe }}
-<footer><div class="wrap"><p><strong>Aeris</strong> is research software by SaySen. This pilot is a simulation: it measures nothing on the ground and must not be used to decide or to judge a real application.</p><p>Files you upload are read into memory, used for one report and discarded. Nothing is stored.</p></div></footer>
+<footer><div class="wrap"><p><strong>Aeris</strong> is research software by SaySen. This pilot is a simulation: it measures nothing on the ground and must not be used to decide or to judge a real application.</p><p>Your file is read in memory and not kept. The review stays in memory for up to 30 minutes, or until you delete it. Nothing is written to disk.</p></div></footer>
 <script>
 document.querySelectorAll('.drop').forEach(function(d){var i=d.querySelector('input'),b=d.querySelector('b'),t=b.textContent;function show(){b.textContent=i.files.length?i.files[0].name:t;d.classList.toggle('has',!!i.files.length)}
 i.addEventListener('change',show);['dragenter','dragover'].forEach(function(e){d.addEventListener(e,function(ev){ev.preventDefault();d.classList.add('over')})});['dragleave','drop'].forEach(function(e){d.addEventListener(e,function(ev){ev.preventDefault();d.classList.remove('over')})});
@@ -86,7 +94,8 @@ d.addEventListener('drop',function(ev){if(ev.dataTransfer.files.length){i.files=
 REPORT = """<div class="wrap" style="padding-top:38px;padding-bottom:30px">
 <div class="eyebrow">Report</div>
 <h1 style="font-size:clamp(1.8rem,3.6vw,2.5rem)">{% if sample %}The sample job{% else %}Your spray job{% endif %}</h1>
-<div class="chips"><span class="chip">{{ '%.1f'|format(r.area_ha) }} ha treated</span><span class="chip">{{ r.lanes }} lanes, about {{ '%.0f'|format(r.lane_spacing_m) }} m apart</span>{% if r.released_L %}<span class="chip">{{ '%.0f'|format(r.released_L) }} L released</span>{% endif %}<span class="chip">{{ r.assumed }} of {{ r.inputs }} inputs guessed</span></div>
+<div class="chips"><span class="chip">{{ '%.1f'|format(r.area_ha) }} ha {{ 'inside the boundary' if r.boundary_given else 'treated' }}</span>{% if r.not_assessed_ha > 0 %}<span class="chip">{{ '%.1f'|format(r.not_assessed_ha) }} ha not assessed (speed outside the model)</span>{% endif %}<span class="chip">{{ r.lanes }} lanes, about {{ '%.0f'|format(r.lane_spacing_m) }} m apart</span>{% if r.released_L %}<span class="chip">{{ '%.0f'|format(r.released_L) }} L released</span>{% endif %}<span class="chip">{{ r.assumed }} of {{ r.inputs }} inputs guessed</span></div>
+{% if no3d %}<div class="note"><strong>Your browser could not start 3D graphics,</strong> so here is the written report. Everything Aeris found is on this page; only the replay is missing.</div>{% endif %}
 <div class="note"><strong>Simulation, not measurement.</strong> {{ r.assumed }} of {{ r.inputs }} inputs were not recorded and were guessed across the whole range the model covers.{% if sample %} This job is made up.{% endif %}</div>
 
 <div class="grid4">
@@ -102,11 +111,12 @@ REPORT = """<div class="wrap" style="padding-top:38px;padding-bottom:30px">
 <div class="sec"><h2>Flow</h2>
 {% if not r.has_flow %}<p class="soft">The log has no <code>flow_asked</code> and <code>flow_reported</code> columns, so the flow could not be checked and amounts are relative.</p>
 {% elif not r.flow %}<p class="soft">Too few spray runs to learn the aircraft's usual flow behaviour.</p>
-{% elif not r.flow.listed %}<p>{{ r.flow.checked }} spray runs were checked against the aircraft's own behaviour on its first three. None stood out.</p>
-{% else %}<p>{{ r.flow.checked }} spray runs were checked against the aircraft's own behaviour on its first three. <strong>{{ r.flow.listed|length }} stood out.</strong> This part comes from the recorder alone; no model of the spray is involved.</p>
+{% elif not r.flow.listed %}<p>{{ r.flow.checked }} spray runs were checked against the aircraft's own behaviour on runs {{ r.flow.learned_from|join(', ') }}. None stood out.</p>
+{% else %}<p>{{ r.flow.checked }} spray runs were checked against the aircraft's own behaviour on runs {{ r.flow.learned_from|join(', ') }}. <strong>{{ r.flow.listed|length + r.flow.more }} stood out.</strong> This part comes from the recorder alone; no model of the spray is involved.</p>
 <div class="card tablewrap" style="padding:6px 10px"><table><tr><th>spray run</th><th>starts at</th><th>what the recorder shows</th><th>likely cost on the ground</th></tr>
-{% for f in r.flow.listed %}<tr><td><strong>{{ f.window }}</strong></td><td>{{ '%.0f'|format(f.t_start) }} s</td><td>{{ f.what|join('; ') }}</td>
-<td>{% if f.footprint %}about <strong>{{ '{:,.0f}'.format(f.footprint.extra_m2[1]) }} m²</strong> more under-dosed ground than if the flow had been as asked ({{ '{:,.0f}'.format(f.footprint.extra_m2[0]) }} to {{ '{:,.0f}'.format(f.footprint.extra_m2[2]) }}); more in {{ f.footprint.draws_with_more }} of {{ f.footprint.draws }} sets of conditions{% else %}<span class="soft">not worked out</span>{% endif %}</td></tr>{% endfor %}</table></div>
+{% for f in r.flow.listed %}<tr><td><strong>{{ f.run }}</strong></td><td>{{ '%.0f'|format(f.t_start) }} s</td><td>{% if f.kind != 'flow fault' %}<strong class="bad">{{ f.kind }}</strong>: {% endif %}{{ f.what|join('; ') }}</td>
+<td>{% if f.flown_again %}the same ground was flown again by run{{ 's' if f.flown_again_by|length > 1 else '' }} {{ f.flown_again_by|join(', ') }}{% elif f.footprint %}about <strong>{{ '{:,.0f}'.format(f.footprint.extra_m2[1]) }} m²</strong> more under-dosed ground than if the flow had been as asked ({{ '{:,.0f}'.format(f.footprint.extra_m2[0]) }} to {{ '{:,.0f}'.format(f.footprint.extra_m2[2]) }}); more in {{ f.footprint.draws_with_more }} of {{ f.footprint.draws }} sets of conditions{% elif f.kind == 'readings missing' %}<span class="soft">not known: the map assumes the flow asked for on this run</span>{% else %}<span class="soft">not worked out</span>{% endif %}</td></tr>{% endfor %}</table></div>
+{% if r.flow.more %}<p class="soft" style="font-size:.9rem">and {{ r.flow.more }} more.</p>{% endif %}
 <p class="soft" style="font-size:.9rem">The cost is an estimate from the spray model: its size is of the right order, its exact place is not known.</p>{% endif %}</div>
 
 <div class="sec"><h2>Lanes</h2>
@@ -144,14 +154,14 @@ MAIN = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name=
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2314181e'/%3E%3Cpath d='M5 23L16 7l11 16' fill='none' stroke='%23ffb224' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M10 19h12' stroke='%23e6eaf0' stroke-width='2.4'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="{{ url_for('static', filename='main.css') }}"></head><body>
 <header class="top"><div class="wrap"><a class="logo" href="{{ url_for('home') }}"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 25L16 6l11 19" fill="none" stroke="#ffb224" stroke-width="3" stroke-linejoin="round"/><path d="M10 20h12" stroke="#e6eaf0" stroke-width="2.4"/></svg>AERIS</a>
-<nav><a class="opt" href="#finds">What it finds</a><a class="opt" href="#how">How it works</a><a class="opt" href="#trust">What to trust</a><a class="btn sm" href="{{ url_for('job', job_id='sample') }}">Open the demo</a></nav></div></header>
+<nav><a class="opt" href="#finds">What it finds</a><a class="opt" href="#how">How it works</a><a class="opt" href="#trust">What to trust</a><a class="opt" href="{{ contact }}">Request a pilot</a><a class="btn sm" href="{{ url_for('job', job_id='sample') }}">Open the demo</a></nav></div></header>
 
 <section class="hero" style="padding-bottom:0"><div class="wrap">
 <div class="lab">Aerial application · job review</div>
 <h1>Every spray job leaves a log. <em>Read it properly.</em></h1>
 <p class="lead">Aeris takes the log your aircraft already records and shows what happened on the job: where the flow failed, which lanes were not flown, and how the field was likely covered, replayed in 3D with honest ranges for everything the log leaves out.</p>
 <div class="cta"><a class="btn" href="{{ url_for('job', job_id='sample') }}">Open the demo job<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a><a class="btn line" href="{{ url_for('job', job_id='sample', open=1) }}">Review your own log</a></div>
-<div class="fine">NO SIGN-UP · ABOUT HALF A MINUTE · YOUR FILE IS NEVER STORED</div>
+<div class="fine">NO SIGN-UP · ABOUT HALF A MINUTE · YOUR FILE IS NOT KEPT</div>
 <a class="window" href="{{ url_for('job', job_id='sample') }}" aria-label="Open the demo job in the workspace"><div class="chrome"><i></i><i></i><i></i><span>AERIS · SAMPLE JOB · 35.5 HA · 23 LANES</span></div>
 <img src="{{ url_for('static', filename='shot-workspace.jpg') }}" width="1440" height="860" alt="The Aeris workspace: a flow fault on spray run 15 selected, shown in the 3D replay and on the map from above, with the flow timeline underneath and coverage gauges at the right"></a>
 </div></section>
@@ -188,9 +198,10 @@ MAIN = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name=
 </div></div></section>
 
 <section class="close"><div class="wrap"><div class="lab">Try it</div><h2>See what your last job's log has to say</h2>
-<div class="cta"><a class="btn" href="{{ url_for('job', job_id='sample', open=1) }}">Review your own log</a><a class="btn line" href="{{ url_for('job', job_id='sample') }}">Open the demo job first</a></div><div class="fine">CSV · UP TO 6 MB · READ IN MEMORY, NEVER STORED</div></div></section>
+<div class="cta"><a class="btn" href="{{ url_for('job', job_id='sample', open=1) }}">Review your own log</a><a class="btn line" href="{{ contact }}">Request a pilot</a></div><div class="fine">CSV · UP TO 6 MB · READ IN MEMORY · REVIEW KEPT 30 MINUTES AT MOST, THEN GONE</div>
+<p class="sub" style="margin:26px auto 0;font-size:15px">Running an operation and want this on your own jobs, with your recorder's files and your nozzle setups? <a href="{{ contact }}">Ask SaySen for a pilot.</a></p></div></section>
 
-<footer><div class="wrap"><p><strong>Aeris</strong> is research software by SaySen. It is a simulation: it measures nothing on the ground and must not be used to decide or to judge a real application.</p><p>Files you upload are used for one review and discarded.</p></div></footer>
+<footer><div class="wrap"><p><strong>Aeris</strong> is research software by SaySen. It is a simulation: it measures nothing on the ground and must not be used to decide or to judge a real application.</p><p>Your file is read in memory and not kept. The review made from it stays in memory for up to 30 minutes, or until you delete it. Nothing is written to disk.</p></div></footer>
 </body></html>"""
 
 
@@ -199,7 +210,7 @@ WORK = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name=
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2314181e'/%3E%3Cpath d='M5 23L16 7l11 16' fill='none' stroke='%23ffb224' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M10 19h12' stroke='%23e6eaf0' stroke-width='2.4'/%3E%3C/svg%3E">
 <script type="importmap">{"imports":{"three":"{{ url_for('static', filename='vendor/three.module.min.js') }}","three/addons/controls/OrbitControls.js":"{{ url_for('static', filename='vendor/OrbitControls.js') }}"}}</script>
 <link rel="stylesheet" href="{{ url_for('static', filename='workspace.css') }}"></head><body>
-<div class="app" id="app" data-src="{{ url_for('data', job_id=job_id) }}" data-home="{{ url_for('job', job_id='sample') }}">
+<div class="app" id="app" data-src="{{ url_for('data', job_id=job_id) }}" data-home="{{ url_for('job', job_id='sample') }}" data-report="{{ url_for('report', job_id=job_id, no3d=1) }}">
 <header class="bar">
 <a class="logo" href="{{ url_for('home') }}"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 25L16 6l11 19" fill="none" stroke="#ffb224" stroke-width="3" stroke-linejoin="round"/><path d="M10 20h12" stroke="#e6eaf0" stroke-width="2.4"/></svg>AERIS</a>
 <div class="job"><b id="jobname">Loading</b><i id="jobmeta"></i></div>
@@ -207,14 +218,15 @@ WORK = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name=
 <form method="post" action="{{ url_for('run') }}" style="display:contents"><input type="hidden" name="span" value="15.9"><button class="tb opt" name="sample" value="1">Sample job</button></form>
 <span class="sep opt"></span><span class="seglab">View</span><div class="seg" role="group" aria-label="view"><button data-mode="3d">3D</button><button data-mode="split">Split</button><button data-mode="map">Map</button></div>
 <span class="seglab">Ground</span><div class="seg" role="group" aria-label="what the ground shows"><button data-layer="dose">Dose</button><button data-layer="under">Too little</button><button data-layer="agreement">How sure</button></div>
-<span class="grow"></span><a class="tb opt" href="{{ url_for('report', job_id=job_id) }}">Full report</a><button class="tb" id="about">About &amp; limits</button><span class="sim" title="Nothing here is measured on the ground">SIMULATION</span>
+<span class="grow"></span><a class="tb opt" href="{{ url_for('report', job_id=job_id) }}">Full report</a><button class="tb" id="about">About &amp; limits</button><a class="tb opt" href="{{ contact }}" style="color:var(--amber);text-decoration:none">Request a pilot</a><span class="sim" title="Nothing here is measured on the ground">SIMULATION</span>
 </header>
 
 <aside class="side left">
 <div class="sect"><h2>Flow faults <span class="n" id="n-faults">0</span></h2><div id="faults"></div></div>
 <div class="sect"><h2>Lane gaps <span class="n" id="n-gaps">0</span></h2><div id="gaps"></div></div>
 <div class="sect"><h2>Inputs recorded <span class="n" id="n-inputs"></span></h2><dl class="kv" id="inputs"></dl>
-<p class="hint" style="margin-top:10px">Everything marked guess is tried across the whole range the model covers. <button class="link" id="open2">Add what you know</button> to narrow the result.</p><div class="limits" id="unsupported" style="margin-top:8px"></div></div>
+<p class="hint" style="margin-top:10px">Everything marked guess is tried across the whole range the model covers. <button class="link" id="open2">Add what you know</button> to narrow the result.</p><div class="limits" id="unsupported" style="margin-top:8px"></div>
+{% if job_id != 'sample' %}<form method="post" action="{{ url_for('delete', job_id=job_id) }}" style="margin-top:10px"><button class="link" style="color:var(--soft)">Delete this review now</button></form>{% endif %}</div>
 </aside>
 
 <main class="view" id="view">
@@ -245,18 +257,20 @@ WORK = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name=
 <dialog id="dlg"><form method="post" action="{{ url_for('run') }}" enctype="multipart/form-data">
 <div class="dhead"><h3>Open a spray job log</h3><button type="button" class="x" id="close" aria-label="Close">×</button></div>
 <div class="dbody">{% if error %}<div class="err" role="alert">{{ error }}</div>{% endif %}
-<label class="drop" tabindex="0"><input type="file" name="log" accept=".csv,text/csv"><b>Drop the log here, or click to choose</b><span>CSV with a header row · up to 6 MB · read in memory, never stored</span></label>
+<label class="drop" tabindex="0"><input type="file" name="log" accept=".csv,text/csv"><b>Drop the log here, or click to choose</b><span>CSV with a header row · up to 6 MB · read in memory, not kept</span></label>
 <p class="hint">Columns: <code>t</code> seconds · <code>spray</code> 1/0 · <code>x</code>,<code>y</code> metres or <code>lat</code>,<code>lon</code> degrees. Optional: <code>speed</code>, <code>flow_asked</code>, <code>flow_reported</code>. <a href="{{ url_for('sample') }}">Download a sample file</a>.</p>
 <div class="frow"><div class="f"><label for="span">Wing span (m)</label><input id="span" type="number" name="span" step="0.1" min="11" max="18.5" value="15.9" required></div><div class="f"><label for="ls">Lane spacing (m), if known</label><input id="ls" type="number" name="lane_spacing" step="0.1" min="5" max="60" placeholder="from the track"></div></div>
 <details class="more"><summary>What else was recorded (optional)</summary><p class="hint" style="margin-top:0">Give a value and how far off it might be. Blanks are tried across the whole range the model covers.</p>
 <div class="frow">{% for key, (name, label, unit) in known.items() %}<div class="f"><label>{{ label }}{% if unit %} ({{ unit }}){% endif %}</label><div class="pm"><input type="number" step="any" name="{{ key }}" placeholder="value" aria-label="{{ label }}"><input type="number" step="any" min="0" name="{{ key }}_pm" placeholder="±" aria-label="{{ label }}, how far off"></div></div>{% endfor %}
 <div class="f"><label>wind blows from (compass °), lat/lon files only</label><div class="pm"><input type="number" step="any" min="0" max="360" name="wind_from" placeholder="value" aria-label="wind direction"><input type="number" step="any" min="0" max="180" name="wind_from_pm" placeholder="± 20" aria-label="wind direction, how far off"></div></div></div>
-<label class="chk"><input type="checkbox" name="gaps" value="1"><span>Count ground between lanes as field (up to three lane spacings), for when a gap is a lane that should have been flown.</span></label></details></div>
+<div class="f" style="margin-top:12px"><label for="bnd">Field boundary (optional): a CSV of its corners in order, <code>x</code>,<code>y</code> or <code>lat</code>,<code>lon</code> like the log</label><input id="bnd" type="file" name="boundary" accept=".csv,text/csv"></div>
+<label class="chk"><input type="checkbox" name="gaps" value="1"><span>No boundary file: count ground between lanes as field (up to three lane spacings), for when a gap is a lane that should have been flown.</span></label></details>
+<p class="hint">Your file is read in memory and not kept. The review stays in memory for up to 30 minutes so you can reload it, and you can delete it sooner. Nothing is written to disk.</p></div>
 <div class="dfoot"><button type="button" class="tb" id="cancel">Cancel</button><button class="tb primary" type="submit">Review this job</button></div></form></dialog>
 
 <dialog id="dlg-about"><div class="dhead"><h3>About Aeris, and its limits</h3><button type="button" class="x" id="close2" aria-label="Close">×</button></div><div class="dbody about">
 <p><b>Aeris reviews an aerial spray job from its log.</b> It checks the flow the recorder reports against the aircraft's own behaviour, then lays a model of the spray along the recorded track for forty different sets of everything the log does not record: wind, height, drop size, load, nozzle setup, weather.</p>
-<h4>What to trust</h4><p><b>Flow faults</b> come from the recorder alone and are real. <b>Lane gaps</b> come from the track alone and are real. <b>Totals</b> for the field, and whole lanes, are estimates worth reading as ranges.</p>
+<h4>What to trust</h4><p><b>Flow faults</b>, including a run with no flow at all or no readings, come from the recorder alone and are real. <b>Lane gaps</b> come from the track alone and are real. <b>Totals</b> for the field, and whole lanes, are estimates worth reading as ranges.</p>
 <h4>What not to trust</h4><p><b>Single spots on the map.</b> On eight published field passes the spray model's pattern sat 4 to 18 m to one side of where the spray landed. Aeris allows for that, which is why it will not point at a spot.</p>
 <p><b>Drift beyond the field's edge</b>, and anything about a job outside what the model covers; those are flagged in the Inputs panel.</p>
 <h4>Status</h4><p>Research software by SaySen. It has not been tested blind against collectors in a field. It must not be used to decide or to judge a real application.</p></div></dialog>
@@ -279,11 +293,11 @@ def page(body, **kw):
     return render_template_string(PAGE, body=render_template_string(body, **kw), title=kw.get('title'), refresh=kw.get('refresh'), replay=kw.get('replay'))
 
 
-def work(job_id, text, span, lane_spacing, known, gaps, wind_from, wind_pm):
+def work(job_id, text, span, lane_spacing, known, gaps, wind_from, wind_pm, boundary_text=None):
     try:
-        T = engine.read_log(text, lane_spacing)
+        T = engine.read_log(text, lane_spacing); boundary = engine.read_boundary(boundary_text, T) if boundary_text else None
         if wind_from is not None and not T['north_up']: wind_from = None          # a direction means nothing without north
-        result = engine.run(T, span, known, gaps, wind_from, wind_pm); JOBS[job_id].update(state='done', result=result)
+        result = engine.run(T, span, known, gaps, wind_from, wind_pm, boundary=boundary); JOBS[job_id].update(state='done', result=result)
     except engine.LogError as e:
         JOBS[job_id].update(state='error', error=str(e))
     except Exception:
@@ -301,7 +315,7 @@ def ensure_sample():
 @app.get('/')
 def home():
     ensure_sample()                                    # so the demo is ready by the time a visitor clicks through
-    return render_template_string(MAIN)
+    return render_template_string(MAIN, contact=CONTACT)
 
 
 @app.get('/demo')
@@ -334,8 +348,12 @@ def run():
             if v is not None: pm = abs(num(key + '_pm') or 0.0); known[name] = (v - pm, v + pm)
         lane, wind_from, wind_pm = num('lane_spacing'), num('wind_from'), num('wind_from_pm') or 20.0
     except ValueError: return redirect(url_for('job', job_id='sample', error='One of the numbers on the form could not be read.'))
+    bf = request.files.get('boundary'); btext = None
+    if bf and bf.filename:
+        try: btext = bf.read().decode('utf-8-sig')
+        except UnicodeDecodeError: return redirect(url_for('job', job_id='sample', error='The boundary file is not plain text. Save it as CSV (UTF-8).'))
     job_id = uuid.uuid4().hex; JOBS[job_id] = dict(state='running', t=now, sample=is_sample)
-    threading.Thread(target=work, args=(job_id, text, span, lane, known, request.form.get('gaps') == '1', wind_from, wind_pm), daemon=True).start()
+    threading.Thread(target=work, args=(job_id, text, span, lane, known, request.form.get('gaps') == '1', wind_from, wind_pm, btext), daemon=True).start()
     return redirect(url_for('job', job_id=job_id))
 
 
@@ -343,7 +361,7 @@ def run():
 def job(job_id):
     if job_id == 'sample': ensure_sample()
     if job_id not in JOBS: abort(404)
-    return render_template_string(WORK, job_id=job_id, known=engine.KNOWN, error=request.args.get('error'), open=request.args.get('open'))
+    return render_template_string(WORK, job_id=job_id, known=engine.KNOWN, error=request.args.get('error'), open=request.args.get('open'), contact=CONTACT)
 
 
 @app.get('/job/<job_id>/data.json')
@@ -361,7 +379,15 @@ def report(job_id):
     j = JOBS.get(job_id)
     if j is None: abort(404)
     if j['state'] != 'done': return redirect(url_for('job', job_id=job_id))
-    return page(REPORT, title='report', job_id=job_id, r=j['result'], sample=j['sample'], pct=lambda v: f'{100 * v:.0f} %', plain=engine.PLAIN)
+    return page(REPORT, title='report', job_id=job_id, r=j['result'], sample=j['sample'], pct=lambda v: f'{100 * v:.0f} %', plain=engine.PLAIN, no3d=request.args.get('no3d'), contact=CONTACT)
+
+
+@app.post('/job/<job_id>/delete')
+def delete(job_id):
+    """a visitor removes their review at once, not after half an hour"""
+    with LOCK:
+        if job_id in JOBS and not JOBS[job_id].get('keep'): del JOBS[job_id]
+    return redirect(url_for('home'))
 
 
 @app.get('/job/<job_id>/status')

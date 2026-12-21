@@ -12,7 +12,7 @@ SAMPLE = (HERE / 'sample_job.csv').read_text()
 def test_sample_job_finds_the_flow_fault_and_the_lane_left_out():
     T = engine.read_log(SAMPLE); r = engine.run(T, 15.9)
     assert r['lanes'] == 23 and 19.0 < r['lane_spacing_m'] < 21.5 and r['assumed'] == 11 and not r['cut']
-    assert [f['window'] for f in r['flow']['listed']] == [15] and r['flow']['listed'][0]['footprint']['draws_with_more'] >= 38
+    assert [(f['run'], f['kind']) for f in r['flow']['listed']] == [(15, 'flow fault')] and r['flow']['learned_from'] == [1, 2, 3] and r['flow']['listed'][0]['footprint']['draws_with_more'] >= 38
     assert len(r['lane_gaps']) == 1 and 38 < r['lane_gaps'][0]['spacing_m'] < 43
     assert 0.0 < r['share_under'][0] <= r['share_under'][1] <= r['share_under'][2] < 0.6 and all(p.startswith('data:image/png;base64,') for p in r['pictures'].values())
 
@@ -71,3 +71,50 @@ def test_the_replay_skips_what_is_missing_from_the_file_and_times_every_lane():
     assert d['total_s'] < T['t'][-1] - T['t'][0] - 300                                            # the 25 s turns left out of the file are played in 1.5 s each
     img = plt.imread(io.BytesIO(base64.b64decode(d['laid'].split(',')[1]))); when = (np.round(img[..., 0] * 255) * 256 + np.round(img[..., 1] * 255)) / 65535
     assert img.shape[:2] == (d['nw'], d['nu']) and 0.0 < when.min() < 0.1 and np.mean(when < 0.999) > 0.2
+
+
+def with_run(change, run=12):
+    """the sample job with the flow readings of one run changed"""
+    T = engine.read_log(SAMPLE); a, b = T['runs'][run - 1]; rows = SAMPLE.strip().split('\n')
+    for i in range(a + 1, b + 1): c = rows[i].split(','); c[6] = change; rows[i] = ','.join(c)
+    return '\n'.join(rows)
+
+
+def test_a_run_with_no_flow_and_a_run_with_no_readings_are_both_listed_by_their_run_number():
+    r = engine.run(engine.read_log(with_run('0')), 15.9); got = {f['run']: f for f in r['flow']['listed']}
+    assert set(got) == {12, 15} and got[12]['kind'] == 'no flow' and not got[12]['flown_again'] and got[12]['footprint']['extra_m2'][1] > 5000 and got[15]['kind'] == 'flow fault'
+    assert {e['run']: e['kind'] for e in r['replay']['events']} == {12: 'no flow', 15: 'flow fault'}
+    r = engine.run(engine.read_log(with_run('')), 15.9); got = {f['run']: f for f in r['flow']['listed']}
+    assert set(got) == {12, 15} and got[12]['kind'] == 'readings missing' and got[12]['footprint'] is None and None in r['replay']['track']['reported']
+    import json; json.dumps(r['replay'], allow_nan=False)                                          # a missing reading reaches the page as null, never as NaN
+
+
+def test_a_field_boundary_adds_the_ground_inside_it_that_was_never_flown():
+    T = engine.read_log(SAMPLE); x0, x1, y0, y1 = T['x'].min(), T['x'].max(), T['y'].min(), T['y'].max()
+    text = 'x,y\n' + ''.join(f'{x},{y}\n' for x, y in ((x0 - 60, y0), (x1 + 60, y0), (x1 + 60, y1), (x0 - 60, y1)))
+    plain = engine.run(T, 15.9); r = engine.run(T, 15.9, boundary=engine.read_boundary(text, T))
+    assert r['boundary_given'] and not plain['boundary_given'] and r['area_ha'] > plain['area_ha'] + 0.5 and r['share_under'][1] > plain['share_under'][1]
+    for bad, word in (('x,y\n1,2\n3,4\n', 'three corners'), ('a,b\n1,2\n', 'x'), ('x,y\n1,2\nq,4\n5,6\n', 'not a number')):
+        with pytest.raises(engine.LogError, match=word): engine.read_boundary(bad, T)
+
+
+def test_an_upload_stays_in_memory_and_a_review_can_be_deleted_at_once():
+    import io, tempfile
+    c = web.app.test_client(); made = []; real = tempfile.SpooledTemporaryFile.rollover
+    def rollover(self): made.append(1); return real(self)                                        # called when an upload is moved from memory to a file on disk
+    tempfile.SpooledTemporaryFile.rollover = rollover
+    try:
+        big = SAMPLE.encode(); big = big + b'\n' * (5 * 1024 * 1024 - len(big))                 # 5 MB: ten times the size at which the default would write a file
+        where = c.post('/run', data=dict(span='15.9', log=(io.BytesIO(big), 'job.csv')), content_type='multipart/form-data').headers['Location']
+    finally: tempfile.SpooledTemporaryFile.rollover = real
+    assert not made and '/job/' in where and 'error' not in where; d = wait_for(c, where); assert d['state'] == 'done' and d['lanes'] == 23
+    assert c.post(where + '/delete').status_code == 302 and c.get(where + '/data.json').status_code == 404 and c.get(where).status_code == 404
+    assert c.post('/job/sample/delete').status_code == 302 and c.get('/job/sample').status_code == 200            # the sample job is not anyone's to delete
+
+
+def test_the_site_says_what_is_kept_and_offers_a_pilot():
+    c = web.app.test_client(); wait_for(c, '/job/sample')
+    for where in ('/', '/job/sample', '/job/sample/report'):
+        page = c.get(where).data.decode(); assert 'never stored' not in page.lower() and 'nothing is stored' not in page.lower() and '30 minutes' in page, where
+    assert 'Request a pilot' in c.get('/').data.decode() and 'Request a pilot' in c.get('/job/sample').data.decode() and web.CONTACT in c.get('/').data.decode()
+    assert 'could not start 3D' in c.get('/job/sample/report?no3d=1').data.decode() and 'could not start 3D' not in c.get('/job/sample/report').data.decode()

@@ -13,7 +13,7 @@ import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
 
 ROOT = Path(__file__).resolve().parents[1] / 'mavsim_python'
 sys.path.insert(0, os.fspath(ROOT))
-from water_release import job_report as JR, job_report_h as JH, boom_family as BF
+from water_release import job_report as JR, job_report_h as JH, boom_family as BF, flow_check as FC
 
 WR = ROOT / 'water_release'
 MAX_ROWS, MAX_SPRAY_ROWS, MAX_CELLS, SIDEWAYS_M = 80000, 25000, 450000, 15.0
@@ -48,9 +48,10 @@ def read_log(text, lane_spacing=None):
         try: return np.array([float(r[head[name]]) if r[head[name]] not in ('', None) else np.nan for r in rows])
         except ValueError: raise LogError(f"Column '{name}' holds something that is not a number.")
     t = col('t'); on = col('spray')
+    origin = None
     if 'x' in head and 'y' in head: x, y, north_up = col('x'), col('y'), False
     elif 'lat' in head and 'lon' in head:
-        lat, lon = col('lat'), col('lon'); x = 6371000.0 * np.radians(lon - lon[0]) * np.cos(np.radians(lat[0])); y = 6371000.0 * np.radians(lat - lat[0]); north_up = True
+        lat, lon = col('lat'), col('lon'); origin = (float(lat[0]), float(lon[0])); x, y = to_metres(lat, lon, origin); north_up = True
     else: raise LogError("The file needs positions: columns 'x' and 'y' in metres, or 'lat' and 'lon' in degrees.")
     if np.any(~np.isfinite(t)) or np.any(~np.isfinite(x)) or np.any(~np.isfinite(y)): raise LogError('Time and position must be filled in on every row.')
     if np.any(np.diff(t) < 0): raise LogError("Column 't' must not go backwards.")
@@ -61,7 +62,7 @@ def read_log(text, lane_spacing=None):
     if v is None:
         dt = np.gradient(t); dt[dt <= 0] = np.nan; v = np.nan_to_num(np.hypot(np.gradient(x), np.gradient(y)) / dt, nan=0.0)
     T = dict(t=t, x=x, y=y, v=np.nan_to_num(v), on=on); asked, rep = col('flow_asked', False), col('flow_reported', False)
-    if asked is not None and rep is not None: T['required'], T['applied'] = np.nan_to_num(asked), np.nan_to_num(rep)
+    if asked is not None and rep is not None: T['required'], T['applied'] = np.nan_to_num(asked), rep                 # a blank reading stays missing: it is not a zero
     runs, s = [], None
     for i in range(len(on)):
         brk = i > 0 and t[i] - t[i - 1] > 2.0
@@ -74,12 +75,35 @@ def read_log(text, lane_spacing=None):
     if s is not None and len(on) - 1 > s: runs.append((s, len(on) - 1))
     runs = [(a, b) for a, b in runs if np.hypot(x[b] - x[a], y[b] - y[a]) > 30.0]
     if len(runs) < 2: raise LogError('Fewer than two spray runs longer than 30 m were found.')
-    T['runs'] = runs; T['width'] = 20.0; T['north_up'] = north_up
+    T['runs'] = runs; T['width'] = 20.0; T['north_up'] = north_up; T['origin'] = origin
     if lane_spacing: T['width'] = float(lane_spacing)
     else:
-        J = JR.Job(T, cell=8.0, reach=10.0); wm = sorted(float(np.mean([J.runs[j]['w_mean'] for j in ln])) for ln in J.lanes()); gaps = np.diff(wm)
+        J = JR.Job(filled(T), cell=8.0, reach=10.0); wm = sorted(float(np.mean([J.runs[j]['w_mean'] for j in ln])) for ln in J.lanes()); gaps = np.diff(wm)
         if len(gaps): T['width'] = float(np.clip(np.median(gaps), 8.0, 40.0))
     return T
+
+
+def to_metres(lat, lon, origin):
+    return 6371000.0 * np.radians(np.asarray(lon) - origin[1]) * np.cos(np.radians(origin[0])), 6371000.0 * np.radians(np.asarray(lat) - origin[0])
+
+
+def filled(T):
+    """the track with missing flow readings replaced by the flow asked for, for laying the map (the flow check keeps them missing)"""
+    if 'applied' not in T or not np.isnan(T['applied']).any(): return T
+    return dict(T, applied=np.where(np.isnan(T['applied']), T['required'], T['applied']))
+
+
+def read_boundary(text, T):
+    """the corners of the field, in the track's coordinates: a CSV with x,y in metres or lat,lon in degrees"""
+    rows = list(csv.DictReader(io.StringIO(text))); head = {k.strip().lower(): k for k in (rows[0] if rows else {}) if k}
+    try:
+        if 'x' in head and 'y' in head and T['origin'] is None: P = np.array([(float(r[head['x']]), float(r[head['y']])) for r in rows])
+        elif 'lat' in head and 'lon' in head and T['origin'] is not None: P = np.column_stack(to_metres([float(r[head['lat']]) for r in rows], [float(r[head['lon']]) for r in rows], T['origin']))
+        else: raise LogError("The boundary file must use the same kind of position as the log: 'x','y' in metres, or 'lat','lon' in degrees.")
+    except LogError: raise
+    except ValueError: raise LogError('The boundary file holds something that is not a number.')
+    if len(P) < 3: raise LogError('The boundary needs at least three corners.')
+    return P
 
 
 def cell_size(T):
@@ -94,9 +118,9 @@ def png(draw):
     return 'data:image/png;base64,' + base64.b64encode(b.getvalue()).decode()
 
 
-def footprint(res, t_start):
-    """for a spray window listed for its flow: the extra under-dosed ground near its run, against the same flight with the flow asked for (chapter 36-R)"""
-    J = res['job']; T = J.T; j = next((i for i, r in enumerate(J.runs) if T['t'][r['rows']].min() - 1.0 <= t_start <= T['t'][r['rows']].max() + 1.0), None)
+def footprint(res, run):
+    """for a spray run listed for its flow: the extra under-dosed ground near that run, against the same flight with the flow asked for on it (chapter 36-R)"""
+    J = res['job']; j = next((i for i, r in enumerate(J.runs) if r['k'] + 1 == run), None)
     if j is None: return None
     r = J.runs[j]; args = (J, res['angles'], res['sides'], res['pattern_of'], res['landed'], res['shift']); Ma = JH.maps(*args, only=[j]); q = r['q_cell']; r['q_cell'] = r['qr_cell']; Mr = JH.maps(*args, only=[j]); r['q_cell'] = q
     band = np.abs(r['cross']) <= 25.0; cell = np.unique(r['iw'][band] * J.nu + r['iu'][band]); iw, iu = cell // J.nu, cell % J.nu; ok = J.treated[iw, iu]; iw, iu = iw[ok], iu[ok]; tg = J.target[iw, iu]
@@ -125,9 +149,9 @@ def replay(T, res, agree, flow):
         return rgba_png(c)
     events = []
     for f in (flow or {}).get('listed', []):
-        k = int(np.searchsorted(t, f['t_start'])); end = k
-        while end < len(t) - 1 and on[end] == 1: end += 1
-        mid = (k + end) // 2; events.append(dict(t=float(play[k]), t_mid=float(play[mid]), u=float(u[mid]), w=float(w[mid]), run=f['window'], what=f['what'], footprint=f.get('footprint'), text=f"Flow fault on spray run {f['window']}: " + '; '.join(f['what'])))
+        a, b = T['runs'][f['run'] - 1]; lowest = a + int(np.argmin(np.nan_to_num(T['applied'][a:b + 1] / np.clip(T['required'][a:b + 1], 1e-9, None), nan=0.0))) if f['kind'] == 'flow fault' else (a + b) // 2
+        head = dict(**{'no flow': 'No flow', 'readings missing': 'Flow readings missing', 'flow fault': 'Flow fault'})[f['kind']]
+        events.append(dict(t=float(play[a]), t_mid=float(play[lowest]), u=float(u[lowest]), w=float(w[lowest]), run=f['run'], kind=f['kind'], what=f['what'], flown_again=f['flown_again'], flown_again_by=f['flown_again_by'], footprint=f.get('footprint'), text=f"{head} on spray run {f['run']}: " + '; '.join(f['what'])))
     run_of = np.zeros(len(t), int)
     for j, r in enumerate(J.runs): run_of[r['rows']] = r['k'] + 1
     gaps = []
@@ -136,17 +160,18 @@ def replay(T, res, agree, flow):
         gaps.append(dict(between_runs=g['between_runs'], spacing_m=g['spacing_m'], usual_m=g['usual_m'], w=float(0.5 * (ra['w_mean'] + rb['w_mean']) - J.w0), u0=float(max(ua.min(), ub.min())), u1=float(min(ua.max(), ub.max()))))
     r3 = lambda a: [round(float(x), 2) for x in a]
     return dict(total_s=total, cell=J.cell, nu=J.nu, nw=J.nw, track=dict(p=r3(play[i]), u=r3(u[i]), w=r3(w[i]), on=[int(x) for x in on[i]], v=[round(float(x), 1) for x in T['v'][i]], run=[int(x) for x in run_of[i]],
-                                                                       asked=[round(float(x)) for x in T['required'][i]] if has else None, reported=[round(float(x)) for x in T['applied'][i]] if has else None),
+                                                                       asked=[round(float(x)) for x in T['required'][i]] if has else None, reported=[None if x != x else round(float(x)) for x in T['applied'][i]] if has else None),
                 maps=dict(dose=colours(S['median'], 'RdYlGn', 0.4, 1.6), under=colours(S['p_under'], 'Reds', 0.0, 1.0), agreement=colours(agree, 'viridis', 1 / 3, 1.0)), laid=rgba_png(time_img), events=events, gaps=gaps, usual_spacing_m=float(res['usual_spacing_m']), span=float(res['sheet']['wing_span_m'][0]))
 
 
-def run(T, span, known=None, count_gaps_as_field=False, wind_from_deg=None, wind_from_pm=20.0, seed=0):
+def run(T, span, known=None, count_gaps_as_field=False, wind_from_deg=None, wind_from_pm=20.0, seed=0, boundary=None):
     """known: input of the fast model -> (low, high). wind_from_deg: compass direction the wind comes from (only where north is up: a file with lat and lon)."""
     fam, prior = family(); on = T['on'] == 1; given = dict(wing_span_m=(float(span), 'recorded'), speed_over_the_ground_m_s=(float(np.quantile(T['v'][on], 0.05)), float(np.quantile(T['v'][on], 0.95)), 'recorded'))
     for name, (lo, hi) in (known or {}).items(): given[name] = (float(lo), float(hi), 'recorded')
     if wind_from_deg is not None:
         to = 90.0 - (float(wind_from_deg) + 180.0); given[JH.WIND] = (to - wind_from_pm, to + wind_from_pm, 'recorded')
-    res = JH.run_job(T, fam, JH.sheet(fam, **given), prior, shift_half=SIDEWAYS_M, cell=cell_size(T), field='rule' if count_gaps_as_field else None, seed=seed)
+    has_flow = 'applied' in T and np.nanmax(np.nan_to_num(T['applied'])) > 0; fc = FC.check(T) if has_flow else None
+    res = JH.run_job(filled(T), fam, JH.sheet(fam, **given), None, shift_half=SIDEWAYS_M, cell=cell_size(T), field=boundary if boundary is not None else ('rule' if count_gaps_as_field else None), seed=seed, set_aside_speeds=True)
     J, S, R, ok = res['job'], res['summary'], res['summary']['ratio'], res['assessed']; ext = [0, J.nu * J.cell, 0, J.nw * J.cell]; rel = res['ledger'][0]['released']
     f = np.stack([np.mean(R < JR.LOW, 0), np.mean((R >= JR.LOW) & (R <= JR.HIGH), 0), np.mean(R > JR.HIGH, 0)]); agree = np.where(ok, f.max(0), np.nan)
     uu, ww = np.where(ok.any(0))[0], np.where(ok.any(1))[0]; xl, yl = (max(uu[0] * J.cell - 60, 0), (uu[-1] + 1) * J.cell + 60), (max(ww[0] * J.cell - 60, 0), (ww[-1] + 1) * J.cell + 60)
@@ -156,12 +181,16 @@ def run(T, span, known=None, count_gaps_as_field=False, wind_from_deg=None, wind
         return png(draw)
     q = lambda key: [float(x) / rel for x in np.quantile([l[key] for l in res['ledger']], [0.05, 0.5, 0.95])]
     flow = None
-    if res['flow']:
-        flow = dict(checked=len(res['flow']['windows']), listed=[dict(window=m['window'], t_start=m['t_start'], what=m['flags'], footprint=footprint(res, m['t_start']) if k < 3 else None) for k, m in enumerate(res['flow']['listed'][:8])])
-    rp = replay(T, res, agree, flow)
+    if fc is not None and fc['checked']:
+        listed = []
+        for e in fc['listed'][:12]:
+            again = bool(e.get('flown_again')); fp = footprint(res, e['run']) if len([x for x in listed if x['footprint']]) < 3 and not again and e['kind'] != 'readings missing' else None   # with no readings the cost is not known
+            listed.append(dict(run=e['run'], window=e['run'], t_start=e['t_start'], kind=e['kind'], what=e['what'], flown_again=again, flown_again_by=e.get('flown_again_by', []), footprint=fp))
+        flow = dict(checked=fc['checked'], learned_from=fc['learned_from'], listed=listed, more=max(0, len(fc['listed']) - 12))
+    rp = replay(T, res, agree, flow); rp['not_assessed'] = rgba_png(np.dstack([np.full(res['not_assessed'].shape, 150, np.uint8)] * 3 + [np.where(res['not_assessed'], 230, 0).astype(np.uint8)])) if res['not_assessed'].any() else None
     sheet = [dict(name=PLAIN.get(k, k), low=a, high=b, status=st, wind=k == JH.WIND) for k, (a, b, st) in res['sheet'].items()]
-    return dict(area_ha=res['area_ha'], lanes=len(J.lanes()), runs=len(J.runs), lane_spacing_m=res['usual_spacing_m'], cell_m=J.cell, draws=len(R), has_flow=res['unit'] == 'L', released_L=rel if res['unit'] == 'L' else None,
+    return dict(area_ha=res['area_ha'], lanes=len(J.lanes()), runs=len(J.runs), lane_spacing_m=res['usual_spacing_m'], cell_m=J.cell, draws=len(R), has_flow=bool(has_flow), released_L=rel if has_flow else None,
                 sheet=sheet, assumed=sum(s['status'] == 'assumed' for s in sheet), inputs=len(sheet), cut=res['cut'], pattern_width_m=res['widths_m'], share_under=res['share_under'], share_over=res['share_over'], mean_agreement=float(np.nanmean(agree)),
-                ledger=dict(on_field=q('product_on_the_treated_area'), outside=q('within_250_m_outside_it'), not_landed=q('not_landed_within_600_m')), replay=rp, lane_gaps=res['lane_gaps'][:10], field_added_ha=float(res['field_added'].sum() * J.cell ** 2 / 1e4), log=res['log'], flow=flow,
+                ledger=dict(on_field=q('product_on_the_treated_area'), outside=q('within_250_m_outside_it'), not_landed=q('not_landed_within_600_m')), replay=rp, lane_gaps=res['lane_gaps'][:10], not_assessed_ha=float(res['not_assessed'].sum() * J.cell ** 2 / 1e4), boundary_given=boundary is not None, field_added_ha=float(res['field_added'].sum() * J.cell ** 2 / 1e4), log=res['log'], flow=flow,
                 pictures=dict(median=picture(S['median'], 'RdYlGn', 0.4, 1.6, 'dose reaching the ground / dose asked for (middle draw)'), under=picture(S['p_under'], 'Reds', 0.0, 1.0, 'share of draws with less than 70 % of the dose'),
                               agreement=picture(agree, 'viridis', 1 / 3, 1.0, 'how far the draws agree on the cell (1 = all agree)')))
