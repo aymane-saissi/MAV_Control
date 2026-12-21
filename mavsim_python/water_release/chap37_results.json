@@ -1,0 +1,809 @@
+{
+ "plan": {
+  "title": "Chapter 37: the flow check made per spray run, with total loss and missing readings caught, and four repairs to the pilot site",
+  "written": "before any of the new code was run. Known beforehand: the reviewer's four failures, each reproduced (the AT-502B fault on run 42 labelled 'run 30'; its footprint worked out on run 41, 80 m2; a whole run set to zero flow not listed; a whole run with readings removed not listed). Also seen while planning: on the recorded AT-502B job runs 43, 44 and 45 (about 2,950 m of lane) have the spray flag on and no reported flow at all, and the same lanes are flown again by later runs. Chapter 28b noted the zero flow and excluded those windows by rule; nothing from chapter 34 on has listed it.",
+  "why": "A review found that the flow check, and the pilot built on it, confuse flow-analysis windows with spray runs. The check of chapters 28b to 36-R groups nearby runs into windows, numbers the windows, and drops any window that is mostly zero flow before looking at it. So a fault is reported under the wrong number, its footprint is worked out on the wrong run, and the worst fault there is, a run with no flow, is never reported. The verdicts of earlier chapters stand; their flow listings by 'window' should be read with this in mind.",
+  "the_check": {
+   "unit": "the spray run: one unbroken stretch with the spray switch on, numbered as in the track. Nothing is dropped before it is looked at.",
+   "ordinary_runs": "the table of reported over asked flow against time since switch-on and switch-off is learned, as in 32-R, from the first three runs that are neither missing readings nor without flow.",
+   "what_is_listed_for_a_run": {
+    "readings_missing": "more than 20 % of its rows, or 2 s on end, have no reported flow (a blank, not a zero)",
+    "no_flow": "reported flow below 5 % of the flow asked for on more than half its rows, or for 2 s on end after the first 2 s",
+    "as_before": "volume more than 5 % from the table's; the mean difference over the 2 s after switch-on or after switch-off above 25 % of steady flow; any 2 s of steady spraying below 80 % or above 120 % of the table's"
+   },
+   "flown_again": "a run listed for no flow or missing readings is marked 'flown again' if a later run covers at least 80 % of its length within half a lane spacing of it.",
+   "footprint": "worked out on the run named, against the same flight with the flow asked for on that run (36-R). For a run with readings missing the map uses the flow asked for and says so."
+  },
+  "the_pilot": {
+   "labels": "every fault is named by its spray run; the camera, the timeline mark and the footprint all use that run.",
+   "no_3d": "if the browser cannot start 3D graphics the visitor is taken to the written report, which needs none.",
+   "privacy": "uploads are read into memory only (never a temporary file, whatever their size); the wording says what is true: the file is not kept, the review made from it stays in memory for up to 30 minutes and can be deleted at once; nothing is written to disk.",
+   "science": "ground flown outside the model's speed range is set aside and shown as not assessed (36-R); a field boundary can be uploaded as a second file (36-R).",
+   "contact": "a 'Request a pilot' button on the main page and in the workspace."
+  },
+  "pass_marks": {
+   "K1_the_right_run": "on the recorded AT-502B job every listed fault carries the number of the run in which it lies (checked against the track independently of the check's own bookkeeping), the fault of 36-R is listed on run 42, and its footprint's median is inside 36-R's range of 1,790 to 3,780 m2.",
+   "K2_total_loss": "each run after the first three, in turn, with its reported flow set to zero: listed as 'no flow' every time, on the sample job and on the AT-502B job.",
+   "K3_missing_readings": "each run after the first three, in turn, with its reported flow blanked: listed as 'readings missing' every time, and never as 'no flow'.",
+   "K4_nothing_lost": "the four faults of chapter 34 (10 % low throughout; opening 1 s late; shut-off 1 s late; 3 s at half flow) put into each later run of the AT-502B job in turn: each kind found in at least 90 % of runs. Of the runs as recorded, not counting runs with no flow at all, no more than 10 % are listed.",
+   "K5_the_recorded_loss": "on the AT-502B job runs 43, 44 and 45 are listed as 'no flow' and marked 'flown again'.",
+   "K6_the_pilot": "with 3D graphics switched off in the browser the visitor ends on the written report; a 5 MB upload creates no file on disk; a field boundary and the speed set-aside reach the result; the pilot's tests pass."
+  },
+  "reported_without_a_mark": "how many runs each rule lists on the recorded job; what the same job's listing was before (by window); the sample job with a total loss planted.",
+  "not_done_here": "a benchmark of precision and recall on many faults (proposed as chapter 38); importers for real recorder formats.",
+  "expectation_recorded_beforehand": "K1 met; the footprint about 2,500 m2. K2 and K3 met: they are what the rules are written for. K4: doubtful on 'opening 1 s late', which was the weakest in chapter 34 (92 %); per run it should be a little better because two runs no longer share one window's averages; the clean share about 5 %. K5 met. K6 met. The recorded job will list five or six runs: 42, the three without flow, the early shut-off chapter 34 listed as window 18, and perhaps one more."
+ },
+ "at502b": {
+  "runs": 65,
+  "checked": 62,
+  "learned_from": [
+   1,
+   2,
+   3
+  ],
+  "listed": [
+   {
+    "run": 5,
+    "t_start": 300.9,
+    "t_end": 307.4,
+    "kind": "flow fault",
+    "what": [
+     "shut-off +32 % of steady flow"
+    ],
+    "measures": {
+     "missing_share": 0.0,
+     "missing_s": 0.0,
+     "no_flow_share": 0.058823529411764705,
+     "no_flow_s": 0.0,
+     "seconds": 6.5,
+     "volume_pct": 3.383157083162569,
+     "startup_pct": -4.381584038266225,
+     "shutoff_pct": 32.33532411288069,
+     "steady_low": 0.9953194493155046,
+     "steady_high": 1.0125968475283174
+    }
+   },
+   {
+    "run": 9,
+    "t_start": 482.8,
+    "t_end": 490.4,
+    "kind": "flow fault",
+    "what": [
+     "shut-off +28 % of steady flow"
+    ],
+    "measures": {
+     "missing_share": 0.0,
+     "missing_s": 0.0,
+     "no_flow_share": 0.02564102564102564,
+     "no_flow_s": 0.0,
+     "seconds": 7.599999999999966,
+     "volume_pct": 3.4948813749177354,
+     "startup_pct": 2.3241555003027314,
+     "shutoff_pct": 27.883619171990482,
+     "steady_low": 0.9942931745937107,
+     "steady_high": 1.016216481885493
+    }
+   },
+   {
+    "run": 12,
+    "t_start": 647.3,
+    "t_end": 655.4,
+    "kind": "flow fault",
+    "what": [
+     "shut-off +33 % of steady flow"
+    ],
+    "measures": {
+     "missing_share": 0.0,
+     "missing_s": 0.0,
+     "no_flow_share": 0.023809523809523808,
+     "no_flow_s": 0.0,
+     "seconds": 8.100000000000023,
+     "volume_pct": 4.343167937934944,
+     "startup_pct": 5.458548330942574,
+     "shutoff_pct": 32.83533040093029,
+     "steady_low": 0.9912175581456335,
+     "steady_high": 1.0059204303519722
+    }
+   },
+   {
+    "run": 14,
+    "t_start": 787.0,
+    "t_end": 795.4,
+    "kind": "flow fault",
+    "what": [
+     "shut-off +38 % of steady flow"
+    ],
+    "measures": {
+     "missing_share": 0.0,
+     "missing_s": 0.0,
+     "no_flow_share": 0.023255813953488372,
+     "no_flow_s": 0.0,
+     "seconds": 8.399999999999977,
+     "volume_pct": 1.959199326928518,
+     "startup_pct": -3.5513059697602465,
+     "shutoff_pct": 38.265348671784935,
+     "steady_low": 0.9864034151679187,
+     "steady_high": 0.9956754662701403
+    }
+   },
+   {
+    "run": 15,
+    "t_start": 798.9,
+    "t_end": 807.8,
+    "kind": "flow fault",
+    "what": [
+     "shut-off +29 % of steady flow"
+    ],
+    "measures": {
+     "missing_share": 0.0,
+     "missing_s": 0.0,
+     "no_flow_share": 0.043478260869565216,
+     "no_flow_s": 0.0,
+     "seconds": 8.899999999999977,
+     "volume_pct": 1.830933142375879,
+     "startup_pct": -3.794619047051079,
+     "shutoff_pct": 29.1183598611384,
+     "steady_low": 0.9889181947162088,
+     "steady_high": 0.9993712619258311
+    }
+   },
+   {
+    "run": 16,
+    "t_start": 863.4,
+    "t_end": 889.4,
+    "kind": "flow fault",
+    "what": [
+     "shut-off +38 % of steady flow"
+    ],
+    "measures": {
+     "missing_share": 0.0,
+     "missing_s": 0.0,
+     "no_flow_share": 0.007575757575757576,
+     "no_flow_s": 0.0,
+     "seconds": 26.0,
+     "volume_pct": 1.9484663066194452,
+     "startup_pct": 6.355336096741519,
+     "shutoff_pct": 38.411694595652335,
+     "steady_low": 0.9831311118441367,
+     "steady_high": 1.0200943505908584
+    }
+   },
+   {
+    "run": 20,
+    "t_start": 1830.4,
+    "t_end": 1840.2,
+    "kind": "flow fault",
+    "what": [
+     "shut-off +49 % of steady flow"
+    ],
+    "measures": {
+     "missing_share": 0.0,
+     "missing_s": 0.0,
+     "no_flow_share": 0.0392156862745098,
+     "no_flow_s": 0.0,
+     "seconds": 9.799999999999955,
+     "volume_pct": 4.101811591146887,
+     "startup_pct": 7.492313294310904,
+     "shutoff_pct": 49.20747815484658,
+     "steady_low": 0.9807243677937344,
+     "steady_high": 1.0012670927554421
+    }
+   },
+   {
+    "run": 21,
+    "t_start": 1842.4,
+    "t_end": 1852.6,
+    "kind": "flow fault",
+    "what": [
+     "shut-off +28 % of steady flow"
+    ],
+    "measures": {
+     "missing_share": 0.0,
+     "missing_s": 0.0,
+     "no_flow_share": 0.038461538461538464,
+     "no_flow_s": 0.0,
+     "seconds": 10.199999999999818,
+     "volume_pct": -0.07602827563328862,
+     "startup_pct": -7.744119507665299,
+     "shutoff_pct": 28.33997043039933,
+     "steady_low": 0.9845256409756541,
+     "steady_high": 1.0011221360265745
+    }
+   },
+   {
+    "run": 26,
+    "t_start": 2123.7,
+    "t_end": 2137.0,
+    "kind": "flow fault",
+    "what": [
+     "shut-off +34 % of steady flow"
+    ],
+    "measures": {
+     "missing_share": 0.0,
+     "missing_s": 0.0,
+     "no_flow_share": 0.029411764705882353,
+     "no_flow_s": 0.0,
+     "seconds": 13.300000000000182,
+     "volume_pct": 0.04485874625068664,
+     "startup_pct": -6.54208302300463,
+     "shutoff_pct": 33.871089261833454,
+     "steady_low": 0.9738497093619389,
+     "steady_high": 0.9880683289307466
+    }
+   },
+   {
+    "run": 29,
+    "t_start": 2284.1,
+    "t_end": 2296.8,
+    "kind": "flow fault",
+    "what": [
+     "shut-off +38 % of steady flow"
+    ],
+    "measures": {
+     "missing_share": 0.0,
+     "missing_s": 0.0,
+     "no_flow_share": 0.015384615384615385,
+     "no_flow_s": 0.0,
+     "seconds": 12.700000000000273,
+     "volume_pct": 0.15244678504016118,
+     "startup_pct": -2.5868819923813398,
+     "shutoff_pct": 37.90862889353163,
+     "steady_low": 0.970476764630103,
+     "steady_high": 1.015270213302195
+    }
+   },
+   {
+    "run": 30,
+    "t_start": 2297.8,
+    "t_end": 2310.4,
+    "kind": "flow fault",
+    "what": [
+     "shut-off +28 % of steady flow"
+    ],
+    "measures": {
+     "missing_share": 0.0,
+     "missing_s": 0.0,
+     "no_flow_share": 0.015625,
+     "no_flow_s": 0.0,
+     "seconds": 12.599999999999909,
+     "volume_pct": -1.0695547592031174,
+     "startup_pct": -10.452000456357634,
+     "shutoff_pct": 28.058975086012413,
+     "steady_low": 0.9803167021335589,
+     "steady_high": 0.9942106039665706
+    }
+   },
+   {
+    "run": 31,
+    "t_start": 2356.1,
+    "t_end": 2368.2,
+    "kind": "flow fault",
+    "what": [
+     "shut-off +65 % of steady flow"
+    ],
+    "measures": {
+     "missing_share": 0.0,
+     "missing_s": 0.0,
+     "no_flow_share": 0.016129032258064516,
+     "no_flow_s": 0.0,
+     "seconds": 12.099999999999909,
+     "volume_pct": 2.1137377073805474,
+     "startup_pct": 5.662003765431517,
+     "shutoff_pct": 64.83679955243468,
+     "steady_low": 0.9865603419049994,
+     "steady_high": 1.0106017800056661
+    }
+   },
+   {
+    "run": 33,
+    "t_start": 2444.8,
+    "t_end": 2458.0,
+    "kind": "flow fault",
+    "what": [
+     "shut-off +66 % of steady flow"
+    ],
+    "measures": {
+     "missing_share": 0.0,
+     "missing_s": 0.0,
+     "no_flow_share": 0.029411764705882353,
+     "no_flow_s": 0.0,
+     "seconds": 13.199999999999818,
+     "volume_pct": 2.6622128203577233,
+     "startup_pct": 3.661806369271142,
+     "shutoff_pct": 66.15077482605948,
+     "steady_low": 0.9919883896677455,
+     "steady_high": 1.0046223095593403
+    }
+   },
+   {
+    "run": 34,
+    "t_start": 2459.2,
+    "t_end": 2472.0,
+    "kind": "flow fault",
+    "what": [
+     "shut-off +26 % of steady flow"
+    ],
+    "measures": {
+     "missing_share": 0.0,
+     "missing_s": 0.0,
+     "no_flow_share": 0.030303030303030304,
+     "no_flow_s": 0.0,
+     "seconds": 12.800000000000182,
+     "volume_pct": 0.4307551382335184,
+     "startup_pct": -3.0161460263207385,
+     "shutoff_pct": 25.897061211235588,
+     "steady_low": 0.9826529911315314,
+     "steady_high": 1.0015042301386194
+    }
+   },
+   {
+    "run": 35,
+    "t_start": 2522.1,
+    "t_end": 2534.2,
+    "kind": "flow fault",
+    "what": [
+     "shut-off +98 % of steady flow"
+    ],
+    "measures": {
+     "missing_share": 0.0,
+     "missing_s": 0.0,
+     "no_flow_share": 0.03225806451612903,
+     "no_flow_s": 0.0,
+     "seconds": 12.099999999999909,
+     "volume_pct": -0.5090899222428003,
+     "startup_pct": -3.017350404962504,
+     "shutoff_pct": 97.99220221202557,
+     "steady_low": 0.9775048348843249,
+     "steady_high": 1.0076387966122902
+    }
+   },
+   {
+    "run": 36,
+    "t_start": 2534.9,
+    "t_end": 2547.0,
+    "kind": "flow fault",
+    "what": [
+     "shut-off +28 % of steady flow"
+    ],
+    "measures": {
+     "missing_share": 0.0,
+     "missing_s": 0.0,
+     "no_flow_share": 0.016129032258064516,
+     "no_flow_s": 0.0,
+     "seconds": 12.099999999999909,
+     "volume_pct": 1.990971045231671,
+     "startup_pct": 2.8625394163334223,
+     "shutoff_pct": 27.825934003368467,
+     "steady_low": 0.9866763791875425,
+     "steady_high": 1.0045581414311693
+    }
+   },
+   {
+    "run": 39,
+    "t_start": 2673.4,
+    "t_end": 2685.4,
+    "kind": "flow fault",
+    "what": [
+     "shut-off +44 % of steady flow"
+    ],
+    "measures": {
+     "missing_share": 0.0,
+     "missing_s": 0.0,
+     "no_flow_share": 0.01639344262295082,
+     "no_flow_s": 0.0,
+     "seconds": 12.0,
+     "volume_pct": -2.103510235505013,
+     "startup_pct": -10.055180010239347,
+     "shutoff_pct": 44.196933840930136,
+     "steady_low": 0.9861861919261897,
+     "steady_high": 1.0027020106823152
+    }
+   },
+   {
+    "run": 40,
+    "t_start": 2685.8,
+    "t_end": 2697.8,
+    "kind": "flow fault",
+    "what": [
+     "shut-off +28 % of steady flow"
+    ],
+    "measures": {
+     "missing_share": 0.0,
+     "missing_s": 0.0,
+     "no_flow_share": 0.0,
+     "no_flow_s": 0.0,
+     "seconds": 12.0,
+     "volume_pct": 1.7735719266865235,
+     "startup_pct": 5.814394351481115,
+     "shutoff_pct": 28.316536453518115,
+     "steady_low": 0.9758861599244614,
+     "steady_high": 1.0106682148418538
+    }
+   },
+   {
+    "run": 42,
+    "t_start": 2758.6,
+    "t_end": 2770.0,
+    "kind": "flow fault",
+    "what": [
+     "volume -19.2 %",
+     "2 s of steady spraying at 30 % of expected"
+    ],
+    "measures": {
+     "missing_share": 0.0,
+     "missing_s": 0.0,
+     "no_flow_share": 0.017241379310344827,
+     "no_flow_s": 0.0,
+     "seconds": 11.400000000000091,
+     "volume_pct": -19.165845221127853,
+     "startup_pct": -4.5227364181600445,
+     "shutoff_pct": 4.190145595771221,
+     "steady_low": 0.304963782283395,
+     "steady_high": 1.0110833188214636
+    }
+   },
+   {
+    "run": 43,
+    "t_start": 3541.0,
+    "t_end": 3565.2,
+    "kind": "no flow",
+    "what": [
+     "spray switch on, no flow reported for 24 s of 24 s"
+    ],
+    "measures": {
+     "missing_share": 0.0,
+     "missing_s": 0.0,
+     "no_flow_share": 1.0,
+     "no_flow_s": 22.199999999999818,
+     "seconds": 24.199999999999818
+    },
+    "flown_again": true,
+    "flown_again_by": [
+     46
+    ]
+   },
+   {
+    "run": 44,
+    "t_start": 3652.8,
+    "t_end": 3664.2,
+    "kind": "no flow",
+    "what": [
+     "spray switch on, no flow reported for 11 s of 11 s"
+    ],
+    "measures": {
+     "missing_share": 0.0,
+     "missing_s": 0.0,
+     "no_flow_share": 1.0,
+     "no_flow_s": 9.399999999999636,
+     "seconds": 11.399999999999636
+    },
+    "flown_again": true,
+    "flown_again_by": [
+     47
+    ]
+   },
+   {
+    "run": 45,
+    "t_start": 3666.4,
+    "t_end": 3677.8,
+    "kind": "no flow",
+    "what": [
+     "spray switch on, no flow reported for 11 s of 11 s"
+    ],
+    "measures": {
+     "missing_share": 0.0,
+     "missing_s": 0.0,
+     "no_flow_share": 1.0,
+     "no_flow_s": 9.400000000000091,
+     "seconds": 11.400000000000091
+    },
+    "flown_again": true,
+    "flown_again_by": [
+     48
+    ]
+   },
+   {
+    "run": 49,
+    "t_start": 3940.0,
+    "t_end": 3965.8,
+    "kind": "flow fault",
+    "what": [
+     "shut-off +38 % of steady flow"
+    ],
+    "measures": {
+     "missing_share": 0.0,
+     "missing_s": 0.0,
+     "no_flow_share": 0.015267175572519083,
+     "no_flow_s": 0.0,
+     "seconds": 25.800000000000182,
+     "volume_pct": 0.9368318578905521,
+     "startup_pct": -1.082220863950696,
+     "shutoff_pct": 37.53635601234766,
+     "steady_low": 0.9775043207920152,
+     "steady_high": 1.0084345489632942
+    }
+   },
+   {
+    "run": 50,
+    "t_start": 4037.5,
+    "t_end": 4048.6,
+    "kind": "flow fault",
+    "what": [
+     "shut-off +26 % of steady flow"
+    ],
+    "measures": {
+     "missing_share": 0.0,
+     "missing_s": 0.0,
+     "no_flow_share": 0.017543859649122806,
+     "no_flow_s": 0.0,
+     "seconds": 11.099999999999909,
+     "volume_pct": 1.2874629167990648,
+     "startup_pct": -2.6472478734848033,
+     "shutoff_pct": 26.457581752589316,
+     "steady_low": 0.9890275431669957,
+     "steady_high": 1.0050630592519998
+    }
+   },
+   {
+    "run": 51,
+    "t_start": 4051.7,
+    "t_end": 4062.8,
+    "kind": "flow fault",
+    "what": [
+     "shut-off +33 % of steady flow"
+    ],
+    "measures": {
+     "missing_share": 0.0,
+     "missing_s": 0.0,
+     "no_flow_share": 0.017543859649122806,
+     "no_flow_s": 0.0,
+     "seconds": 11.100000000000364,
+     "volume_pct": 0.8712692426213087,
+     "startup_pct": -3.0183505051281276,
+     "shutoff_pct": 33.07439668713409,
+     "steady_low": 0.971783504067645,
+     "steady_high": 0.9955908486653111
+    }
+   },
+   {
+    "run": 53,
+    "t_start": 4200.5,
+    "t_end": 4211.2,
+    "kind": "flow fault",
+    "what": [
+     "shut-off +40 % of steady flow"
+    ],
+    "measures": {
+     "missing_share": 0.0,
+     "missing_s": 0.0,
+     "no_flow_share": 0.03636363636363636,
+     "no_flow_s": 0.0,
+     "seconds": 10.699999999999818,
+     "volume_pct": 1.1485252938074675,
+     "startup_pct": -2.948487801865224,
+     "shutoff_pct": 40.11495921270357,
+     "steady_low": 0.9781850250326775,
+     "steady_high": 0.9894656726765753
+    }
+   },
+   {
+    "run": 56,
+    "t_start": 4351.7,
+    "t_end": 4361.4,
+    "kind": "flow fault",
+    "what": [
+     "shut-off +29 % of steady flow"
+    ],
+    "measures": {
+     "missing_share": 0.0,
+     "missing_s": 0.0,
+     "no_flow_share": 0.02,
+     "no_flow_s": 0.0,
+     "seconds": 9.699999999999818,
+     "volume_pct": 0.8944559184290934,
+     "startup_pct": -1.2441575399125582,
+     "shutoff_pct": 28.89813754596855,
+     "steady_low": 0.98796217745801,
+     "steady_high": 1.0071339904928438
+    }
+   },
+   {
+    "run": 60,
+    "t_start": 4514.5,
+    "t_end": 4523.2,
+    "kind": "flow fault",
+    "what": [
+     "shut-off +32 % of steady flow"
+    ],
+    "measures": {
+     "missing_share": 0.0,
+     "missing_s": 0.0,
+     "no_flow_share": 0.044444444444444446,
+     "no_flow_s": 0.0,
+     "seconds": 8.699999999999818,
+     "volume_pct": 0.5392503317425801,
+     "startup_pct": -8.518364660433974,
+     "shutoff_pct": 31.859654868142165,
+     "steady_low": 0.980598704544201,
+     "steady_high": 1.010714786767367
+    }
+   },
+   {
+    "run": 62,
+    "t_start": 4643.6,
+    "t_end": 4651.0,
+    "kind": "flow fault",
+    "what": [
+     "volume +5.1 %",
+     "shut-off +32 % of steady flow"
+    ],
+    "measures": {
+     "missing_share": 0.0,
+     "missing_s": 0.0,
+     "no_flow_share": 0.02564102564102564,
+     "no_flow_s": 0.0,
+     "seconds": 7.399999999999636,
+     "volume_pct": 5.102464900430248,
+     "startup_pct": 5.3595190314862196,
+     "shutoff_pct": 32.07599143408063,
+     "steady_low": 0.998695887175173,
+     "steady_high": 1.0030471741353697
+    }
+   },
+   {
+    "run": 63,
+    "t_start": 4656.3,
+    "t_end": 4663.8,
+    "kind": "flow fault",
+    "what": [
+     "volume +6.6 %",
+     "shut-off +38 % of steady flow"
+    ],
+    "measures": {
+     "missing_share": 0.0,
+     "missing_s": 0.0,
+     "no_flow_share": 0.02564102564102564,
+     "no_flow_s": 0.0,
+     "seconds": 7.5,
+     "volume_pct": 6.564936482833561,
+     "startup_pct": 2.113590345244177,
+     "shutoff_pct": 37.896188632204336,
+     "steady_low": 1.0049229532529955,
+     "steady_high": 1.011112730280198
+    }
+   }
+  ],
+  "run_42_footprint_m2": [
+   2069.1,
+   2637.0,
+   3903.2999999999993
+  ],
+  "run_42_in_36R_m2": [
+   1791.0,
+   2655.0,
+   3780.0
+  ],
+  "before_by_window": [
+   {
+    "window": 18,
+    "flags": [
+     "shut-off -28 % of steady flow"
+    ]
+   },
+   {
+    "window": 30,
+    "flags": [
+     "volume -9.7 %",
+     "2 s of steady spraying at 30 % of expected"
+    ]
+   }
+  ]
+ },
+ "sample": {
+  "runs": 23,
+  "listed": [
+   {
+    "run": 15,
+    "kind": "flow fault",
+    "what": [
+     "volume -12.0 %",
+     "2 s of steady spraying at 30 % of expected"
+    ]
+   }
+  ]
+ },
+ "faults_put_in": {
+  "at502b": {
+   "low_10pct": {
+    "tried": 60,
+    "found": 60,
+    "as_the_right_kind": 60,
+    "wrong_kind": []
+   },
+   "opens_1s_late": {
+    "tried": 60,
+    "found": 60,
+    "as_the_right_kind": 60,
+    "wrong_kind": []
+   },
+   "shuts_1s_late": {
+    "tried": 60,
+    "found": 59,
+    "as_the_right_kind": 59,
+    "wrong_kind": []
+   },
+   "half_flow_3s": {
+    "tried": 60,
+    "found": 60,
+    "as_the_right_kind": 60,
+    "wrong_kind": []
+   },
+   "no_flow": {
+    "tried": 60,
+    "found": 60,
+    "as_the_right_kind": 60,
+    "wrong_kind": []
+   },
+   "readings_missing": {
+    "tried": 60,
+    "found": 60,
+    "as_the_right_kind": 60,
+    "wrong_kind": []
+   }
+  },
+  "sample": {
+   "no_flow": {
+    "tried": 20,
+    "found": 20,
+    "as_the_right_kind": 20,
+    "wrong_kind": []
+   },
+   "readings_missing": {
+    "tried": 20,
+    "found": 20,
+    "as_the_right_kind": 20,
+    "wrong_kind": []
+   }
+  }
+ },
+ "checks": {
+  "K1_named_run_is_the_run_in_the_track": true,
+  "K1_run_42_listed": true,
+  "K1_footprint_median_m2": 2637.0,
+  "K2_no_flow": {
+   "at502b": 1.0,
+   "sample": 1.0,
+   "kind_right": true
+  },
+  "K3_missing": {
+   "at502b": 1.0,
+   "sample": 1.0,
+   "kind_right": true
+  },
+  "K4_found": {
+   "low_10pct": 1.0,
+   "opens_1s_late": 1.0,
+   "shuts_1s_late": 0.9833333333333333,
+   "half_flow_3s": 1.0
+  },
+  "K4_ordinary_runs_listed": 0.4576271186440678,
+  "K4_ordinary_runs": 59,
+  "K5_no_flow_runs": [
+   43,
+   44,
+   45
+  ],
+  "K5_flown_again": {
+   "43": true,
+   "44": true,
+   "45": true
+  }
+ },
+ "pass": {
+  "K1_the_right_run": true,
+  "K2_total_loss": true,
+  "K3_missing_readings": true,
+  "K4_nothing_lost": false,
+  "K5_the_recorded_loss": true
+ }
+}
