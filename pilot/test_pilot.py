@@ -143,9 +143,16 @@ def test_common_layouts_read_as_the_same_job_and_say_how_they_were_read():
         with pytest.raises(engine.LogError, match=word): engine.read_log(bad)
 
 
-def test_a_job_flown_wholly_outside_the_speed_range_is_refused_with_the_speeds_read():
-    slow = SAMPLE.replace('t,x,y,speed,', 't,x,y,Ground Speed (mph),')                                                           # the numbers are m/s: read as mph they are about 28 m/s
-    with pytest.raises(engine.LogError, match='45 to 75 m/s'): engine.run(engine.read_log(slow), 15.9)
+def test_a_job_flown_wholly_outside_the_speed_range_gets_a_review_without_the_spray_model():
+    import check_flow_only as CF
+    r = engine.run(engine.read_log(CF.slowed()), 15.9); assert r['flow_only'] and 29 < r['why']['speed_m_s'][0] < 31 and r['why']['model_covers_m_s'] == [45.0, 75.0]
+    assert [(f['run'], f['kind'], f['footprint']) for f in r['flow']['listed']] == [(15, 'flow fault', None)] and [g['between_runs'] for g in r['lane_gaps']] == [[9, 10]]
+    assert not any(k in r for k in ('share_under', 'share_over', 'ledger', 'mean_agreement')) and list(r['replay']['maps']) == ['flow'] and r['replay']['maps']['flow'].startswith('data:image/png')
+    c = web.app.test_client(); where = c.post('/run', data=dict(span='15.9', log=(__import__('io').BytesIO(CF.small_slow_job().encode()), 'job.csv')), content_type='multipart/form-data').headers['Location']; d = wait_for(c, where)
+    assert d['state'] == 'done' and d['flow_only'] and d['lanes'] == 14 and abs(d['lane_spacing_m'] - 5.0) < 0.25 and [(f['run'], f['kind']) for f in d['flow']['listed']] == [(9, 'flow fault')] and [g['between_runs'] for g in d['replay']['gaps']] == [[6, 7]]
+    assert max(d['replay']['track']['asked']) == 2.4                                                 # a few litres a minute are not rounded away
+    page = c.get(where + '/report').data.decode(); assert 'No spray model was used' in page and 'under-dosed' not in page and 'estimate from the spray model' not in page and 'the spray model was not used' in page
+    assert not engine.run(engine.read_log(SAMPLE), 15.9)['flow_only']
 
 
 def test_the_pilot_page_the_verdict_buttons_and_the_summary_of_records():

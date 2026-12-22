@@ -208,5 +208,6 @@
   "F4_faults_found_as_in_38R": true,
   "F5_in_a_browser": true,
   "F6_nothing_else_changed": false
- }
+ },
+ "afterwards_no_mark": "F6 was not met because one of the site's existing tests failed: the test, written in chapter 40, that a job flown wholly outside the speed range is refused. This chapter replaces that refusal with a review, so the test asserted what was being removed; the mark should have said \"the existing tests pass, but for the one that asserts the refusal\". The test has been replaced by one for the flow-only review. Every other part of F6 held: the sample job at its own speed gives the same figures and maps as before, and a job partly outside the range is still mapped."
 }

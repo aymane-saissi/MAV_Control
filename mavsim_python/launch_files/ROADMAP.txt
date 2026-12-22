@@ -369,11 +369,20 @@ Next
     of the main page that explains the pilot. Five software marks, five met.
     Report: water_release/chap40_report.md.
 
+41 A review without the spray model (done)
+    Jobs flown wholly outside 45 to 75 m/s were refused. They now get
+    the flow check, the lane gaps and a replay coloured by reported
+    over asked flow, with no dose map and no coverage figure, and a
+    plain statement of why. Lanes from 2 m apart and flows of a few
+    litres a minute are handled. Six marks, five met; not met: one
+    existing test asserted the refusal this replaces. All jobs made up.
+    Report: water_release/chap41_report.md.
+
 40b The pilot run (waiting for operators)
     Records from at least 5 operators and 30 jobs, counted with
     pilot/summarise_records.py against the marks of chapter 40. Also
-    wanted: files as real recorders export them, and a flow-only review
-    for jobs flown outside the spray model's speed range.
+    wanted: files as real recorders export them, from aeroplanes,
+    helicopters and drones.
 
 28d Blind end-to-end validation (waiting for data)
     Needs matched flight, controller, weather and collector records with

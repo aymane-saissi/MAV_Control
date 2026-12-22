@@ -194,7 +194,7 @@ def replay(T, res, agree, flow, maps=None):
         return rgba_png(c)
     events = []
     for f in (flow or {}).get('listed', []):
-        a, b = T['runs'][f['run'] - 1]; lowest = a + int(np.argmin(np.nan_to_num(T['applied'][a:b + 1] / np.clip(T['required'][a:b + 1], 1e-9, None), nan=0.0))) if f['kind'] == 'flow fault' else (a + b) // 2
+        a, b = T['runs'][f['run'] - 1]; steady = (t[a:b + 1] - t[a] > 2.0) & (t[b] - t[a:b + 1] > 0.5); ratio_ = np.nan_to_num(T['applied'][a:b + 1] / np.clip(T['required'][a:b + 1], 1e-9, None), nan=0.0); lowest = a + int(np.argmin(np.where(steady, ratio_, np.inf) if steady.any() else ratio_)) if f['kind'] == 'flow fault' else (a + b) // 2   # the lowest flow in steady spraying, not the first reading after switch-on
         head = dict(**{'no flow': 'No flow', 'readings missing': 'Flow readings missing', 'flow fault': 'Flow fault'})[f['kind']]
         events.append(dict(t=float(play[a]), t_mid=float(play[lowest]), u=float(u[lowest]), w=float(w[lowest]), run=f['run'], kind=f['kind'], what=f['what'], flown_again=f['flown_again'], flown_again_by=f['flown_again_by'], footprint=f.get('footprint'), text=f"{head} on spray run {f['run']}: " + '; '.join(f['what'])))
     run_of = np.zeros(len(t), int)

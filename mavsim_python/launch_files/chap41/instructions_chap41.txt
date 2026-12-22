@@ -1,0 +1,36 @@
+What it is
+  A review without the spray model, for jobs flown wholly outside the
+  speeds the model covers (45 to 75 m/s): slower aeroplanes,
+  helicopters, drones. The flow check per run and the lane gaps, the
+  replay with the ground coloured by flow reported over flow asked
+  for, and no dose map or coverage figure (pilot/engine.py, flow_only).
+
+Run the demo
+  python launch_files/chap41/mavsim_chap41.py
+  Starts the site on this machine and opens the browser. At the top
+  of the file: JOB ('small_slow', 'slowed' or 'sample'), PORT. As
+  delivered it uploads a made-up job at the scale of a drone: 14 lanes
+  5 m apart at 5 m/s, one lane left out, one run with 3 s at half
+  flow. The badge reads RECORDER ONLY. The 3D replay is the workspace.
+
+Run the check (about 6 minutes; needs node with playwright and git)
+  python pilot/check_flow_only.py          (from the top of the repository)
+  Plan, frozen beforehand: water_release/chap41_plan.json
+  Six marks, five met. Both jobs reviewed with the right run and the
+  right gap and nothing else; no model output anywhere; planted faults
+  found 100 % in every family on the small job; works in a browser,
+  with and without 3D; an ordinary job gives the same figures as
+  before. Not met: "the existing tests pass". One failed, the test of
+  chapter 40 that such a job is refused. It has been replaced.
+
+Limits
+  Every job is made up; no helicopter or drone file has been tried. A
+  flow-only review says what left the boom, not what reached the crop.
+
+Record the video
+  python launch_files/chap41/record_chap41_video.py out.mp4
+  The result is chap41_flow_only_review.mp4 at the top of the
+  repository.
+
+Report
+  water_release/chap41_report.md

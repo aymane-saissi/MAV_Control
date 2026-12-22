@@ -182,3 +182,8 @@ def test_40_pilot_ready_five_of_five_and_the_pilot_itself_not_run():
     r = J('chap40_results.json'); assert all(r['pass'].values()) and len(r['pass']) == 5 and len(r['C1_layouts']) == 12 and len(r['C2_refusals']) == 8
     assert r['the_pilot']['records_received'] == 0 and all(r['the_pilot'][k] is None for k in ('P1_time', 'P2_real', 'P3_actionable', 'P4_not_real', 'P5_judged'))
     assert r['C5_promises']['requests_made_by_verdicts_and_the_record'] == 0 and not r['C3_record']['numbers_near_a_latitude_or_longitude']
+
+
+def test_41_flow_only_review_five_of_six():
+    r = J('chap41_results.json'); want = dict.fromkeys(r['pass'], True); want['F6_nothing_else_changed'] = False; assert r['pass'] == want and len(want) == 6
+    assert all(r['F6']['sample_at_its_own_speed_same_as_before'].values()) and r['F3']['model_output_in_the_result'] == [] and r['F2']['listed'] == [[9, 'flow fault']] and 'afterwards_no_mark' in r

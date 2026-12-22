@@ -78,6 +78,11 @@ shown grey and left out of the totals. A field boundary can be given as a
 second CSV (`x`,`y` or `lat`,`lon`, the corners in order); ground inside
 it that was never flown then counts.
 
+A job flown wholly outside the speeds the spray model covers (45 to
+75 m/s) gets a review without the model: the flow check, the lane gaps
+and a replay coloured by flow reported over flow asked for, with no dose
+map and no coverage figure (chapter 41; `python pilot/check_flow_only.py`).
+
 If the browser cannot start 3D graphics, the visitor is taken to the
 written report.
 
