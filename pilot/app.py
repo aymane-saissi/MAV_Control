@@ -160,6 +160,38 @@ REPORT = """<div class="wrap" style="padding-top:38px;padding-bottom:30px">
 """
 
 
+REPORT_FLOW = """<div class="wrap" style="padding-top:38px;padding-bottom:30px">
+<div class="eyebrow">Report · recorder only</div>
+<h1 style="font-size:clamp(1.8rem,3.6vw,2.5rem)">{% if sample %}The sample job{% else %}Your spray job{% endif %}</h1>
+<div class="chips"><span class="chip">{{ '%.1f'|format(r.area_ha) }} ha flown with the spray switch on</span><span class="chip">{{ r.lanes }} lanes, about {{ '%.0f'|format(r.lane_spacing_m) if r.lane_spacing_m >= 10 else '%.1f'|format(r.lane_spacing_m) }} m apart</span>{% if r.released_L %}<span class="chip">{{ '%.0f'|format(r.released_L) }} L released, by the recorder</span>{% endif %}<span class="chip">{{ r.runs }} spray runs</span></div>
+{% if r.read_as and not sample %}<details style="margin:10px 0"><summary class="soft" style="cursor:pointer;font-size:.9rem">How your file was read</summary><ul class="soft" style="font-size:.9rem">{% for n in r.read_as %}<li>{{ n }}</li>{% endfor %}</ul></details>{% endif %}
+{% if no3d %}<div class="note"><strong>Your browser could not start 3D graphics,</strong> so here is the written report. Everything Aeris found is on this page; only the replay is missing.</div>{% endif %}
+<div class="note"><strong>No spray model was used.</strong> This job was flown at {% if r.why.speed_m_s[1] - r.why.speed_m_s[0] < 0.5 %}about {{ '%.1f'|format(r.why.speed_m_s[1]) if r.why.speed_m_s[1] < 20 else '%.0f'|format(r.why.speed_m_s[1]) }}{% else %}{{ '%.0f'|format(r.why.speed_m_s[0]) }} to {{ '%.0f'|format(r.why.speed_m_s[1]) }}{% endif %} m/s; the model covers {{ '%.0f'|format(r.why.model_covers_m_s[0]) }} to {{ '%.0f'|format(r.why.model_covers_m_s[1]) }} m/s. So this report has no dose map and no coverage figures. What follows comes from the recorder and the track alone.</div>
+<div class="sec"><h2>Flow</h2>
+{% if not r.has_flow %}<p class="soft">The log has no <code>flow_asked</code> and <code>flow_reported</code> columns, so the flow could not be checked and amounts are relative.</p>
+{% elif not r.flow %}<p class="soft">Too few spray runs to learn the aircraft's usual flow behaviour.</p>
+{% elif not r.flow.listed %}<p>{{ r.flow.checked }} spray runs were checked against the usual flow of this job (the middle of its {{ r.flow.usual_from }} ordinary runs). None stood out.</p>
+{% else %}<p>{{ r.flow.checked }} spray runs were checked against the usual flow of this job (the middle of its {{ r.flow.usual_from }} ordinary runs). <strong>{{ r.flow.listed|length + r.flow.more }} stood out.</strong> This part comes from the recorder alone; no model of the spray is involved.</p>
+<div class="card tablewrap" style="padding:6px 10px"><table><tr><th>spray run</th><th>starts at</th><th>what the recorder shows</th><th>likely cost on the ground</th></tr>
+{% for f in r.flow.listed %}<tr><td><strong>{{ f.run }}</strong></td><td>{{ '%.0f'|format(f.t_start) }} s</td><td>{% if f.kind != 'flow fault' %}<strong class="bad">{{ f.kind }}</strong>: {% endif %}{{ f.what|join('; ') }}</td>
+<td>{% if r.flow_only and not f.flown_again %}<span class="soft">not worked out: the spray model was not used</span>{% elif f.flown_again %}the same ground was flown again by run{{ 's' if f.flown_again_by|length > 1 else '' }} {{ f.flown_again_by|join(', ') }}{% elif f.footprint %}about <strong>{{ '{:,.0f}'.format(f.footprint.extra_m2[1]) }} m²</strong> more under-dosed ground than if the flow had been as asked ({{ '{:,.0f}'.format(f.footprint.extra_m2[0]) }} to {{ '{:,.0f}'.format(f.footprint.extra_m2[2]) }}); more in {{ f.footprint.draws_with_more }} of {{ f.footprint.draws }} sets of conditions{% elif f.kind == 'readings missing' %}<span class="soft">not known: the map assumes the flow asked for on this run</span>{% else %}<span class="soft">not worked out</span>{% endif %}</td></tr>{% endfor %}</table></div>
+{% if r.flow.more %}<p class="soft" style="font-size:.9rem">and {{ r.flow.more }} more.</p>{% endif %}
+{% for c in r.flow.cautions %}<p class="soft" style="font-size:.9rem">{{ c }}</p>{% endfor %}
+<p class="soft" style="font-size:.9rem">The cost is an estimate from the spray model: its size is of the right order, its exact place is not known.</p>{% endif %}</div>
+
+<div class="sec"><h2>Lanes</h2>
+{% if r.lane_gaps %}<div class="card tablewrap" style="padding:6px 10px"><table><tr><th>between runs</th><th class="n">spacing</th><th class="n">usual</th><th></th></tr>
+{% for g in r.lane_gaps %}<tr><td><strong>{{ g.between_runs[0] }} and {{ g.between_runs[1] }}</strong></td><td class="n">{{ '%.0f'|format(g.spacing_m) }} m</td><td class="n">{{ '%.0f'|format(g.usual_m) }} m</td><td class="soft">not flown, or not part of the field</td></tr>{% endfor %}</table></div>
+{% if r.field_added_ha > 0 %}<p class="soft" style="font-size:.9rem">You asked for gaps to count as field: {{ '%.1f'|format(r.field_added_ha) }} ha between lanes were added and are counted as under-dosed where nothing reached them.</p>{% else %}<p class="soft" style="font-size:.9rem">These gaps are not counted in the figures above. Tick "count ground between lanes" on the form if they should be.</p>{% endif %}
+{% else %}<p>No gap between neighbouring lanes is wider than one and a half times the usual spacing.</p>{% endif %}</div>
+
+{% if r.pictures.flow %}<div class="sec"><h2>The flow along the lanes</h2><p class="soft">Flow reported over flow asked for, painted where the aircraft flew with the spray switch on. Recorder data: it says what left the boom, not what reached the crop.</p><div class="card" style="padding:10px"><img src="{{ r.pictures.flow }}" alt="Flow reported over flow asked for along every lane" style="width:100%;height:auto"></div></div>{% endif %}
+<div class="sec"><h2>What this report cannot say</h2>
+<ul><li>Anything about the dose on the ground, coverage or drift. The spray model does not cover this aircraft's speed.</li><li>Whether a flow meter that reads normally was matched by spray from the boom.</li><li>Whether a fault that is on most runs of the job is a fault: the usual flow is learned from the job itself.</li></ul>
+<p class="soft" style="font-size:.86rem">{{ r.log.rows }} rows in the log, {{ r.log.spray_rows }} spraying, in {{ r.runs }} spray runs.</p>
+<div class="row"><a class="btn" href="{{ url_for('job', job_id=job_id) }}">Back to the workspace</a></div></div>
+</div>
+"""
 MAIN = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Aeris · review an aerial spray job from its log</title><meta name="description" content="Aeris reads the log of an aerial spray job and shows what it can and cannot tell you: flow faults, lanes not flown, and coverage as an honest range, replayed in 3D.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2314181e'/%3E%3Cpath d='M5 23L16 7l11 16' fill='none' stroke='%23ffb224' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M10 19h12' stroke='%23e6eaf0' stroke-width='2.4'/%3E%3C/svg%3E">
@@ -494,7 +526,7 @@ def report(job_id):
     j = JOBS.get(job_id)
     if j is None: abort(404)
     if j['state'] != 'done': return redirect(url_for('job', job_id=job_id))
-    return page(REPORT, title='report', job_id=job_id, r=j['result'], sample=j['sample'], pct=lambda v: f'{100 * v:.0f} %', plain=engine.PLAIN, no3d=request.args.get('no3d'), contact=CONTACT)
+    return page(REPORT_FLOW if j['result'].get('flow_only') else REPORT, title='report', job_id=job_id, r=j['result'], sample=j['sample'], pct=lambda v: f'{100 * v:.0f} %', plain=engine.PLAIN, no3d=request.args.get('no3d'), contact=CONTACT)
 
 
 @app.post('/job/<job_id>/delete')

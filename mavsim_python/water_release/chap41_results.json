@@ -1,0 +1,212 @@
+{
+ "plan": {
+  "title": "Chapter 41: a flow-only review for jobs the spray model does not cover",
+  "written": "before the code. Known beforehand: a job flown wholly outside 45 to 75 m/s is refused by the site (found in chapter 40); the flow check (chapter 38-R) and the lane gaps use no spray model.",
+  "why": "The site refuses any job flown wholly outside the speed range of the spray model. That shuts out slower aeroplanes, helicopters and drones, although two of the site's three kinds of finding, flow faults and lane gaps, come from the recorder and the track alone. An operator in a pilot with such an aircraft gets nothing.",
+  "what_is_built": {
+   "review": "when no spraying row is inside the model's speed range the site makes a review without the spray model: the flow check per run, the lane gaps, the replay, and the ground painted with reported over asked flow along each lane (recorder data). It gives no dose map, no coverage figures, no share landing on the field and no cost of a fault on the ground, and says why. The badge reads RECORDER ONLY instead of SIMULATION.",
+   "scale": "lane spacing is accepted from 2 m (was 8 m) and spray runs from 10 m (was 30 m) when the job is flown below 20 m/s; the 3D view, the aircraft and the grid are scaled by the lane spacing in a flow-only review.",
+   "partly_in_range": "unchanged: ground flown outside the range is set aside and shown grey, the rest is mapped (chapter 36-R).",
+   "record": "the pilot record says the review was flow-only."
+  },
+  "pass_marks": {
+   "F1_reviewed_not_refused": "the sample job replayed at 30 m/s (every position kept, time stretched) is reviewed, with the same flow finding (run 15, flow fault) and the same lane gap (between runs 9 and 10) as at its own speed.",
+   "F2_a_small_slow_job": "a made-up job of 14 lanes 5 m apart and 120 m long flown at 5 m/s, recorder every 0.2 s, one lane left out and one run with 3 s at half flow, is reviewed: that run listed and no other, that gap listed and no other, lane spacing within 5 % of 5 m.",
+   "F3_no_model_output": "a flow-only result holds no dose map, coverage share, ledger or footprint, and neither the workspace nor the written report shows a coverage figure; both say that the spray model was not used and why.",
+   "F4_faults_found_as_in_38R": "on the small slow job the clear faults of chapter 38's benchmark, put into each run in turn, are found in at least 90 % of cases in every family, and no more than 5 % of its runs are listed with nothing planted.",
+   "F5_in_a_browser": "the workspace opens on both flow-only jobs with 3D, a click on a finding moves the view, verdicts and the pilot record work and the record says flow-only; with 3D switched off the visitor ends on the written report.",
+   "F6_nothing_else_changed": "the sample job at its own speed gives the result it gave before (same figures), a job partly outside the range is still mapped with the rest set aside, and the site's existing tests pass."
+  },
+  "not_done_here": "any model of spray from a helicopter or a drone; any claim about coverage for such jobs; real files from such aircraft.",
+  "expectation_recorded_beforehand": "F1 met. F2 doubtful at first try: the lane finder and the grid were built for lanes of 15 to 25 m, and 5 m lanes on a grid of 3 m cells may merge neighbouring lanes or miss the gap. F3 met. F4 met; shutting early is the likeliest family to fall short. F5 met, but the 3D view at this scale is untried and may need adjusting after a look. F6 met."
+ },
+ "F1": {
+  "flow_only": true,
+  "speed_m_s": [
+   29.067,
+   30.019
+  ],
+  "listed": [
+   [
+    15,
+    "flow fault"
+   ]
+  ],
+  "listed_at_its_own_speed": [
+   [
+    15,
+    "flow fault"
+   ]
+  ],
+  "gaps": [
+   [
+    9,
+    10
+   ]
+  ],
+  "gaps_at_its_own_speed": [
+   [
+    9,
+    10
+   ]
+  ],
+  "lanes": 23,
+  "ok": true
+ },
+ "F2": {
+  "flow_only": true,
+  "runs": 14,
+  "lanes": 14,
+  "lane_spacing_m": 5.003220149705575,
+  "cell_m": 1.0,
+  "listed": [
+   [
+    9,
+    "flow fault"
+   ]
+  ],
+  "what": [
+   [
+    "2 s of steady spraying at 51 % of expected",
+    "unsteady: flow varies by 18 % in steady spraying (usual 2 %)"
+   ]
+  ],
+  "gaps": [
+   [
+    6,
+    7
+   ]
+  ],
+  "gap_m": [
+   9.973777043268019
+  ],
+  "ok": true
+ },
+ "F3": {
+  "model_output_in_the_result": [],
+  "maps": [
+   [
+    "flow"
+   ],
+   [
+    "flow"
+   ]
+  ],
+  "footprints": [
+   null,
+   null
+  ],
+  "workspace": {
+   "slowed_sample": {
+    "badge": "RECORDER ONLY",
+    "gauges": 0,
+    "ledger": 0,
+    "says_why": true,
+    "percent_signs_on_the_right": 0,
+    "mentions_dosed": false
+   },
+   "small_slow_job": {
+    "badge": "RECORDER ONLY",
+    "gauges": 0,
+    "ledger": 0,
+    "says_why": true,
+    "percent_signs_on_the_right": 0,
+    "mentions_dosed": false
+   }
+  },
+  "report": {
+   "slowed_sample": {
+    "says_no_model": true,
+    "mentions_dosed": false
+   },
+   "small_slow_job": {
+    "says_no_model": true,
+    "mentions_dosed": false
+   }
+  },
+  "ok": true
+ },
+ "F4": {
+  "cases": 572,
+  "clear_found_by_family": {
+   "low_throughout_pct": 1.0,
+   "high_throughout_pct": 1.0,
+   "opens_late_s": 1.0,
+   "shuts_early_s": 1.0,
+   "shuts_late_s": 1.0,
+   "dip_to_half_for_s": 1.0,
+   "dip_to_zero_for_s": 1.0,
+   "ramp_down_to_pct_at_the_end": 1.0,
+   "swings_pct_with_a_2s_period": 1.0,
+   "readings_blank_share_pct": 1.0,
+   "readings_blank_for_s": 1.0,
+   "no_flow": 1.0
+  },
+  "listed_with_nothing_planted": [
+   9
+  ],
+  "runs": 14,
+  "not_counting": "run 9, which carries the fault the job was made with",
+  "ok": true
+ },
+ "F5": {
+  "slowed_sample": {
+   "errors": [],
+   "canvas": 2,
+   "items": 2,
+   "selected": 1,
+   "view_moved_to_the_finding": true,
+   "record_flow_only": true,
+   "record_verdict": "act",
+   "without_3d": {
+    "ends_on": "/job/\u2026/report?no3d=1",
+    "says_no_model": true,
+    "mentions_dosed": false
+   }
+  },
+  "small_slow_job": {
+   "errors": [],
+   "canvas": 2,
+   "items": 2,
+   "selected": 1,
+   "view_moved_to_the_finding": true,
+   "record_flow_only": true,
+   "record_verdict": "act",
+   "without_3d": {
+    "ends_on": "/job/\u2026/report?no3d=1",
+    "says_no_model": true,
+    "mentions_dosed": false
+   }
+  },
+  "ok": true
+ },
+ "F6": {
+  "sample_at_its_own_speed_same_as_before": {
+   "area_ha": true,
+   "lanes": true,
+   "lane_spacing_m": true,
+   "share_under": true,
+   "share_over": true,
+   "mean_agreement": true,
+   "ledger": true,
+   "flow_findings": true,
+   "maps": true
+  },
+  "compared_with_commit": "4810721",
+  "partly_outside": {
+   "flow_only": false,
+   "not_assessed_ha": 3.2634,
+   "has_coverage": true
+  },
+  "site_tests": "1 failed, 20 passed in 85.97s (0:01:25)",
+  "ok": false
+ },
+ "pass": {
+  "F1_reviewed_not_refused": true,
+  "F2_a_small_slow_job": true,
+  "F3_no_model_output": true,
+  "F4_faults_found_as_in_38R": true,
+  "F5_in_a_browser": true,
+  "F6_nothing_else_changed": false
+ }
+}
