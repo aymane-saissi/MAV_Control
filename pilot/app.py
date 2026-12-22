@@ -396,6 +396,13 @@ def send_request(f):
         except Exception as e:
             last = e; print(f'mail: port {p}: {type(e).__name__}: {str(e)[:200]}', flush=True)
     print(f'mail: the password has {len(word)} characters once spaces are removed, {"all" if word.isalpha() and word.isascii() else "not all"} plain letters; a Google app password is 16 letters', flush=True)   # its shape only, never the password
+    try:                                                                                               # where exactly does the server stop answering? Reply codes only are logged, never what was sent
+        import base64
+        with smtplib.SMTP(host, 587, timeout=20) as srv:
+            steps = [('greeting and EHLO', srv.ehlo()[0])]; steps.append(('STARTTLS', srv.starttls()[0])); steps.append(('EHLO again', srv.ehlo()[0])); steps.append(('offers', ' '.join(sorted(srv.esmtp_features))[:160]))
+            steps.append(('AUTH LOGIN', srv.docmd('AUTH', 'LOGIN')[0])); steps.append(('user name', srv.docmd(base64.b64encode(user.encode()).decode())[0])); steps.append(('password', srv.docmd(base64.b64encode(word.encode()).decode())[0]))
+    except Exception as e: steps.append(('then', type(e).__name__))
+    print('mail: step by step: ' + '; '.join(f'{k}: {v}' for k, v in steps) + f'; the user name has {len(user)} characters and {"an" if "@" in user else "no"} @', flush=True)
     raise last
 
 
