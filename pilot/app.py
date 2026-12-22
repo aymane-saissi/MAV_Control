@@ -386,9 +386,17 @@ def send_request(f):
     m = EmailMessage(); m['Subject'] = 'Aeris: request for a pilot from ' + f['name'][:60]; m['From'] = os.environ['AERIS_SMTP_USER']; m['To'] = os.environ['AERIS_REQUEST_TO']; m['Reply-To'] = f['email']
     m.set_content('\n'.join(f'{k.capitalize()}: {f[k]}' for k, _ in FIELDS[:-1]) + '\n\n' + f['message'] + '\n\n(sent from the Request a pilot form of the Aeris site)')
     host, port = os.environ.get('AERIS_SMTP_HOST', 'smtp.gmail.com'), int(os.environ.get('AERIS_SMTP_PORT', '587'))
-    with (smtplib.SMTP_SSL(host, port, timeout=20) if port == 465 else smtplib.SMTP(host, port, timeout=20)) as srv:
-        if port != 465: srv.starttls()
-        srv.login(os.environ['AERIS_SMTP_USER'].strip(), ''.join(os.environ['AERIS_SMTP_PASSWORD'].split())); srv.send_message(m)       # an app password is shown in groups of four: the spaces are not part of it
+    user, word = os.environ['AERIS_SMTP_USER'].strip(), ''.join(os.environ['AERIS_SMTP_PASSWORD'].split())       # an app password is shown in groups of four: the spaces are not part of it
+    last = None
+    for p in dict.fromkeys((port, 465 if port != 465 else 587)):                                    # the port asked for, then the other of the two
+        try:
+            with (smtplib.SMTP_SSL(host, p, timeout=20) if p == 465 else smtplib.SMTP(host, p, timeout=20)) as srv:
+                if p != 465: srv.starttls()
+                srv.login(user, word); srv.send_message(m); return
+        except Exception as e:
+            last = e; print(f'mail: port {p}: {type(e).__name__}: {str(e)[:200]}', flush=True)
+    print(f'mail: the password has {len(word)} characters once spaces are removed, {"all" if word.isalpha() and word.isascii() else "not all"} plain letters; a Google app password is 16 letters', flush=True)   # its shape only, never the password
+    raise last
 
 
 @app.route('/request', methods=['GET', 'POST'])
