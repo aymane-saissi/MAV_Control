@@ -177,7 +177,7 @@ def test_request_a_pilot_is_a_form_that_sends_one_e_mail_and_keeps_nothing(monke
 
 def test_the_e_mail_itself_is_addressed_as_configured(monkeypatch):
     import smtplib
-    for k, v in (('AERIS_REQUEST_TO', 'owner@example.org'), ('AERIS_SMTP_USER', 'sender@example.org'), ('AERIS_SMTP_PASSWORD', 'pw')): monkeypatch.setenv(k, v)
+    for k, v in (('AERIS_REQUEST_TO', 'owner@example.org'), ('AERIS_SMTP_USER', 'sender@example.org'), ('AERIS_SMTP_PASSWORD', 'abcd efgh\u00a0ijkl mnop\n')): monkeypatch.setenv(k, v)
     seen = {}
     class Fake:
         def __init__(self, host, port, timeout=None): seen.update(host=host, port=port)
@@ -188,4 +188,4 @@ def test_the_e_mail_itself_is_addressed_as_configured(monkeypatch):
         def send_message(self, m): seen['m'] = m
     monkeypatch.setattr(smtplib, 'SMTP', Fake)
     web.send_request(dict(name='Ana Ruiz', email='ana@farm.example', company='Ruiz Aerial', region='Spain', aircraft='AT-502B', recorder='', message='hello'))
-    m = seen['m']; assert m['To'] == 'owner@example.org' and m['From'] == 'sender@example.org' and m['Reply-To'] == 'ana@farm.example' and 'Ana Ruiz' in m['Subject'] and seen['tls'] and seen['host'] == 'smtp.gmail.com' and 'hello' in m.get_content()
+    m = seen['m']; assert m['To'] == 'owner@example.org' and m['From'] == 'sender@example.org' and m['Reply-To'] == 'ana@farm.example' and 'Ana Ruiz' in m['Subject'] and seen['tls'] and seen['password'] == 'abcdefghijklmnop' and seen['host'] == 'smtp.gmail.com' and 'hello' in m.get_content()

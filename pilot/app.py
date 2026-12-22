@@ -388,7 +388,7 @@ def send_request(f):
     host, port = os.environ.get('AERIS_SMTP_HOST', 'smtp.gmail.com'), int(os.environ.get('AERIS_SMTP_PORT', '587'))
     with (smtplib.SMTP_SSL(host, port, timeout=20) if port == 465 else smtplib.SMTP(host, port, timeout=20)) as srv:
         if port != 465: srv.starttls()
-        srv.login(os.environ['AERIS_SMTP_USER'], os.environ['AERIS_SMTP_PASSWORD']); srv.send_message(m)
+        srv.login(os.environ['AERIS_SMTP_USER'].strip(), ''.join(os.environ['AERIS_SMTP_PASSWORD'].split())); srv.send_message(m)       # an app password is shown in groups of four: the spaces are not part of it
 
 
 @app.route('/request', methods=['GET', 'POST'])
