@@ -1,0 +1,41 @@
+What it is
+  Two new flow detectors tried against the site's present check on the
+  benchmark of chapter 42: hand-written rules on seven new measures of
+  a spray run, and a learned detector (a logistic regression) on the
+  same measures that names what moved it (water_release/flow_detect.py,
+  tools/test_flow_detect.py). Neither beat the present check. The site
+  is unchanged.
+
+Run the demo
+  python launch_files/chap39/mavsim_chap39.py
+  At the top of the file: FAULT, SIZE, RUN, INTERVAL_S, READING,
+  PHASE_DEG, JITTER, LOST_ROWS, NOISE, JOB, PORT, as in chapter 42.
+  The terminal says whether the fault is in the record and what each
+  of the three detectors says of the run, with its words; the job then
+  opens in the pilot site on this machine (the 3D replay is the
+  workspace; the site lists by the present check). Try
+  FAULT = 'steady_loss_pct', SIZE = 5, INTERVAL_S = 0.4: the learned
+  detector lists it and the present check usually does not. Try
+  FAULT = 'opens_late_s', SIZE = 1, READING = 'averaged': the reverse.
+
+Run the test (about 5 minutes on 4 cores)
+  python tools/test_flow_detect.py
+  Plan, frozen beforehand: water_release/chap39_plan.json
+  Seven marks, one met. At one reading a second the present check
+  lists 87 % of the clear faults that are in the record, the rules
+  81 %, the learned detector 85 %. The new level, slope and spread
+  measures help (a 10 % loss: 100 % against 81 %); the two timing
+  measures do not, and cause 13 to 15 % false alarms on a sampling
+  recorder read once a second. Met: the recorded jobs.
+
+Limits
+  Trained and tested on made-up jobs from one generator. No operator
+  data. The benchmark's seeds have now been looked at.
+
+Record the video
+  python launch_files/chap39/record_chap39_video.py out.mp4
+  The result is chap39_three_detectors.mp4 at the top of the
+  repository.
+
+Report
+  water_release/chap39_report.md

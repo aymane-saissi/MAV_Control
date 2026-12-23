@@ -637,3 +637,20 @@ def test_a_swing_is_hidden_from_a_sampling_recorder_only_at_its_zero_crossings()
     job = RB.truth_job(3); k = 7; clean = RB.record(job, 1.0, 'sampled', seed=3); first = clean['t'][(clean['k'] == k) & (clean['on'] == 1)][0]; at = lambda deg: np.radians(deg) - 2 * np.pi * (first - job['runs'][k]['ta']) / 2.0
     seen = lambda deg: RB.in_the_record(job, clean, RB.record(job, 1.0, 'sampled', seed=3, fault=dict(k=k, kind='swing_pct_period_2s', size=40.0, phase=at(deg))), k, 0.015)
     assert not seen(0) and not seen(180) and seen(90) and seen(30)
+
+
+# ---------------------------------------------------------------- chapter 39: measures of a run, and two detectors on them
+from water_release import flow_detect as FD
+
+
+def test_the_measures_see_a_loss_a_ramp_and_a_swing_and_name_them():
+    job = RB.truth_job(5); g = np.random.default_rng(1); m = FD.model(); clean = FD.measures(RB.record(job, 0.4, 'sampled', seed=5)); assert not clean['could_not_learn'] and all(e.get('z') for e in clean['runs']) and set(clean['usual']) == set(FD.NAMES)
+    for kind, size, name in (('steady_loss_pct', 10, 'level'), ('ramp_down_to_pct', 70, ('slope', 'level', 'low2')), ('swing_pct_period_2s', 40, ('spread', 'dip'))):
+        M = FD.measures(RB.record(job, 0.4, 'sampled', seed=5, fault=RB.plant(job, 6, kind, size, g)))
+        for out in (FD.rules(M, m['zc']), FD.learned(M, m)): e = [x for x in out['listed']]; assert [x['run'] for x in e] == [7] and e[0]['first'] in (name if isinstance(name, tuple) else (name,)) and e[0]['what'], (kind, e)
+    dead = FD.rules(FD.measures(RB.record(job, 0.4, 'sampled', seed=5, fault=RB.plant(job, 6, 'stop_for_s', 2, g))), m['zc']); assert [x['run'] for x in dead['listed']] == [7]
+
+
+def test_the_logistic_fit_separates_what_can_be_separated():
+    g = np.random.default_rng(0); X = np.vstack((np.abs(g.normal(0, 1, (400, 3))), np.abs(g.normal(0, 1, (400, 3))) + [6, 0, 0])); y = np.repeat([0, 1], 400); w, b = FD.fit(X, y)
+    assert w[0] > 1.0 and abs(w[1]) < 0.5 and np.mean(((X @ w + b) > 0) == y) > 0.99

@@ -5703,5 +5703,52 @@
   "D5_outside_its_training": false,
   "D6_it_says_why": false,
   "D7_learned_beats_rules": false
+ },
+ "added_afterwards_no_mark": {
+  "why": {
+   "0.4|sampled": {
+    "scatter_credited": {
+     "level": 0.01,
+     "spread": 0.005,
+     "slope": 0.01,
+     "dip": 0.01,
+     "low2": 0.01,
+     "start": 0.121,
+     "end": 0.13
+    },
+    "rules_false_alarms_by_first_measure": {},
+    "runs": 320
+   },
+   "1|sampled": {
+    "scatter_credited": {
+     "level": 0.011,
+     "spread": 0.005,
+     "slope": 0.014,
+     "dip": 0.01,
+     "low2": 0.011,
+     "start": 0.103,
+     "end": 0.102
+    },
+    "rules_false_alarms_by_first_measure": {
+     "end": 23,
+     "start": 24
+    },
+    "runs": 320
+   },
+   "1|averaged": {
+    "scatter_credited": {
+     "level": 0.011,
+     "spread": 0.005,
+     "slope": 0.014,
+     "dip": 0.01,
+     "low2": 0.011,
+     "start": 0.325,
+     "end": 0.309
+    },
+    "rules_false_alarms_by_first_measure": {},
+    "runs": 320
+   }
+  },
+  "note": "The scatter each measure is credited with (the job's own run-to-run scatter, in the measure's unit: seconds for start and end), and which measure the rules' false alarms came from, on the 16 clean jobs of the benchmark."
  }
 }

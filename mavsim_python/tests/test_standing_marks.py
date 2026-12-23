@@ -198,3 +198,9 @@ def test_42_recorder_benchmark_four_of_seven():
     r = J('chap42_results.json'); assert r['pass'] == dict(W1_the_swing_at_one_reading_a_second=True, W2_a_short_stop_sampled=False, W3_a_short_stop_averaged=True, W4_never_more_than_is_there=True, W5_little_lost_at_fast_recorders=False, W6_false_alarms=True, W7_jitter_and_lost_rows=False)
     P = r['swing_by_phase_at_1s']; assert P['sampled']['0.000']['found'] < 0.05 < 0.9 < P['sampled']['1.571']['found'] and P['averaged']['1.571']['found'] < 0.05 < 0.9 < P['averaged']['0.000']['found']
     more = r['added_afterwards_no_mark']['short_stop_sampled_with_more_trials']; assert all(abs(v['in_the_record'] - v['law']) < 0.02 and v['trials'] >= 2900 for v in more.values())
+
+
+def test_39_two_new_detectors_one_of_seven():
+    r = J('chap39_results.json'); want = dict.fromkeys(r['pass'], False); want['D4_the_recorded_jobs'] = True; assert r['pass'] == want and len(want) == 7
+    a = r['checks']['D1_found_of_those_in_the_record_at_1s']; assert a['rules'] < a['learned'] < a['present'] and r['checks']['D2_false_alarms']['learned']['1|sampled'] > 0.1 > r['checks']['D2_false_alarms']['present']['1|sampled']
+    assert set(r['added_afterwards_no_mark']['why']['1|sampled']['rules_false_alarms_by_first_measure']) <= {'start', 'end'}

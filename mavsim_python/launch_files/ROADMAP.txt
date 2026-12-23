@@ -402,13 +402,22 @@ Next
     the room for a better detector. Nothing in the check was changed.
     Report: water_release/chap42_report.md.
 
-39 A better detector, scored against what is in the record (proposed)
-    Chapter 42 gives an upper bound and a gap: faults that are in the
-    readings and not listed, mostly at one reading a second and for
-    shutting early. Any method, a learned one included, can be tried
-    against that bound on that benchmark, with false alarms held where
-    they are. To be judged on operators' own data once chapter 40b
-    has some.
+39 A better detector, hand-written and learned (done: neither is better)
+    Seven new measures of a spray run; rules on them, and a logistic
+    regression that names what moved it; both against the present check
+    on chapter 42's benchmark. Seven marks, one met. A level from
+    steady readings, a slope and a spread help (a 10 % loss at one
+    reading a second: 100 % against 81 %). Two timing measures,
+    interpolated between readings, are unstable at that rate: fewer
+    late openings and early shut-offs found, and 13 to 15 % false
+    alarms. Learning added 4 points to the rules. The site keeps the
+    present check. Report: water_release/chap39_report.md.
+
+39-R The detector again, with the measures that worked (proposed)
+    Level, slope, spread, dip and low2 from chapter 39 with the present
+    check's edge measures for timing; a critical value per measure and
+    per recorder interval; judged on fresh jobs, and on operators' data
+    when chapter 40b has some.
 
 40b The pilot run (waiting for operators)
     Records from at least 5 operators and 30 jobs, counted with
