@@ -20,7 +20,7 @@ async function load() {
 }
 const R = await load();
 // no 3D graphics in this browser: the written report says everything the workspace does, without them
-{ const c = document.createElement('canvas'); if (!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl')))) { location.replace(app.dataset.report); await new Promise(() => {}); } }
+{ const c = document.createElement('canvas'); if (!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl')))) { location.replace(new URLSearchParams(location.search).has('open') ? '/upload' : app.dataset.report); await new Promise(() => {}); } }
 const D = R.replay, T = D.track, N = T.p.length, W = D.nu * D.cell, H = D.nw * D.cell, FLOW_ONLY = !!R.flow_only, K = FLOW_ONLY ? Math.min(1, Math.max(0.2, D.usual_spacing_m / 20)) : 1, SCALE = 2 * K;   // a flow-only review may be of a small, slow job: the view is scaled by its lane spacing
 
 // ---- panels
@@ -34,9 +34,9 @@ function gauge(el, label, v, colour, max) {
 if (!FLOW_ONLY) {
 gauge($('g-under'), 'Field likely under-dosed', R.share_under, 'var(--red)', Math.max(0.5, R.share_under[2] * 1.15));
 gauge($('g-over'), 'Field likely over-dosed', R.share_over, 'var(--blue)', Math.max(0.5, R.share_over[2] * 1.15));
-{ const l = R.ledger, a = l.on_field[1], b = l.outside[1], c = l.not_landed[1], s = a + b + c;
-  $('ledger').innerHTML = `<div class="stack"><i style="width:${100 * a / s}%;background:var(--green)"></i><i style="width:${100 * b / s}%;background:var(--amber)"></i><i style="width:${100 * c / s}%;background:var(--red)"></i></div>
-    <div class="legend"><div><span style="--c:var(--green)">lands on the field</span><b>${pct(a)} %</b></div><div><span style="--c:var(--amber)">lands outside it</span><b>${pct(b)} %</b></div><div><span style="--c:var(--red)">does not land nearby</span><b>${pct(c)} %</b></div></div>`; }
+{ const l = R.ledger, a = l.on_field[1], b = l.outside[1], c = l.not_landed[1], n = (l.not_assessed || [0, 0, 0])[1], s = a + b + c + n;
+  $('ledger').innerHTML = `<div class="stack"><i style="width:${100 * a / s}%;background:var(--green)"></i><i style="width:${100 * b / s}%;background:var(--amber)"></i><i style="width:${100 * c / s}%;background:var(--red)"></i><i style="width:${100 * n / s}%;background:#8a93a0"></i></div>
+    <div class="legend"><div><span style="--c:var(--green)">lands on the field</span><b>${pct(a)} %</b></div><div><span style="--c:var(--amber)">lands outside it</span><b>${pct(b)} %</b></div><div><span style="--c:var(--red)">does not land nearby</span><b>${pct(c)} %</b></div>${n > 0.005 ? `<div><span style="--c:#8a93a0">lands on ground not assessed</span><b>${pct(n)} %</b></div>` : ''}</div>`; }
 $('certainty').textContent = R.mean_agreement.toFixed(2);
 } else {
   // no spray model was used: nothing about dose or coverage is shown
@@ -46,7 +46,8 @@ $('certainty').textContent = R.mean_agreement.toFixed(2);
 }
 { const f = $('faults'), ev = D.events; $('n-faults').textContent = ev.length; $('n-faults').classList.toggle('hot', ev.length > 0);
   if (!R.has_flow) f.innerHTML = '<div class="none">No flow columns in the log, so the flow could not be checked.</div>';
-  else if (!ev.length) f.innerHTML = `<div class="none">${R.flow ? R.flow.checked + ' spray runs checked against the usual flow of this job. None stood out.' : 'Too few ordinary spray runs to learn the usual flow.'}</div>`;
+  else if (!ev.length) f.innerHTML = `<div class="none">${R.flow ? R.flow.checked + (R.flow.could_not_learn ? ' spray runs looked at. None is without flow or without readings; there are too few to learn the usual flow, so nothing subtler can be listed.' : ' spray runs checked against the usual flow of this job. None stood out.') : 'Too few spray runs to check the flow.'}</div>`;
+  if (R.flow && R.flow.whole_job) f.insertAdjacentHTML('afterbegin', `<div class="none" style="text-align:left;border:1px solid var(--red);border-radius:6px;padding:10px 12px;color:#ffb3a8;margin-bottom:10px"><b style="color:var(--red)">${{ 'no flow': 'No spray run in this file reports any flow.', 'readings missing': 'No spray run in this file has flow readings.' }[R.flow.whole_job] || 'No spray run in this file has usable flow readings.'}</b> Either nothing was sprayed or the flow meter did not work: the recorder cannot tell which.${FLOW_ONLY ? '' : ' The map assumes the flow asked for.'}</div>`);
   const HEAD = { 'no flow': 'NO FLOW', 'readings missing': 'NO READINGS', 'flow fault': 'FLOW FAULT' };
   ev.forEach((e, i) => { const b = document.createElement('button'); b.className = 'item' + (e.kind === 'flow fault' ? '' : ' loss'); b.dataset.k = 'f' + i;
     const cost = e.flown_again ? `<span>the same ground was flown again by run${e.flown_again_by.length > 1 ? 's' : ''} <em>${e.flown_again_by.join(', ')}</em></span>` : (e.footprint ? `<span>likely cost: <em>${fmt(e.footprint.extra_m2[1])} m²</em> more under-dosed (${fmt(e.footprint.extra_m2[0])} to ${fmt(e.footprint.extra_m2[2])})</span>` : (e.kind === 'readings missing' ? '<span>cost not known: the map assumes the flow asked for</span>' : ''));

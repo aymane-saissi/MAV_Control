@@ -1,0 +1,199 @@
+{
+ "plan": {
+  "title": "Chapter 41-R: six failures found by review, and the review made complete without 3D graphics",
+  "written": "before any fix. Known beforehand: the six failures and the missing upload path, each reproduced (below); and that the oscillation result of chapter 38-R at one reading a second is an artefact of the benchmark (0 of 24 found as planted, 21 of 24 a quarter-cycle later, 18 of 24 at random phase).",
+  "reproduced_before_any_fix": {
+   "whole_recording_zero_flow": "the site treats the job as having no flow columns; nothing is said.",
+   "whole_recording_blank": "the same.",
+   "three_runs_one_with_zero_flow": "nothing listed: the check wants three ordinary runs, finds two, and returns nothing.",
+   "missing_time_between_passes": "a file holding only spraying rows, in the flow-only review of chapter 41: 12,226 L released where about 3,570 L is supported. The full review is right (1,706 L either way).",
+   "unassessed_ground_counted_as_outside": "sample job with two runs flown too fast: 12.7 % of the product reported as landing outside the field, against 5.9 % for the same job fully mapped.",
+   "time_mark_on_one_timing": "30 jobs of which one states the minutes without Aeris: mark P1 is given, on that one ratio.",
+   "no_3d": "without 3D graphics 'Review your own log' ends on the sample job's report; there is no way to upload. Verdicts and the pilot record exist only in the 3D workspace."
+  },
+  "the_fixes": {
+   "flow_columns_present": "a file with flow columns is checked for flow whatever they hold. If every run is without flow, or without readings, the review opens with that, saying the recorder cannot tell a dead meter from a dry boom, and that the map assumes the flow asked for.",
+   "too_few_runs_to_learn": "runs with no flow or no readings are listed however few ordinary runs there are. With fewer than three ordinary runs the review says that the usual flow could not be learned, so nothing subtler can be listed.",
+   "volume": "the flow-only review takes the volume released as the full review does: along each spray run, never across a gap.",
+   "ledger": "product landing on ground that was set aside (flown outside the model's speed range) is its own part of the ledger, 'on ground not assessed', and no longer counted as outside the field. water_release/job_report_h.py, a chapter 36-R module, is changed for this; its stored results are not rerun, and a job with nothing set aside gives the same ledger as before.",
+   "pilot_protocol": "amended while no record exists (chapter 40 allowed changes only before the first record): the time mark P1 is judged only if at least 20 jobs, and at least two thirds of all jobs, state both times. The summary says how many do.",
+   "without_3d": "an upload page that needs no script; without 3D graphics 'Review your own log' leads to it and an upload ends on its own written report; the written report carries the verdict buttons and the pilot record, made in the browser as in the workspace.",
+   "the_38R_sentence": "the claim that swinging flow 'is not seen at all' at one reading a second is withdrawn in the chapter 38-R report and in the site's caution: whether it shows depends on where the readings fall in the swing. The benchmark that planted every swing on the zero crossings is left as it is, for chapter 42 to replace."
+  },
+  "pass_marks": {
+   "Q1_whole_recording_zero": "the sample job with every reported flow zero: the review says at its head that no run reports flow; every run is listed as 'no flow'; the same in the flow-only review.",
+   "Q2_whole_recording_blank": "the same with every reading blank: 'readings missing' on every run, said at the head.",
+   "Q3_few_runs": "three runs with one at zero flow, and two runs with one blank: the dead run is listed, and the review says the usual flow could not be learned.",
+   "Q4_volume": "a file holding only its spraying rows gives a released volume within 1 % of the whole file's, in the full review and in the flow-only review.",
+   "Q5_ledger": "the sample job with two runs flown too fast: the share landing outside the field is within 1 point of the fully mapped job's (5.9 %), the four parts add to the whole, and the part on ground not assessed is between 5 and 12 % (two runs of 23).",
+   "Q6_time_mark": "30 jobs with one timing: P1 not judged, and the summary says why; 30 jobs with 20 timings: judged.",
+   "Q7_without_3d": "in a browser with 3D switched off: from the main page 'Review your own log' reaches an upload form; uploading the sample job in another layout ends on that job's report; a verdict can be given there and the record downloads with the same layout as the workspace's; verdicts and record make no request to the server.",
+   "Q8_nothing_else_changed": "the sample job gives the same figures and maps as before; the repaired check gives the same listing as before on the two recorded jobs and on 8 made-up jobs, with nothing planted and with one clear fault of each family planted; the site's tests pass (none is expected to assert what changes here)."
+  },
+  "not_done_here": "a benchmark of sampling rate, phase, jitter, missing rows and noise (chapter 42); a learned detector; anything about real operators.",
+  "expectation_recorded_beforehand": "Q1 to Q4 and Q6 met. Q5 met, but the 1-point line is untested: product from the set-aside runs that lands on neighbouring assessed lanes stays in 'on the field', which may move the other shares a little. Q7 the most likely to need a second try: three pages and a script that must work without the workspace. Q8 met; if a test fails it will be the chapter-41 one that fixes the flow-only result's keys."
+ },
+ "Q1": {
+  "full_review": {
+   "has_flow": true,
+   "said_at_the_head": "no flow",
+   "runs_listed": 23,
+   "kinds": [
+    "no flow"
+   ],
+   "released_L": null
+  },
+  "flow_only_review": {
+   "flow_only": true,
+   "said_at_the_head": "no flow",
+   "runs_listed": 23,
+   "kinds": [
+    "no flow"
+   ],
+   "released_L": null
+  },
+  "ok": true
+ },
+ "Q2": {
+  "full_review": {
+   "has_flow": true,
+   "said_at_the_head": "readings missing",
+   "runs_listed": 23,
+   "kinds": [
+    "readings missing"
+   ],
+   "released_L": null
+  },
+  "flow_only_review": {
+   "flow_only": true,
+   "said_at_the_head": "readings missing",
+   "runs_listed": 23,
+   "kinds": [
+    "readings missing"
+   ],
+   "released_L": null
+  },
+  "ok": true
+ },
+ "Q3": {
+  "three_runs_one_zero": {
+   "listed": [
+    [
+     2,
+     "no flow"
+    ]
+   ],
+   "could_not_learn": true,
+   "says": [
+    "Only 2 ordinary spray runs in this file: too few to learn the usual flow, so only a run with no flow or no readings can be listed."
+   ]
+  },
+  "two_runs_one_blank": {
+   "listed": [
+    [
+     2,
+     "readings missing"
+    ]
+   ],
+   "could_not_learn": true,
+   "says": [
+    "Only 1 ordinary spray run in this file: too few to learn the usual flow, so only a run with no flow or no readings can be listed."
+   ]
+  },
+  "ok": true
+ },
+ "Q4": {
+  "released_L_whole_file_and_spraying_rows_only": {
+   "full": [
+    1706.1849125884878,
+    1706.1849125884878
+   ],
+   "flow_only": [
+    3582.9827143067328,
+    3582.9827143067328
+   ]
+  },
+  "off_pct": {
+   "full": 0.0,
+   "flow_only": 0.0
+  },
+  "ok": true
+ },
+ "Q5": {
+  "fully_mapped": {
+   "on_field": 0.9051,
+   "outside": 0.0595,
+   "not_landed": 0.0244,
+   "not_assessed": 0.0
+  },
+  "two_runs_too_fast": {
+   "on_field": 0.8315,
+   "outside": 0.0616,
+   "not_landed": 0.0245,
+   "not_assessed": 0.0662
+  },
+  "medians_add_to": 0.9837,
+  "not_assessed_ha": 3.26,
+  "ok": true
+ },
+ "Q6": {
+  "one_timing_in_30": {
+   "P1": null,
+   "why": "1 of 30 jobs state both times; at least 20 and two thirds of the jobs are needed"
+  },
+  "twenty_in_30": {
+   "P1": true
+  },
+  "nineteen_in_30": {
+   "P1": null
+  },
+  "other_marks_still_judged": true,
+  "ok": true
+ },
+ "Q7": {
+  "upload_form_reached": 1,
+  "ends_on": "/job/\u2026/report?no3d=1",
+  "on_its_own_job": true,
+  "findings_to_judge": 2,
+  "verdicts": [
+   "act",
+   "not_real"
+  ],
+  "record_layout_as_the_workspace": true,
+  "minutes_without": 25,
+  "requests_made_by_verdicts_and_the_record": 0,
+  "script_errors": [],
+  "file_offered_as": "aeris-pilot-record.json",
+  "ok": true
+ },
+ "Q8": {
+  "sample_job_same_as_before": {
+   "area_ha": true,
+   "lanes": true,
+   "lane_spacing_m": true,
+   "share_under": true,
+   "share_over": true,
+   "mean_agreement": true,
+   "ledger": true,
+   "released_L": true,
+   "maps": true,
+   "flow": true
+  },
+  "compared_with_commit": "884f5ef",
+  "check_listings_compared": 130,
+  "check_listings_same": 130,
+  "site_tests": "22 passed in 62.41s (0:01:02)",
+  "site_tests_failed": [],
+  "ok": true
+ },
+ "pass": {
+  "Q1_whole_recording_zero": true,
+  "Q2_whole_recording_blank": true,
+  "Q3_few_runs": true,
+  "Q4_volume": true,
+  "Q5_ledger": true,
+  "Q6_time_mark": true,
+  "Q7_without_3d": true,
+  "Q8_nothing_else_changed": true
+ }
+}

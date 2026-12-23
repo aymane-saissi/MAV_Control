@@ -100,7 +100,15 @@ def words(m):
 def check(T):
     """every spray run looked at; returns dict(runs, listed, learned_from, checked) as flow_check.check does. No run is exempt: 'learned' is False for all."""
     ps = FC.pieces(T); first = [FC.plain(T, p) for p in ps]; kinds = [kind_of(m) for m in first]; ordinary = [p for p, k in zip(ps, kinds) if k is None]
-    if len(ordinary) < LEARN: return dict(runs=[], listed=[], learned_from=[p['k'] for p in ordinary], checked=0)
+    if len(ordinary) < LEARN:                                                                         # too few ordinary runs to learn the usual flow: a run with no flow, or no readings, is still plain to see (chapter 41-R)
+        out = []
+        for p, m, kind in zip(ps, first, kinds):
+            e = dict(run=p['k'], t_start=float(T['t'][p['a']]), t_end=float(T['t'][p['b']]), kind=kind, what=[], measures=m, learned=False)
+            if kind == 'readings missing': e['what'] = ['no flow reading for %.0f s of %.0f s' % (max(m['missing_s'], m['missing_share'] * m['seconds']), m['seconds'])]
+            elif kind == 'no flow': e['what'] = ['spray switch on, no flow reported for %.0f s of %.0f s' % (max(m['no_flow_s'], m['no_flow_share'] * m['seconds']), m['seconds'])]
+            if kind: e['flown_again'], e['flown_again_by'] = FC.flown_again(T, p['k'])
+            out.append(e)
+        return dict(runs=out, listed=[e for e in out if e['what']], learned_from=[p['k'] for p in ordinary], checked=len(out), could_not_learn=True)
     table = Table(T, ordinary); out = []
     for p, m, kind in zip(ps, first, kinds):
         e = dict(run=p['k'], t_start=float(T['t'][p['a']]), t_end=float(T['t'][p['b']]), kind=kind, what=[], measures=m, learned=False)
@@ -110,4 +118,4 @@ def check(T):
             mm = against_the_table(T, p, table); e['measures'] = dict(m, **mm); e['what'] = words(mm); e['kind'] = 'flow fault' if e['what'] else None
         if kind in ('readings missing', 'no flow'): e['flown_again'], e['flown_again_by'] = FC.flown_again(T, p['k'])
         out.append(e)
-    return dict(runs=out, listed=[e for e in out if e['what']], learned_from=table.runs, checked=len(out))
+    return dict(runs=out, listed=[e for e in out if e['what']], learned_from=table.runs, checked=len(out), could_not_learn=False)

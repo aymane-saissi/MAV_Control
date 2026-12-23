@@ -44,7 +44,7 @@ PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name=
 <title>Aeris{% if title %} · {{ title }}{% else %} · see what a spray job log really tells you{% endif %}</title>
 <meta name="description" content="Aeris turns the log of an aerial spray job into a flow check, a coverage estimate with honest ranges, and a 3D replay.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2314181e'/%3E%3Cpath d='M5 23L16 7l11 16' fill='none' stroke='%23ffb224' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M10 19h12' stroke='%23e6eaf0' stroke-width='2.4'/%3E%3C/svg%3E">
-{% if refresh %}<noscript><meta http-equiv="refresh" content="3"></noscript>{% endif %}
+{% if refresh %}<meta http-equiv="refresh" content="3">{% endif %}
 {% if replay %}<script type="importmap">{"imports":{"three":"{{ url_for('static', filename='vendor/three.module.min.js') }}","three/addons/controls/OrbitControls.js":"{{ url_for('static', filename='vendor/OrbitControls.js') }}"}}</script>{% endif %}
 <style>
 :root{--ink:#e6eaf0;--soft:#9aa4b2;--faint:#6b7684;--line:#262d38;--bg:#0d1014;--card:#14181e;--tint:#191e26;--accent:#ffb224;--accent2:#56c7e8;--onaccent:#1a1203;--warn:#ffb224;--warnbg:rgba(255,178,36,.07);--bad:#ff6b57;--good:#5fd38d;--deep:#14181e;--ondeep:#9aa4b2;--shadow:none;--amber:#ffb224;--mono:ui-monospace,"SF Mono","JetBrains Mono","Cascadia Mono",Menlo,Consolas,monospace;--sans:"Inter Tight","Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -87,6 +87,7 @@ table{border-collapse:collapse;width:100%;font-size:.94rem}th,td{text-align:left
 .rp-bar #rp-play{background:var(--accent);border-color:var(--accent);color:var(--onaccent);min-width:76px}.rp-scrubwrap{position:relative;flex:1 1 100%;order:-1}.rp-scrubwrap input{width:100%;margin:0;accent-color:var(--accent2)}.rp-ticks i{position:absolute;top:-3px;width:3px;height:9px;background:#c2551b;border-radius:2px;pointer-events:none}.rp-legend{color:var(--soft);font-size:.82rem;flex:1 1 240px}
 footer{border-top:1px solid var(--line);padding:30px 0 50px;color:var(--faint);font-size:.88rem}footer .wrap{display:flex;flex-wrap:wrap;gap:10px 30px;justify-content:space-between}footer p{max-width:46em;margin:0}
 .sec{margin-top:46px}.sec>h2{margin-bottom:.35em}.sec>p.soft{margin-top:0}
+.vrow{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.vrow:last-child{border-bottom:0}.vbtn{display:flex;gap:5px;flex-wrap:wrap}.vbtn button{font:500 11px/1 var(--mono);padding:7px 9px;border:1px solid var(--line);border-radius:5px;background:transparent;color:var(--soft);cursor:pointer}.vbtn button:hover{color:var(--ink);border-color:var(--soft)}.vbtn button[aria-pressed=true]{background:var(--amber);border-color:var(--amber);color:#1a1203}.vbtn button[data-v=not_real][aria-pressed=true]{background:var(--bad);border-color:var(--bad);color:#fff}input[type=text]{width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:inherit}
 /* the console identity of the workspace and the main page: graphite, hairlines, amber, monospace figures */
 body{font-family:var(--sans)}header.top{background:rgba(13,16,20,.86)}header.top .wrap{height:54px}.brand{font-weight:700;letter-spacing:.18em;font-size:13px;gap:10px}.brand svg{width:24px;height:24px}
 nav.links a{font-size:14px}.eyebrow{font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.16em;color:var(--amber)}h1{font-weight:760;letter-spacing:-.03em}
@@ -112,21 +113,22 @@ REPORT = """<div class="wrap" style="padding-top:38px;padding-bottom:30px">
 <h1 style="font-size:clamp(1.8rem,3.6vw,2.5rem)">{% if sample %}The sample job{% else %}Your spray job{% endif %}</h1>
 <div class="chips"><span class="chip">{{ '%.1f'|format(r.area_ha) }} ha {{ 'inside the boundary' if r.boundary_given else 'treated' }}</span>{% if r.not_assessed_ha > 0 %}<span class="chip">{{ '%.1f'|format(r.not_assessed_ha) }} ha not assessed (speed outside the model)</span>{% endif %}<span class="chip">{{ r.lanes }} lanes, about {{ '%.0f'|format(r.lane_spacing_m) }} m apart</span>{% if r.released_L %}<span class="chip">{{ '%.0f'|format(r.released_L) }} L released</span>{% endif %}<span class="chip">{{ r.assumed }} of {{ r.inputs }} inputs guessed</span></div>
 {% if r.read_as and not sample %}<details style="margin:10px 0"><summary class="soft" style="cursor:pointer;font-size:.9rem">How your file was read</summary><ul class="soft" style="font-size:.9rem">{% for n in r.read_as %}<li>{{ n }}</li>{% endfor %}</ul></details>{% endif %}
-{% if no3d %}<div class="note"><strong>Your browser could not start 3D graphics,</strong> so here is the written report. Everything Aeris found is on this page; only the replay is missing.</div>{% endif %}
+{% if r.flow and r.flow.whole_job %}<div class="note" style="border-color:var(--bad)"><strong style="color:var(--bad)">{% if r.flow.whole_job == 'no flow' %}No spray run in this file reports any flow.{% elif r.flow.whole_job == 'readings missing' %}No spray run in this file has flow readings.{% else %}No spray run in this file has usable flow readings.{% endif %}</strong> Either nothing was sprayed or the flow meter did not work: the recorder cannot tell which.{% if not r.flow_only %} The maps below assume the flow asked for.{% endif %}</div>{% endif %}
+{% if no3d %}<div class="note"><strong>Your browser could not start 3D graphics,</strong> so here is the written report. Everything Aeris found is on this page; only the replay is missing. <a href="{{ url_for('upload') }}">Review your own log</a></div>{% endif %}
 <div class="note"><strong>Simulation, not measurement.</strong> {{ r.assumed }} of {{ r.inputs }} inputs were not recorded and were guessed across the whole range the model covers.{% if sample %} This job is made up.{% endif %}</div>
 
 <div class="grid4">
 <div class="card stat" style="--bar:#ffb224"><div class="k">Flow faults in the recorder</div><div class="v">{% if r.flow %}{{ r.flow.listed|length }}{% else %}–{% endif %}</div><div class="s">{% if r.flow %}of {{ r.flow.checked }} spray runs checked{% elif r.has_flow %}too few runs to check{% else %}no flow columns in the log{% endif %}</div></div>
 <div class="card stat" style="--bar:#ff6b57"><div class="k">Likely under-dosed</div><div class="v">{{ pct(r.share_under[1]) }}</div><div class="s">of the field · {{ pct(r.share_under[0]) }} to {{ pct(r.share_under[2]) }}</div></div>
 <div class="card stat" style="--bar:#56c7e8"><div class="k">Likely over-dosed</div><div class="v">{{ pct(r.share_over[1]) }}</div><div class="s">of the field · {{ pct(r.share_over[0]) }} to {{ pct(r.share_over[2]) }}</div></div>
-<div class="card stat"><div class="k">Product landing on the field</div><div class="v">{{ pct(r.ledger.on_field[1]) }}</div><div class="s">{{ pct(r.ledger.on_field[0]) }} to {{ pct(r.ledger.on_field[2]) }}</div></div>
+<div class="card stat"><div class="k">Product landing on the field</div><div class="v">{{ pct(r.ledger.on_field[1]) }}</div><div class="s">{{ pct(r.ledger.on_field[0]) }} to {{ pct(r.ledger.on_field[2]) }}{% if r.ledger.not_assessed[1] > 0.005 %} · {{ pct(r.ledger.not_assessed[1]) }} more on ground not assessed{% endif %}</div></div>
 </div>
 <p class="soft" style="font-size:.88rem">Under-dosed means below 70 % of the dose asked for; over-dosed, above 130 %. The second line is the range across forty sets of conditions.</p>
 
 <div class="row" style="margin-top:8px"><a class="btn" href="{{ url_for('job', job_id=job_id) }}">Open in the 3D workspace</a></div>
 
 <div class="sec"><h2>Flow</h2>
-{% if not r.has_flow %}<p class="soft">The log has no <code>flow_asked</code> and <code>flow_reported</code> columns, so the flow could not be checked and amounts are relative.</p>
+{% if not r.has_flow %}<p class="soft">The log has no flow asked for and flow reported, so the flow could not be checked and amounts are relative.</p>
 {% elif not r.flow %}<p class="soft">Too few spray runs to learn the aircraft's usual flow behaviour.</p>
 {% elif not r.flow.listed %}<p>{{ r.flow.checked }} spray runs were checked against the usual flow of this job (the middle of its {{ r.flow.usual_from }} ordinary runs). None stood out.</p>
 {% else %}<p>{{ r.flow.checked }} spray runs were checked against the usual flow of this job (the middle of its {{ r.flow.usual_from }} ordinary runs). <strong>{{ r.flow.listed|length + r.flow.more }} stood out.</strong> This part comes from the recorder alone; no model of the spray is involved.</p>
@@ -158,6 +160,27 @@ REPORT = """<div class="wrap" style="padding-top:38px;padding-bottom:30px">
 {% if r.cut %}<h3 class="bad" style="margin-top:1.2em">Outside what the model covers</h3><ul>{% for c in r.cut %}<li>{{ plain.get(c.input, c.input) }}: you gave {{ '%.4g'|format(c.asked[0]) }} to {{ '%.4g'|format(c.asked[1]) }}; the model covers {{ '%g'|format(c.supported[0]) }} to {{ '%g'|format(c.supported[1]) }}. The report uses the part it covers and cannot speak for the rest.</li>{% endfor %}</ul>{% endif %}
 {% if r.log.spray_rows_outside_speed_range %}<p class="bad">{{ r.log.spray_rows_outside_speed_range }} spraying rows are at a speed outside {{ '%g'|format(r.log.speed_range[0]) }} to {{ '%g'|format(r.log.speed_range[1]) }} m/s, which the model does not cover.</p>{% endif %}</div>
 
+<div class="sec" id="verdicts"><h2>Your verdicts, and the pilot record</h2>
+<p class="soft">For operators taking part in a pilot. Say of each finding whether it is real, then download the record and send it to SaySen. It is made in your browser; this site does not receive it.</p>
+<div class="card" style="padding:14px 18px">{% for f in record.findings %}<div class="vrow" data-k="{{ f.id }}"><div><strong>{% if f.type == 'flow' %}Spray run {{ f.run }}{% else %}Between runs {{ f.between_runs[0] }} and {{ f.between_runs[1] }}{% endif %}</strong> <span class="soft">{{ f.what|join('; ') }}</span></div>
+<div class="vbtn">{% for v, label in (('act', 'Real, act on it'), ('minor', 'Real, minor'), ('not_real', 'Not real'), ('cannot_tell', 'Cannot tell')) %}<button type="button" data-v="{{ v }}" aria-pressed="false">{{ label }}</button>{% endfor %}</div></div>{% else %}<p class="soft" style="margin:0">Nothing was listed on this job, so there is nothing to judge. The record can still be sent: it says so.</p>{% endfor %}</div>
+<div class="fields" style="margin-top:14px"><div class="field"><label for="rec-without">Minutes the same review takes you without Aeris</label><input id="rec-without" type="number" min="0" step="1"></div>
+<div class="field"><label for="rec-way">How you review a job today</label><input id="rec-way" type="text" maxlength="200"></div><div class="field"><label for="rec-note">Anything to add (optional)</label><input id="rec-note" type="text" maxlength="400"></div></div>
+<div class="row"><button class="btn" type="button" id="rec-save">Download the record</button><button class="btn ghost" type="button" id="rec-show">Show what is in it</button></div>
+<pre id="rec-pre" style="display:none;max-height:260px;overflow:auto;font-size:.78rem;color:var(--soft);border:1px solid var(--line);border-radius:8px;padding:12px;margin-top:12px"></pre>
+<p class="soft" style="font-size:.86rem">The record holds the size of the job, each finding with your verdict, and the minutes. It holds no position, no date or time of day, no file name and no track.{% if sample %} This is the made-up sample job: a record of it is marked as such and is not counted.{% endif %}</p>
+<script type="application/json" id="rec-data">{{ record|tojson }}</script>
+<script>
+(function(){var base=JSON.parse(document.getElementById('rec-data').textContent),key='aeris-verdicts:'+location.pathname.replace(/[/]report$/,''),v={};try{v=JSON.parse(sessionStorage.getItem(key)||'{}')}catch(e){v={}}
+function paint(){document.querySelectorAll('.vrow').forEach(function(r){r.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',String(v[r.dataset.k]===b.dataset.v))})})}
+document.querySelectorAll('.vrow').forEach(function(r){r.addEventListener('click',function(ev){var b=ev.target.closest('button');if(!b)return;v[r.dataset.k]=v[r.dataset.k]===b.dataset.v?undefined:b.dataset.v;try{sessionStorage.setItem(key,JSON.stringify(v))}catch(e){}paint()})});paint();
+var seen=0,since=document.visibilityState==='visible'?performance.now():null;document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')since=performance.now();else if(since!==null){seen+=performance.now()-since;since=null}});
+function record(){var w=parseFloat(document.getElementById('rec-without').value),r=JSON.parse(JSON.stringify(base));r.findings.forEach(function(f){f.verdict=v[f.id]||null});r.minutes_with_aeris=Math.round((seen+(since!==null?performance.now()-since:0))/6000)/10;
+r.minutes_without_stated=isFinite(w)?w:null;r.usual_way=document.getElementById('rec-way').value.trim().slice(0,200);r.note=document.getElementById('rec-note').value.trim().slice(0,400);return r}
+document.getElementById('rec-show').onclick=function(){var p=document.getElementById('rec-pre');p.textContent=JSON.stringify(record(),null,1);p.style.display=p.style.display==='none'?'block':'none'};
+document.getElementById('rec-save').onclick=function(){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(record(),null,1)],{type:'application/json'}));a.download='aeris-pilot-record.json';a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},2000)};
+window.aerisPilotRecord=record})();
+</script></div>
 <div class="sec"><h2>What this report cannot say</h2>
 <ul><li>Whether the spray model is right for your aircraft and nozzles. It has not been tested blind against collectors in a field.</li><li>Which single spots were missed. Forty sets of conditions are enough for totals, not for spots.</li>
 <li>Anything about drift beyond the field's edge that should be relied on.</li><li>Where the spray landed at the very start and end of a lane.</li></ul>
@@ -172,10 +195,11 @@ REPORT_FLOW = """<div class="wrap" style="padding-top:38px;padding-bottom:30px">
 <h1 style="font-size:clamp(1.8rem,3.6vw,2.5rem)">{% if sample %}The sample job{% else %}Your spray job{% endif %}</h1>
 <div class="chips"><span class="chip">{{ '%.1f'|format(r.area_ha) }} ha flown with the spray switch on</span><span class="chip">{{ r.lanes }} lanes, about {{ '%.0f'|format(r.lane_spacing_m) if r.lane_spacing_m >= 10 else '%.1f'|format(r.lane_spacing_m) }} m apart</span>{% if r.released_L %}<span class="chip">{{ '%.0f'|format(r.released_L) }} L released, by the recorder</span>{% endif %}<span class="chip">{{ r.runs }} spray runs</span></div>
 {% if r.read_as and not sample %}<details style="margin:10px 0"><summary class="soft" style="cursor:pointer;font-size:.9rem">How your file was read</summary><ul class="soft" style="font-size:.9rem">{% for n in r.read_as %}<li>{{ n }}</li>{% endfor %}</ul></details>{% endif %}
-{% if no3d %}<div class="note"><strong>Your browser could not start 3D graphics,</strong> so here is the written report. Everything Aeris found is on this page; only the replay is missing.</div>{% endif %}
+{% if r.flow and r.flow.whole_job %}<div class="note" style="border-color:var(--bad)"><strong style="color:var(--bad)">{% if r.flow.whole_job == 'no flow' %}No spray run in this file reports any flow.{% elif r.flow.whole_job == 'readings missing' %}No spray run in this file has flow readings.{% else %}No spray run in this file has usable flow readings.{% endif %}</strong> Either nothing was sprayed or the flow meter did not work: the recorder cannot tell which.{% if not r.flow_only %} The maps below assume the flow asked for.{% endif %}</div>{% endif %}
+{% if no3d %}<div class="note"><strong>Your browser could not start 3D graphics,</strong> so here is the written report. Everything Aeris found is on this page; only the replay is missing. <a href="{{ url_for('upload') }}">Review your own log</a></div>{% endif %}
 <div class="note"><strong>No spray model was used.</strong> This job was flown at {% if r.why.speed_m_s[1] - r.why.speed_m_s[0] < 0.5 %}about {{ '%.1f'|format(r.why.speed_m_s[1]) if r.why.speed_m_s[1] < 20 else '%.0f'|format(r.why.speed_m_s[1]) }}{% else %}{{ '%.0f'|format(r.why.speed_m_s[0]) }} to {{ '%.0f'|format(r.why.speed_m_s[1]) }}{% endif %} m/s; the model covers {{ '%.0f'|format(r.why.model_covers_m_s[0]) }} to {{ '%.0f'|format(r.why.model_covers_m_s[1]) }} m/s. So this report has no dose map and no coverage figures. What follows comes from the recorder and the track alone.</div>
 <div class="sec"><h2>Flow</h2>
-{% if not r.has_flow %}<p class="soft">The log has no <code>flow_asked</code> and <code>flow_reported</code> columns, so the flow could not be checked and amounts are relative.</p>
+{% if not r.has_flow %}<p class="soft">The log has no flow asked for and flow reported, so the flow could not be checked and amounts are relative.</p>
 {% elif not r.flow %}<p class="soft">Too few spray runs to learn the aircraft's usual flow behaviour.</p>
 {% elif not r.flow.listed %}<p>{{ r.flow.checked }} spray runs were checked against the usual flow of this job (the middle of its {{ r.flow.usual_from }} ordinary runs). None stood out.</p>
 {% else %}<p>{{ r.flow.checked }} spray runs were checked against the usual flow of this job (the middle of its {{ r.flow.usual_from }} ordinary runs). <strong>{{ r.flow.listed|length + r.flow.more }} stood out.</strong> This part comes from the recorder alone; no model of the spray is involved.</p>
@@ -193,12 +217,54 @@ REPORT_FLOW = """<div class="wrap" style="padding-top:38px;padding-bottom:30px">
 {% else %}<p>No gap between neighbouring lanes is wider than one and a half times the usual spacing.</p>{% endif %}</div>
 
 {% if r.pictures.flow %}<div class="sec"><h2>The flow along the lanes</h2><p class="soft">Flow reported over flow asked for, painted where the aircraft flew with the spray switch on. Recorder data: it says what left the boom, not what reached the crop.</p><div class="card" style="padding:10px"><img src="{{ r.pictures.flow }}" alt="Flow reported over flow asked for along every lane" style="width:100%;height:auto"></div></div>{% endif %}
+<div class="sec" id="verdicts"><h2>Your verdicts, and the pilot record</h2>
+<p class="soft">For operators taking part in a pilot. Say of each finding whether it is real, then download the record and send it to SaySen. It is made in your browser; this site does not receive it.</p>
+<div class="card" style="padding:14px 18px">{% for f in record.findings %}<div class="vrow" data-k="{{ f.id }}"><div><strong>{% if f.type == 'flow' %}Spray run {{ f.run }}{% else %}Between runs {{ f.between_runs[0] }} and {{ f.between_runs[1] }}{% endif %}</strong> <span class="soft">{{ f.what|join('; ') }}</span></div>
+<div class="vbtn">{% for v, label in (('act', 'Real, act on it'), ('minor', 'Real, minor'), ('not_real', 'Not real'), ('cannot_tell', 'Cannot tell')) %}<button type="button" data-v="{{ v }}" aria-pressed="false">{{ label }}</button>{% endfor %}</div></div>{% else %}<p class="soft" style="margin:0">Nothing was listed on this job, so there is nothing to judge. The record can still be sent: it says so.</p>{% endfor %}</div>
+<div class="fields" style="margin-top:14px"><div class="field"><label for="rec-without">Minutes the same review takes you without Aeris</label><input id="rec-without" type="number" min="0" step="1"></div>
+<div class="field"><label for="rec-way">How you review a job today</label><input id="rec-way" type="text" maxlength="200"></div><div class="field"><label for="rec-note">Anything to add (optional)</label><input id="rec-note" type="text" maxlength="400"></div></div>
+<div class="row"><button class="btn" type="button" id="rec-save">Download the record</button><button class="btn ghost" type="button" id="rec-show">Show what is in it</button></div>
+<pre id="rec-pre" style="display:none;max-height:260px;overflow:auto;font-size:.78rem;color:var(--soft);border:1px solid var(--line);border-radius:8px;padding:12px;margin-top:12px"></pre>
+<p class="soft" style="font-size:.86rem">The record holds the size of the job, each finding with your verdict, and the minutes. It holds no position, no date or time of day, no file name and no track.{% if sample %} This is the made-up sample job: a record of it is marked as such and is not counted.{% endif %}</p>
+<script type="application/json" id="rec-data">{{ record|tojson }}</script>
+<script>
+(function(){var base=JSON.parse(document.getElementById('rec-data').textContent),key='aeris-verdicts:'+location.pathname.replace(/[/]report$/,''),v={};try{v=JSON.parse(sessionStorage.getItem(key)||'{}')}catch(e){v={}}
+function paint(){document.querySelectorAll('.vrow').forEach(function(r){r.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',String(v[r.dataset.k]===b.dataset.v))})})}
+document.querySelectorAll('.vrow').forEach(function(r){r.addEventListener('click',function(ev){var b=ev.target.closest('button');if(!b)return;v[r.dataset.k]=v[r.dataset.k]===b.dataset.v?undefined:b.dataset.v;try{sessionStorage.setItem(key,JSON.stringify(v))}catch(e){}paint()})});paint();
+var seen=0,since=document.visibilityState==='visible'?performance.now():null;document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')since=performance.now();else if(since!==null){seen+=performance.now()-since;since=null}});
+function record(){var w=parseFloat(document.getElementById('rec-without').value),r=JSON.parse(JSON.stringify(base));r.findings.forEach(function(f){f.verdict=v[f.id]||null});r.minutes_with_aeris=Math.round((seen+(since!==null?performance.now()-since:0))/6000)/10;
+r.minutes_without_stated=isFinite(w)?w:null;r.usual_way=document.getElementById('rec-way').value.trim().slice(0,200);r.note=document.getElementById('rec-note').value.trim().slice(0,400);return r}
+document.getElementById('rec-show').onclick=function(){var p=document.getElementById('rec-pre');p.textContent=JSON.stringify(record(),null,1);p.style.display=p.style.display==='none'?'block':'none'};
+document.getElementById('rec-save').onclick=function(){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(record(),null,1)],{type:'application/json'}));a.download='aeris-pilot-record.json';a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},2000)};
+window.aerisPilotRecord=record})();
+</script></div>
 <div class="sec"><h2>What this report cannot say</h2>
 <ul><li>Anything about the dose on the ground, coverage or drift. The spray model does not cover this aircraft's speed.</li><li>Whether a flow meter that reads normally was matched by spray from the boom.</li><li>Whether a fault that is on most runs of the job is a fault: the usual flow is learned from the job itself.</li></ul>
 <p class="soft" style="font-size:.86rem">{{ r.log.rows }} rows in the log, {{ r.log.spray_rows }} spraying, in {{ r.runs }} spray runs.</p>
 <div class="row"><a class="btn" href="{{ url_for('job', job_id=job_id) }}">Back to the workspace</a></div></div>
 </div>
 """
+WAIT = """<div class="wrap wait"><div class="spin"></div><h2>Building the review</h2><p class="soft">Usually under a minute. This page asks again by itself every few seconds.</p>
+<p><a href="{{ url_for('report', job_id=job_id, no3d=1) }}">Ask now</a></p></div>"""
+
+UPLOAD = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Aeris · review your own log</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2314181e'/%3E%3Cpath d='M5 23L16 7l11 16' fill='none' stroke='%23ffb224' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M10 19h12' stroke='%23e6eaf0' stroke-width='2.4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="{{ url_for('static', filename='main.css') }}"></head><body>
+<header class="top"><div class="wrap"><a class="logo" href="{{ url_for('home') }}"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 25L16 6l11 19" fill="none" stroke="#ffb224" stroke-width="3" stroke-linejoin="round"/><path d="M10 20h12" stroke="#e6eaf0" stroke-width="2.4"/></svg>AERIS</a>
+<nav><a class="opt" href="{{ url_for('home') }}#pilot">The pilot</a><a class="opt" href="{{ contact }}">Request a pilot</a></nav></div></header>
+<section class="ask"><div class="wrap"><div class="lab">Review your own log</div><h1>Without the 3D replay</h1>
+<p class="lead">For a browser that cannot show 3D graphics. You get the written report: the same findings, the maps as pictures, your verdicts and the pilot record.</p>
+{% if error %}<p class="err" role="alert">{{ error }}</p>{% endif %}
+<form class="form" method="post" action="{{ url_for('run') }}" enctype="multipart/form-data"><input type="hidden" name="plain" value="1">
+<label>The log, as CSV<input type="file" name="log" accept=".csv,text/csv,.txt" required></label>
+<div class="row"><label>Wing span in metres<input name="span" type="number" step="0.1" min="5" max="30" value="15.9"></label><label>Lane spacing in metres (leave empty to read it from the track)<input name="lane_spacing" type="number" step="0.1" min="2" max="60"></label></div>
+<label>Field boundary, optional: a CSV of its corners in order<input type="file" name="boundary" accept=".csv,text/csv"></label>
+<div class="cta"><button class="btn" type="submit">Review this job</button><a class="btn line" href="{{ url_for('report', job_id='sample', no3d=1) }}">See the sample job's report</a></div>
+<p class="fine">CSV · UP TO 6 MB · READ IN MEMORY, NOT KEPT · THE REVIEW STAYS UP TO 30 MINUTES</p></form>
+</div></section>
+<footer><div class="wrap"><p><strong>Aeris</strong> is research software by SaySen. It is a simulation: it measures nothing on the ground and must not be used to decide or to judge a real application.</p><p>Your file is read in memory and not kept. The review made from it stays in memory for up to 30 minutes, or until you delete it. Nothing is written to disk.</p></div></footer>
+</body></html>"""
+
 MAIN = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Aeris · review an aerial spray job from its log</title><meta name="description" content="Aeris reads the log of an aerial spray job and shows what it can and cannot tell you: flow faults, lanes not flown, and coverage as an honest range, replayed in 3D.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2314181e'/%3E%3Cpath d='M5 23L16 7l11 16' fill='none' stroke='%23ffb224' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M10 19h12' stroke='%23e6eaf0' stroke-width='2.4'/%3E%3C/svg%3E">
@@ -484,16 +550,16 @@ def sample():
 
 @app.post('/run')
 def run():
-    now = time.time()
+    now = time.time(); plain = request.form.get('plain') == '1'; back = (lambda why: redirect(url_for('upload', error=why))) if plain else (lambda why: redirect(url_for('job', job_id='sample', error=why)))
     with LOCK:
         for k in [k for k, j in JOBS.items() if now - j['t'] > KEEP_S and not j.get('keep')]: del JOBS[k]
-        if sum(j['state'] == 'running' for j in JOBS.values()) >= MAX_RUNNING: return redirect(url_for('job', job_id='sample', error='The pilot is busy with other reports. Please try again in a minute.'))
+        if sum(j['state'] == 'running' for j in JOBS.values()) >= MAX_RUNNING: return back('The pilot is busy with other reports. Please try again in a minute.')
     is_sample = request.form.get('sample') == '1'; f = request.files.get('log')
-    if is_sample: return redirect(url_for('job', job_id='sample'))
+    if is_sample: return redirect(url_for('report', job_id='sample', no3d=1) if plain else url_for('job', job_id='sample'))
     if f and f.filename:
         try: text = f.read().decode('utf-8-sig')
-        except UnicodeDecodeError: return redirect(url_for('job', job_id='sample', error='The file is not plain text. Save it as CSV (UTF-8).'))
-    else: return redirect(url_for('job', job_id='sample', error='Choose a file, or run the sample job.'))
+        except UnicodeDecodeError: return back('The file is not plain text. Save it as CSV (UTF-8).')
+    else: return back('Choose a file, or run the sample job.')
     num = lambda name: float(request.form[name]) if request.form.get(name, '').strip() else None
     try:
         span = num('span') or 15.9; known = {}
@@ -501,14 +567,14 @@ def run():
             v = num(key)
             if v is not None: pm = abs(num(key + '_pm') or 0.0); known[name] = (v - pm, v + pm)
         lane, wind_from, wind_pm = num('lane_spacing'), num('wind_from'), num('wind_from_pm') or 20.0
-    except ValueError: return redirect(url_for('job', job_id='sample', error='One of the numbers on the form could not be read.'))
+    except ValueError: return back('One of the numbers on the form could not be read.')
     bf = request.files.get('boundary'); btext = None
     if bf and bf.filename:
         try: btext = bf.read().decode('utf-8-sig')
-        except UnicodeDecodeError: return redirect(url_for('job', job_id='sample', error='The boundary file is not plain text. Save it as CSV (UTF-8).'))
+        except UnicodeDecodeError: return back('The boundary file is not plain text. Save it as CSV (UTF-8).')
     job_id = uuid.uuid4().hex; JOBS[job_id] = dict(state='running', t=now, sample=is_sample)
     threading.Thread(target=work, args=(job_id, text, span, lane, known, request.form.get('gaps') == '1', wind_from, wind_pm, btext), daemon=True).start()
-    return redirect(url_for('job', job_id=job_id))
+    return redirect(url_for('report', job_id=job_id, no3d=1) if plain else url_for('job', job_id=job_id))
 
 
 @app.get('/job/<job_id>')
@@ -532,8 +598,28 @@ def data(job_id):
 def report(job_id):
     j = JOBS.get(job_id)
     if j is None: abort(404)
-    if j['state'] != 'done': return redirect(url_for('job', job_id=job_id))
-    return page(REPORT_FLOW if j['result'].get('flow_only') else REPORT, title='report', job_id=job_id, r=j['result'], sample=j['sample'], pct=lambda v: f'{100 * v:.0f} %', plain=engine.PLAIN, no3d=request.args.get('no3d'), contact=CONTACT)
+    no3d = request.args.get('no3d')
+    if j['state'] == 'running':
+        if not no3d: return redirect(url_for('job', job_id=job_id))
+        return page(WAIT, title='building the review', job_id=job_id, refresh=True, contact=CONTACT)                 # no 3D, perhaps no script: the page asks again by itself
+    if j['state'] != 'done':
+        return redirect(url_for('upload', error=j.get('error') or 'Something went wrong while making the report.')) if no3d else redirect(url_for('job', job_id=job_id))
+    r = j['result']
+    return page(REPORT_FLOW if r.get('flow_only') else REPORT, title='report', job_id=job_id, r=r, sample=j['sample'], pct=lambda v: f'{100 * v:.0f} %', plain=engine.PLAIN, no3d=no3d, contact=CONTACT, record=record_base(r, j['sample']))
+
+
+def record_base(r, sample):
+    """what the pilot record holds apart from the operator's own answers; the same layout as the workspace makes (static/workspace.js)"""
+    flow = r.get('flow') or {}
+    findings = [dict(id=f'f{i}', type='flow', run=f['run'], kind=f['kind'], what=f['what'], flown_again=bool(f['flown_again']), verdict=None) for i, f in enumerate(flow.get('listed', []))]
+    findings += [dict(id=f'g{i}', type='lane gap', between_runs=g['between_runs'], what=[f"{g['spacing_m']:.0f} m apart where {g['usual_m']:.0f} m is usual"], verdict=None) for i, g in enumerate(r['replay']['gaps'])]
+    return dict(aeris_pilot_record=1, job=dict(sample=bool(sample), area_ha=round(r['area_ha'], 1), lanes=r['lanes'], spray_runs=r['runs'], recorder_interval_s=r['interval_s'], has_flow=bool(r['has_flow']), flow_only=bool(r.get('flow_only')),
+                                              inputs_recorded=r['inputs'] - r['assumed'], inputs=r['inputs'], flow_findings_not_shown=flow.get('more', 0)), findings=findings)
+
+
+@app.get('/upload')
+def upload():
+    return render_template_string(UPLOAD, error=request.args.get('error'), contact=CONTACT)
 
 
 @app.post('/job/<job_id>/delete')

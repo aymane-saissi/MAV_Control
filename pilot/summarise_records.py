@@ -10,6 +10,7 @@ from pathlib import Path
 import numpy as np
 
 MIN_OPERATORS, MIN_JOBS = 5, 30
+MIN_TIMED, MIN_TIMED_SHARE = 20, 2 / 3              # the time mark is judged only if this many jobs, and this share of all jobs, state both times (chapter 41-R, before any record existed)
 REAL, JUDGED = ('act', 'minor'), ('act', 'minor', 'not_real')
 
 
@@ -26,7 +27,9 @@ def summarise(by_operator):
                                 not_real=sum(1 for _, r in jobs for f in r['findings'] if (f.get('kind') or f['type']) == k and f.get('verdict') == 'not_real')) for k in sorted({(f.get('kind') or f['type']) for _, r in jobs for f in r['findings']})})
     enough = out['operators'] >= MIN_OPERATORS and out['jobs'] >= MIN_JOBS; ok = lambda v, test: bool(v is not None and test(v)) if enough else None
     out['enough_for_a_verdict'] = enough
-    out['marks'] = dict(P1_time=ok(out['time_ratio_median'], lambda v: v <= 0.5), P2_real=ok(out['real_share'], lambda v: v >= 0.70), P3_actionable=ok(out['actionable_per_10_jobs'], lambda v: v >= 3.0),
+    timed = len(ratios) >= MIN_TIMED and len(ratios) >= MIN_TIMED_SHARE * max(len(jobs), 1); out['enough_timings_for_P1'] = bool(timed)
+    out['why_P1_is_not_judged'] = None if timed or not enough else f"{len(ratios)} of {len(jobs)} jobs state both times; at least {MIN_TIMED} and two thirds of the jobs are needed"
+    out['marks'] = dict(P1_time=ok(out['time_ratio_median'], lambda v: v <= 0.5) if timed else None, P2_real=ok(out['real_share'], lambda v: v >= 0.70), P3_actionable=ok(out['actionable_per_10_jobs'], lambda v: v >= 3.0),
                         P4_not_real=ok(out['not_real_share'], lambda v: v <= 0.20), P5_judged=ok(out['judged_share'], lambda v: v >= 0.80))
     return out
 
