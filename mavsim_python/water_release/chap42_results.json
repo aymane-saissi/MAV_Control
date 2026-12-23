@@ -1,0 +1,6486 @@
+{
+ "plan": {
+  "title": "Chapter 42: what a recorder can show: the flow check against recorder interval, phase, jitter, missing rows, noise and the kind of reading",
+  "written": "before any of the code. Known beforehand: chapter 38's benchmark tied every fault to the first spraying reading; for a 2 s swing read once a second that hid the fault completely (0 of 24), while a quarter-cycle later 21 of 24 and at random phase 18 or 19 of 24 were found (chapter 41-R). So mark W1 below is nearly known. Nothing else below has been run.",
+  "why": "A fault can be missed for two different reasons: it is not in the recorded readings at all, or it is there and the check does not list it. Chapter 38 could not tell these apart, and its fixed timing made one case look impossible that is in fact a matter of chance. An operator needs to know, for his recorder, what can be seen at all and how often.",
+  "method": {
+   "truth": "water_release/recorder_bench.py: a made-up job as in chapter 38 (20 lanes, flow rising with a time constant, an overshoot, a fall after shut-off, a gain differing from run to run), but as functions of continuous time. A fault is a function of continuous time too, placed at a random moment and, for swings, a random phase, never tied to a reading.",
+   "recorder": "the truth is then read as a recorder would: every dt seconds (0.1, 0.2, 0.4, 1.0) from a random offset; each reading either the flow at that instant ('sampled') or its mean since the last reading ('averaged'); reading times jittered by 0, 10 or 30 % of dt (standard deviation); rows lost at random, 0, 5 or 20 %; reading noise 0.5, 1.5 or 5 %. The base case is no jitter, no lost rows, 1.5 % noise.",
+   "in_the_record": "for each planted fault the same job is recorded with and without it, with the same reading times and the same noise. The fault is called 'in the record' if the readings of that run differ by more than 5 standard deviations of the noise in all (root of the summed squares). This is what a detector that knew the fault-free readings exactly could see. No real detector knows them; it is an upper bound.",
+   "found": "the run is listed by flow_check_r.check, as chapter 41-R left it.",
+   "faults": {
+    "steady_loss_pct": [
+     5,
+     7.5,
+     10,
+     15,
+     25
+    ],
+    "opens_late_s": [
+     0.25,
+     0.5,
+     1,
+     2
+    ],
+    "shuts_early_s": [
+     0.25,
+     0.5,
+     1,
+     2
+    ],
+    "stop_for_s": [
+     0.25,
+     0.5,
+     1,
+     2
+    ],
+    "half_flow_for_s": [
+     0.5,
+     1,
+     2
+    ],
+    "swing_pct_period_2s": [
+     10,
+     20,
+     40
+    ],
+    "swing_40pct_period_s": [
+     1,
+     4
+    ],
+    "ramp_down_to_pct": [
+     85,
+     70
+    ]
+   },
+   "clear": "steady loss of 10 % or more; opening late or shutting early by 1 s or more; a stop of 1 s or more; half flow for 2 s; a swing of 40 % with a 2 s period; a ramp to 70 %.",
+   "trials": "96 per cell (8 jobs, 12 runs each); every share is given with its 95 % interval. False alarms from 16 jobs of 20 runs per condition, nothing planted."
+  },
+  "pass_marks": {
+   "W1_the_swing_at_one_reading_a_second": "a 40 % swing with a 2 s period, sampled once a second at random phase: found in between 60 and 90 % of trials.",
+   "W2_a_short_stop_sampled": "sampled readings: the share of stops of length d that are in the record is within 8 points of min(1, d / dt), for every d and dt tried.",
+   "W3_a_short_stop_averaged": "averaged readings: every stop of 0.25 s or more is in the record in at least 95 % of trials, at every dt.",
+   "W4_never_more_than_is_there": "in no cell of the base grid is the share found more than 5 points above the share in the record plus the false-alarm rate of that condition.",
+   "W5_little_lost_at_fast_recorders": "at 0.1, 0.2 and 0.4 s, both kinds of reading: of the clear faults that are in the record, at least 90 % are found, in every family.",
+   "W6_false_alarms": "with nothing planted, no more than 5 % of runs are listed in any of the eight base conditions.",
+   "W7_jitter_and_lost_rows": "at 0.4 s and 1.0 s, sampled readings, with jitter of 30 % of the interval, and separately with 5 % of rows lost: false alarms stay at or under 10 %, and the clear faults are found within 10 points of the base case."
+  },
+  "reported_without_a_mark": "every cell with its interval; the three-way split (not in the record; in the record but not listed; listed) by fault and interval; the swing by phase at one reading a second, sampled and averaged; 20 % of rows lost; noise of 0.5 and 5 %; what this says a recorder should do to make faults observable.",
+  "not_done_here": "any change to the check before the results; real recorders, whose way of reading (sampled, averaged, filtered) is not known to me; quantised or rounded readings.",
+  "expectation_recorded_beforehand": "W1 met, about 75 %. W2 met: it is geometry; the risk is the 5-sigma line clipping stops of 0.25 s when only one reading falls in them, which it should not at 1.5 % noise. W3 met. W4 met. W5 not met for swings (the unsteadiness line needs 4 times the usual spread and 6 %; a 40 % swing passes it, so perhaps met after all) and doubtful for shutting early by 1 s; steady losses of 10 % met. W6 met. W7 not met at 1.0 s with rows lost: two rows lost in a row leave a gap over 2 s, which splits a run in two. Averaged readings should make swings with a 2 s period at one reading a second much weaker (the mean over a second of such a swing is at most 64 % of its size, and it still alternates in sign) but not invisible; and a 1 s period swing averaged over a second vanishes completely."
+ },
+ "base_grid": {
+  "0.1|sampled": {
+   "interval_s": 0.1,
+   "reading": "sampled",
+   "jitter": 0.0,
+   "missing": 0.0,
+   "noise": 0.015,
+   "false_alarms": {
+    "listed": 0,
+    "runs": 320,
+    "share": 0.0,
+    "interval": [
+     0.0,
+     0.011862589611711404
+    ]
+   },
+   "faults": {
+    "steady_loss_pct=5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.5208333333333334,
+     "found_of_those_in_the_record": 0.5208333333333334,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.42203591721406514,
+      0.618027543307401
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.4791666666666667,
+     "listed": 0.5208333333333334
+    },
+    "steady_loss_pct=7.5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "steady_loss_pct=10": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "steady_loss_pct=15": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "steady_loss_pct=25": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "opens_late_s=0.25": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.010416666666666666,
+     "found_of_those_in_the_record": 0.010416666666666666,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.001841122818436635,
+      0.056667554927112326
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.9895833333333334,
+     "listed": 0.010416666666666666
+    },
+    "opens_late_s=0.5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.4479166666666667,
+     "found_of_those_in_the_record": 0.4479166666666667,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.35235593933641585,
+      0.5474854093599193
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.5520833333333334,
+     "listed": 0.4479166666666667
+    },
+    "opens_late_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "opens_late_s=2": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "shuts_early_s=0.25": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.010416666666666666,
+     "found_of_those_in_the_record": 0.010416666666666666,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.001841122818436635,
+      0.056667554927112326
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.9895833333333334,
+     "listed": 0.010416666666666666
+    },
+    "shuts_early_s=0.5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.1875,
+     "found_of_those_in_the_record": 0.1875,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.12202372252361303,
+      0.2770243696543969
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.8125,
+     "listed": 0.1875
+    },
+    "shuts_early_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.9791666666666666,
+     "found_of_those_in_the_record": 0.9791666666666666,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9271914417038554,
+      0.9942681502898627
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.020833333333333332,
+     "listed": 0.9791666666666666
+    },
+    "shuts_early_s=2": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "stop_for_s=0.25": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "stop_for_s=0.5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "stop_for_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "stop_for_s=2": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "half_flow_for_s=0.5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "half_flow_for_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "half_flow_for_s=2": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "swing_pct_period_2s=10": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "swing_pct_period_2s=20": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "swing_pct_period_2s=40": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "swing_40pct_period_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "swing_40pct_period_s=4": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "ramp_down_to_pct=85": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "ramp_down_to_pct=70": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    }
+   }
+  },
+  "0.1|averaged": {
+   "interval_s": 0.1,
+   "reading": "averaged",
+   "jitter": 0.0,
+   "missing": 0.0,
+   "noise": 0.015,
+   "false_alarms": {
+    "listed": 0,
+    "runs": 320,
+    "share": 0.0,
+    "interval": [
+     0.0,
+     0.011862589611711404
+    ]
+   },
+   "faults": {
+    "steady_loss_pct=5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.5208333333333334,
+     "found_of_those_in_the_record": 0.5208333333333334,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.42203591721406514,
+      0.618027543307401
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.4791666666666667,
+     "listed": 0.5208333333333334
+    },
+    "steady_loss_pct=7.5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "steady_loss_pct=10": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "steady_loss_pct=15": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "steady_loss_pct=25": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "opens_late_s=0.25": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.020833333333333332,
+     "found_of_those_in_the_record": 0.020833333333333332,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.005731849710137293,
+      0.07280855829614466
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.9791666666666666,
+     "listed": 0.020833333333333332
+    },
+    "opens_late_s=0.5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.4895833333333333,
+     "found_of_those_in_the_record": 0.4895833333333333,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.39192689394846364,
+      0.5880413757908035
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.5104166666666666,
+     "listed": 0.4895833333333333
+    },
+    "opens_late_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "opens_late_s=2": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "shuts_early_s=0.25": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.020833333333333332,
+     "found_of_those_in_the_record": 0.020833333333333332,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.005731849710137293,
+      0.07280855829614466
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.9791666666666666,
+     "listed": 0.020833333333333332
+    },
+    "shuts_early_s=0.5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.1875,
+     "found_of_those_in_the_record": 0.1875,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.12202372252361303,
+      0.2770243696543969
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.8125,
+     "listed": 0.1875
+    },
+    "shuts_early_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.90625,
+     "found_of_those_in_the_record": 0.90625,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.8313450206379773,
+      0.9498924595306097
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.09375,
+     "listed": 0.90625
+    },
+    "shuts_early_s=2": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "stop_for_s=0.25": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "stop_for_s=0.5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "stop_for_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "stop_for_s=2": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "half_flow_for_s=0.5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "half_flow_for_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "half_flow_for_s=2": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "swing_pct_period_2s=10": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "swing_pct_period_2s=20": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "swing_pct_period_2s=40": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "swing_40pct_period_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "swing_40pct_period_s=4": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "ramp_down_to_pct=85": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "ramp_down_to_pct=70": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    }
+   }
+  },
+  "0.2|sampled": {
+   "interval_s": 0.2,
+   "reading": "sampled",
+   "jitter": 0.0,
+   "missing": 0.0,
+   "noise": 0.015,
+   "false_alarms": {
+    "listed": 0,
+    "runs": 320,
+    "share": 0.0,
+    "interval": [
+     0.0,
+     0.011862589611711404
+    ]
+   },
+   "faults": {
+    "steady_loss_pct=5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.4375,
+     "found_of_those_in_the_record": 0.4375,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.34256663889153366,
+      0.5372429795440685
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.5625,
+     "listed": 0.4375
+    },
+    "steady_loss_pct=7.5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.9791666666666666,
+     "found_of_those_in_the_record": 0.9791666666666666,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9271914417038554,
+      0.9942681502898627
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.020833333333333332,
+     "listed": 0.9791666666666666
+    },
+    "steady_loss_pct=10": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "steady_loss_pct=15": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "steady_loss_pct=25": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "opens_late_s=0.25": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.0,
+     "found_of_those_in_the_record": 0.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.0,
+      0.03847694748481595
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 1.0,
+     "listed": 0.0
+    },
+    "opens_late_s=0.5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.3645833333333333,
+     "found_of_those_in_the_record": 0.3645833333333333,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.2752379092607812,
+      0.46434959734968984
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.6354166666666666,
+     "listed": 0.3645833333333333
+    },
+    "opens_late_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "opens_late_s=2": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "shuts_early_s=0.25": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.010416666666666666,
+     "found_of_those_in_the_record": 0.010416666666666666,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.001841122818436635,
+      0.056667554927112326
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.9895833333333334,
+     "listed": 0.010416666666666666
+    },
+    "shuts_early_s=0.5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.1875,
+     "found_of_those_in_the_record": 0.1875,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.12202372252361303,
+      0.2770243696543969
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.8125,
+     "listed": 0.1875
+    },
+    "shuts_early_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.9479166666666666,
+     "found_of_those_in_the_record": 0.9479166666666666,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.8838136706327892,
+      0.97755073057873
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.052083333333333336,
+     "listed": 0.9479166666666666
+    },
+    "shuts_early_s=2": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "stop_for_s=0.25": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "stop_for_s=0.5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "stop_for_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "stop_for_s=2": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "half_flow_for_s=0.5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "half_flow_for_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "half_flow_for_s=2": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "swing_pct_period_2s=10": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "swing_pct_period_2s=20": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "swing_pct_period_2s=40": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "swing_40pct_period_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "swing_40pct_period_s=4": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "ramp_down_to_pct=85": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.9791666666666666,
+     "found_of_those_in_the_record": 0.9791666666666666,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9271914417038554,
+      0.9942681502898627
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.020833333333333332,
+     "listed": 0.9791666666666666
+    },
+    "ramp_down_to_pct=70": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    }
+   }
+  },
+  "0.2|averaged": {
+   "interval_s": 0.2,
+   "reading": "averaged",
+   "jitter": 0.0,
+   "missing": 0.0,
+   "noise": 0.015,
+   "false_alarms": {
+    "listed": 0,
+    "runs": 320,
+    "share": 0.0,
+    "interval": [
+     0.0,
+     0.011862589611711404
+    ]
+   },
+   "faults": {
+    "steady_loss_pct=5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.4375,
+     "found_of_those_in_the_record": 0.4375,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.34256663889153366,
+      0.5372429795440685
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.5625,
+     "listed": 0.4375
+    },
+    "steady_loss_pct=7.5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.9791666666666666,
+     "found_of_those_in_the_record": 0.9791666666666666,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9271914417038554,
+      0.9942681502898627
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.020833333333333332,
+     "listed": 0.9791666666666666
+    },
+    "steady_loss_pct=10": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "steady_loss_pct=15": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "steady_loss_pct=25": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "opens_late_s=0.25": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.010416666666666666,
+     "found_of_those_in_the_record": 0.010416666666666666,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.001841122818436635,
+      0.056667554927112326
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.9895833333333334,
+     "listed": 0.010416666666666666
+    },
+    "opens_late_s=0.5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.3958333333333333,
+     "found_of_those_in_the_record": 0.3958333333333333,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.3038319769764796,
+      0.49585072041619044
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.6041666666666666,
+     "listed": 0.3958333333333333
+    },
+    "opens_late_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "opens_late_s=2": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "shuts_early_s=0.25": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.010416666666666666,
+     "found_of_those_in_the_record": 0.010416666666666666,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.001841122818436635,
+      0.056667554927112326
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.9895833333333334,
+     "listed": 0.010416666666666666
+    },
+    "shuts_early_s=0.5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.17708333333333334,
+     "found_of_those_in_the_record": 0.17708333333333334,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.11360414067940665,
+      0.26541222123787034
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.8229166666666666,
+     "listed": 0.17708333333333334
+    },
+    "shuts_early_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.7395833333333334,
+     "found_of_those_in_the_record": 0.7395833333333334,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.6437875744340357,
+      0.8169422215628234
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.2604166666666667,
+     "listed": 0.7395833333333334
+    },
+    "shuts_early_s=2": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "stop_for_s=0.25": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "stop_for_s=0.5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "stop_for_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "stop_for_s=2": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "half_flow_for_s=0.5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "half_flow_for_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "half_flow_for_s=2": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "swing_pct_period_2s=10": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "swing_pct_period_2s=20": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "swing_pct_period_2s=40": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "swing_40pct_period_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "swing_40pct_period_s=4": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "ramp_down_to_pct=85": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.9791666666666666,
+     "found_of_those_in_the_record": 0.9791666666666666,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9271914417038554,
+      0.9942681502898627
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.020833333333333332,
+     "listed": 0.9791666666666666
+    },
+    "ramp_down_to_pct=70": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    }
+   }
+  },
+  "0.4|sampled": {
+   "interval_s": 0.4,
+   "reading": "sampled",
+   "jitter": 0.0,
+   "missing": 0.0,
+   "noise": 0.015,
+   "false_alarms": {
+    "listed": 3,
+    "runs": 320,
+    "share": 0.009375,
+    "interval": [
+     0.003193310923661572,
+     0.02719685513283024
+    ]
+   },
+   "faults": {
+    "steady_loss_pct=5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.3958333333333333,
+     "found_of_those_in_the_record": 0.3958333333333333,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.3038319769764796,
+      0.49585072041619044
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.6041666666666666,
+     "listed": 0.3958333333333333
+    },
+    "steady_loss_pct=7.5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.9583333333333334,
+     "found_of_those_in_the_record": 0.9583333333333334,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.8977165749246647,
+      0.9836795565475875
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.041666666666666664,
+     "listed": 0.9583333333333334
+    },
+    "steady_loss_pct=10": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "steady_loss_pct=15": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "steady_loss_pct=25": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "opens_late_s=0.25": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.020833333333333332,
+     "found_of_those_in_the_record": 0.020833333333333332,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.005731849710137293,
+      0.07280855829614466
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.9791666666666666,
+     "listed": 0.020833333333333332
+    },
+    "opens_late_s=0.5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.4479166666666667,
+     "found_of_those_in_the_record": 0.4479166666666667,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.35235593933641585,
+      0.5474854093599193
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.5520833333333334,
+     "listed": 0.4479166666666667
+    },
+    "opens_late_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "opens_late_s=2": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "shuts_early_s=0.25": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.020833333333333332,
+     "found_of_those_in_the_record": 0.020833333333333332,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.005731849710137293,
+      0.07280855829614466
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.9791666666666666,
+     "listed": 0.020833333333333332
+    },
+    "shuts_early_s=0.5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.20833333333333334,
+     "found_of_those_in_the_record": 0.20833333333333334,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.13910723657424498,
+      0.30000431612523104
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.7916666666666666,
+     "listed": 0.20833333333333334
+    },
+    "shuts_early_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.6875,
+     "found_of_those_in_the_record": 0.6875,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.5890793244654506,
+      0.7714918202277434
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.3125,
+     "listed": 0.6875
+    },
+    "shuts_early_s=2": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "stop_for_s=0.25": {
+     "trials": 96,
+     "in_the_record": 0.5729166666666666,
+     "found": 0.5729166666666666,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.47304132562163337,
+      0.6671807862034976
+     ],
+     "found_interval": [
+      0.47304132562163337,
+      0.6671807862034976
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.42708333333333337,
+     "in_the_record_not_listed": 0.0,
+     "listed": 0.5729166666666666
+    },
+    "stop_for_s=0.5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "stop_for_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "stop_for_s=2": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "half_flow_for_s=0.5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "half_flow_for_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "half_flow_for_s=2": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "swing_pct_period_2s=10": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "swing_pct_period_2s=20": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "swing_pct_period_2s=40": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "swing_40pct_period_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "swing_40pct_period_s=4": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "ramp_down_to_pct=85": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.9791666666666666,
+     "found_of_those_in_the_record": 0.9791666666666666,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9271914417038554,
+      0.9942681502898627
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.020833333333333332,
+     "listed": 0.9791666666666666
+    },
+    "ramp_down_to_pct=70": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    }
+   }
+  },
+  "0.4|averaged": {
+   "interval_s": 0.4,
+   "reading": "averaged",
+   "jitter": 0.0,
+   "missing": 0.0,
+   "noise": 0.015,
+   "false_alarms": {
+    "listed": 1,
+    "runs": 320,
+    "share": 0.003125,
+    "interval": [
+     0.0005518381933127849,
+     0.017486610233325425
+    ]
+   },
+   "faults": {
+    "steady_loss_pct=5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.4375,
+     "found_of_those_in_the_record": 0.4375,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.34256663889153366,
+      0.5372429795440685
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.5625,
+     "listed": 0.4375
+    },
+    "steady_loss_pct=7.5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.9583333333333334,
+     "found_of_those_in_the_record": 0.9583333333333334,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.8977165749246647,
+      0.9836795565475875
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.041666666666666664,
+     "listed": 0.9583333333333334
+    },
+    "steady_loss_pct=10": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "steady_loss_pct=15": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "steady_loss_pct=25": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "opens_late_s=0.25": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.010416666666666666,
+     "found_of_those_in_the_record": 0.010416666666666666,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.001841122818436635,
+      0.056667554927112326
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.9895833333333334,
+     "listed": 0.010416666666666666
+    },
+    "opens_late_s=0.5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.4895833333333333,
+     "found_of_those_in_the_record": 0.4895833333333333,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.39192689394846364,
+      0.5880413757908035
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.5104166666666666,
+     "listed": 0.4895833333333333
+    },
+    "opens_late_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "opens_late_s=2": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "shuts_early_s=0.25": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.03125,
+     "found_of_those_in_the_record": 0.03125,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.010683876777878007,
+      0.08788826148913696
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.96875,
+     "listed": 0.03125
+    },
+    "shuts_early_s=0.5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.21875,
+     "found_of_those_in_the_record": 0.21875,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.14776236248775232,
+      0.3113809204724567
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.78125,
+     "listed": 0.21875
+    },
+    "shuts_early_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.6458333333333334,
+     "found_of_those_in_the_record": 0.6458333333333334,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.546241158747365,
+      0.734203064902897
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.3541666666666667,
+     "listed": 0.6458333333333334
+    },
+    "shuts_early_s=2": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "stop_for_s=0.25": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.9791666666666666,
+     "found_of_those_in_the_record": 0.9791666666666666,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9271914417038554,
+      0.9942681502898627
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.020833333333333332,
+     "listed": 0.9791666666666666
+    },
+    "stop_for_s=0.5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "stop_for_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "stop_for_s=2": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "half_flow_for_s=0.5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.96875,
+     "found_of_those_in_the_record": 0.96875,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9121117385108631,
+      0.989316123222122
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.03125,
+     "listed": 0.96875
+    },
+    "half_flow_for_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "half_flow_for_s=2": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "swing_pct_period_2s=10": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.9791666666666666,
+     "found_of_those_in_the_record": 0.9791666666666666,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9271914417038554,
+      0.9942681502898627
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.020833333333333332,
+     "listed": 0.9791666666666666
+    },
+    "swing_pct_period_2s=20": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "swing_pct_period_2s=40": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "swing_40pct_period_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "swing_40pct_period_s=4": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "ramp_down_to_pct=85": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.96875,
+     "found_of_those_in_the_record": 0.96875,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9121117385108631,
+      0.989316123222122
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.03125,
+     "listed": 0.96875
+    },
+    "ramp_down_to_pct=70": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    }
+   }
+  },
+  "1|sampled": {
+   "interval_s": 1.0,
+   "reading": "sampled",
+   "jitter": 0.0,
+   "missing": 0.0,
+   "noise": 0.015,
+   "false_alarms": {
+    "listed": 10,
+    "runs": 320,
+    "share": 0.03125,
+    "interval": [
+     0.01706112018140517,
+     0.056560057579574274
+    ]
+   },
+   "faults": {
+    "steady_loss_pct=5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.3020833333333333,
+     "found_of_those_in_the_record": 0.3020833333333333,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.2193102457465474,
+      0.40008687929952563
+     ],
+     "listed_without_the_fault": 0.041666666666666664,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.6979166666666666,
+     "listed": 0.3020833333333333
+    },
+    "steady_loss_pct=7.5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.6354166666666666,
+     "found_of_those_in_the_record": 0.6354166666666666,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.5356504026503102,
+      0.7247620907392187
+     ],
+     "listed_without_the_fault": 0.03125,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.3645833333333333,
+     "listed": 0.6354166666666666
+    },
+    "steady_loss_pct=10": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.8020833333333334,
+     "found_of_those_in_the_record": 0.8020833333333334,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.7114464935801418,
+      0.8694736839811154
+     ],
+     "listed_without_the_fault": 0.03125,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.19791666666666666,
+     "listed": 0.8020833333333334
+    },
+    "steady_loss_pct=15": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.8958333333333334,
+     "found_of_those_in_the_record": 0.8958333333333334,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.8187766618632338,
+      0.9424290880446203
+     ],
+     "listed_without_the_fault": 0.052083333333333336,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.10416666666666667,
+     "listed": 0.8958333333333334
+    },
+    "steady_loss_pct=25": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.010416666666666666,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "opens_late_s=0.25": {
+     "trials": 96,
+     "in_the_record": 0.9375,
+     "found": 0.0625,
+     "found_of_those_in_the_record": 0.06666666666666667,
+     "in_the_record_interval": [
+      0.8702889506383905,
+      0.9710437203123955
+     ],
+     "found_interval": [
+      0.028956279687604516,
+      0.12971104936160943
+     ],
+     "listed_without_the_fault": 0.052083333333333336,
+     "not_in_the_record": 0.0625,
+     "in_the_record_not_listed": 0.875,
+     "listed": 0.0625
+    },
+    "opens_late_s=0.5": {
+     "trials": 96,
+     "in_the_record": 0.9895833333333334,
+     "found": 0.07291666666666667,
+     "found_of_those_in_the_record": 0.07368421052631578,
+     "in_the_record_interval": [
+      0.9433324450728878,
+      0.9981588771815634
+     ],
+     "found_interval": [
+      0.0357671262379895,
+      0.14293193307195748
+     ],
+     "listed_without_the_fault": 0.020833333333333332,
+     "not_in_the_record": 0.01041666666666663,
+     "in_the_record_not_listed": 0.9166666666666666,
+     "listed": 0.07291666666666667
+    },
+    "opens_late_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.5,
+     "found_of_those_in_the_record": 0.5,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.40192229167030874,
+      0.5980777083296912
+     ],
+     "listed_without_the_fault": 0.03125,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.5,
+     "listed": 0.5
+    },
+    "opens_late_s=2": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.041666666666666664,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "shuts_early_s=0.25": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.010416666666666666,
+     "found_of_those_in_the_record": 0.010416666666666666,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.001841122818436635,
+      0.056667554927112326
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.9895833333333334,
+     "listed": 0.010416666666666666
+    },
+    "shuts_early_s=0.5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.13541666666666666,
+     "found_of_those_in_the_record": 0.13541666666666666,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.08087629796762788,
+      0.21801314290671706
+     ],
+     "listed_without_the_fault": 0.020833333333333332,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.8645833333333334,
+     "listed": 0.13541666666666666
+    },
+    "shuts_early_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.3541666666666667,
+     "found_of_those_in_the_record": 0.3541666666666667,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.265796935097103,
+      0.4537588412526351
+     ],
+     "listed_without_the_fault": 0.03125,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.6458333333333334,
+     "listed": 0.3541666666666667
+    },
+    "shuts_early_s=2": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.96875,
+     "found_of_those_in_the_record": 0.96875,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9121117385108631,
+      0.989316123222122
+     ],
+     "listed_without_the_fault": 0.041666666666666664,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.03125,
+     "listed": 0.96875
+    },
+    "stop_for_s=0.25": {
+     "trials": 96,
+     "in_the_record": 0.2604166666666667,
+     "found": 0.28125,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.18305777843717663,
+      0.35621242556596444
+     ],
+     "found_interval": [
+      0.2010728263750154,
+      0.3782608381495917
+     ],
+     "listed_without_the_fault": 0.020833333333333332,
+     "not_in_the_record": 0.7395833333333333,
+     "in_the_record_not_listed": 0.0,
+     "listed": 0.28125
+    },
+    "stop_for_s=0.5": {
+     "trials": 96,
+     "in_the_record": 0.6354166666666666,
+     "found": 0.6458333333333334,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.5356504026503102,
+      0.7247620907392187
+     ],
+     "found_interval": [
+      0.546241158747365,
+      0.734203064902897
+     ],
+     "listed_without_the_fault": 0.020833333333333332,
+     "not_in_the_record": 0.36458333333333337,
+     "in_the_record_not_listed": 0.0,
+     "listed": 0.6458333333333334
+    },
+    "stop_for_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.020833333333333332,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "stop_for_s=2": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.03125,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "half_flow_for_s=0.5": {
+     "trials": 96,
+     "in_the_record": 0.4270833333333333,
+     "found": 0.4583333333333333,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.33281921379650237,
+      0.5269586743783666
+     ],
+     "found_interval": [
+      0.36218682395415014,
+      0.5576862550029179
+     ],
+     "listed_without_the_fault": 0.03125,
+     "not_in_the_record": 0.5729166666666667,
+     "in_the_record_not_listed": 0.0,
+     "listed": 0.4583333333333333
+    },
+    "half_flow_for_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "half_flow_for_s=2": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.041666666666666664,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "swing_pct_period_2s=10": {
+     "trials": 96,
+     "in_the_record": 0.9166666666666666,
+     "found": 0.5625,
+     "found_of_those_in_the_record": 0.6136363636363636,
+     "in_the_record_interval": [
+      0.8440993218899774,
+      0.9571698885393426
+     ],
+     "found_interval": [
+      0.46275702045593164,
+      0.6574333611084665
+     ],
+     "listed_without_the_fault": 0.010416666666666666,
+     "not_in_the_record": 0.08333333333333337,
+     "in_the_record_not_listed": 0.3541666666666667,
+     "listed": 0.5625
+    },
+    "swing_pct_period_2s=20": {
+     "trials": 96,
+     "in_the_record": 0.96875,
+     "found": 0.7708333333333334,
+     "found_of_those_in_the_record": 0.7849462365591398,
+     "in_the_record_interval": [
+      0.9121117385108631,
+      0.989316123222122
+     ],
+     "found_interval": [
+      0.6773130351588962,
+      0.843511951620162
+     ],
+     "listed_without_the_fault": 0.020833333333333332,
+     "not_in_the_record": 0.03125,
+     "in_the_record_not_listed": 0.20833333333333334,
+     "listed": 0.7708333333333334
+    },
+    "swing_pct_period_2s=40": {
+     "trials": 96,
+     "in_the_record": 0.96875,
+     "found": 0.84375,
+     "found_of_those_in_the_record": 0.8709677419354839,
+     "in_the_record_interval": [
+      0.9121117385108631,
+      0.989316123222122
+     ],
+     "found_interval": [
+      0.7580833433259717,
+      0.9029637552782173
+     ],
+     "listed_without_the_fault": 0.020833333333333332,
+     "not_in_the_record": 0.03125,
+     "in_the_record_not_listed": 0.125,
+     "listed": 0.84375
+    },
+    "swing_40pct_period_s=1": {
+     "trials": 96,
+     "in_the_record": 0.96875,
+     "found": 0.9270833333333334,
+     "found_of_those_in_the_record": 0.946236559139785,
+     "in_the_record_interval": [
+      0.9121117385108631,
+      0.989316123222122
+     ],
+     "found_interval": [
+      0.8570680669280426,
+      0.9642328737620105
+     ],
+     "listed_without_the_fault": 0.03125,
+     "not_in_the_record": 0.03125,
+     "in_the_record_not_listed": 0.052083333333333336,
+     "listed": 0.9270833333333334
+    },
+    "swing_40pct_period_s=4": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.020833333333333332,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "ramp_down_to_pct=85": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.59375,
+     "found_of_those_in_the_record": 0.59375,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.4937370157726515,
+      0.6865485565739455
+     ],
+     "listed_without_the_fault": 0.052083333333333336,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.40625,
+     "listed": 0.59375
+    },
+    "ramp_down_to_pct=70": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.010416666666666666,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    }
+   }
+  },
+  "1|averaged": {
+   "interval_s": 1.0,
+   "reading": "averaged",
+   "jitter": 0.0,
+   "missing": 0.0,
+   "noise": 0.015,
+   "false_alarms": {
+    "listed": 1,
+    "runs": 320,
+    "share": 0.003125,
+    "interval": [
+     0.0005518381933127849,
+     0.017486610233325425
+    ]
+   },
+   "faults": {
+    "steady_loss_pct=5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.2708333333333333,
+     "found_of_those_in_the_record": 0.2708333333333333,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.192036585940851,
+      0.367265348323023
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.7291666666666666,
+     "listed": 0.2708333333333333
+    },
+    "steady_loss_pct=7.5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.6354166666666666,
+     "found_of_those_in_the_record": 0.6354166666666666,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.5356504026503102,
+      0.7247620907392187
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.3645833333333333,
+     "listed": 0.6354166666666666
+    },
+    "steady_loss_pct=10": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.8125,
+     "found_of_those_in_the_record": 0.8125,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.7229756303456031,
+      0.877976277476387
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.1875,
+     "listed": 0.8125
+    },
+    "steady_loss_pct=15": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.90625,
+     "found_of_those_in_the_record": 0.90625,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.8313450206379773,
+      0.9498924595306097
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.09375,
+     "listed": 0.90625
+    },
+    "steady_loss_pct=25": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "opens_late_s=0.25": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.020833333333333332,
+     "found_of_those_in_the_record": 0.020833333333333332,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.005731849710137293,
+      0.07280855829614466
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.9791666666666666,
+     "listed": 0.020833333333333332
+    },
+    "opens_late_s=0.5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.11458333333333333,
+     "found_of_those_in_the_record": 0.11458333333333333,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.06519804888543013,
+      0.19362793146744883
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.8854166666666666,
+     "listed": 0.11458333333333333
+    },
+    "opens_late_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.625,
+     "found_of_those_in_the_record": 0.625,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.5251053301827543,
+      0.7152754329460417
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.375,
+     "listed": 0.625
+    },
+    "opens_late_s=2": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "shuts_early_s=0.25": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.041666666666666664,
+     "found_of_those_in_the_record": 0.041666666666666664,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.0163204434524125,
+      0.10228342507533544
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.9583333333333334,
+     "listed": 0.041666666666666664
+    },
+    "shuts_early_s=0.5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.19791666666666666,
+     "found_of_those_in_the_record": 0.19791666666666666,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.1305263160188847,
+      0.2885535064198583
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.8020833333333334,
+     "listed": 0.19791666666666666
+    },
+    "shuts_early_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.5,
+     "found_of_those_in_the_record": 0.5,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.40192229167030874,
+      0.5980777083296912
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.5,
+     "listed": 0.5
+    },
+    "shuts_early_s=2": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.9895833333333334,
+     "found_of_those_in_the_record": 0.9895833333333334,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9433324450728878,
+      0.9981588771815634
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.010416666666666666,
+     "listed": 0.9895833333333334
+    },
+    "stop_for_s=0.25": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.625,
+     "found_of_those_in_the_record": 0.625,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.5251053301827543,
+      0.7152754329460417
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.375,
+     "listed": 0.625
+    },
+    "stop_for_s=0.5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "stop_for_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "stop_for_s=2": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "half_flow_for_s=0.5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.5,
+     "found_of_those_in_the_record": 0.5,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.40192229167030874,
+      0.5980777083296912
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.5,
+     "listed": 0.5
+    },
+    "half_flow_for_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "half_flow_for_s=2": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "swing_pct_period_2s=10": {
+     "trials": 96,
+     "in_the_record": 0.96875,
+     "found": 0.19791666666666666,
+     "found_of_those_in_the_record": 0.20430107526881722,
+     "in_the_record_interval": [
+      0.9121117385108631,
+      0.989316123222122
+     ],
+     "found_interval": [
+      0.1305263160188847,
+      0.2885535064198583
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.03125,
+     "in_the_record_not_listed": 0.7708333333333334,
+     "listed": 0.19791666666666666
+    },
+    "swing_pct_period_2s=20": {
+     "trials": 96,
+     "in_the_record": 0.9895833333333334,
+     "found": 0.6770833333333334,
+     "found_of_those_in_the_record": 0.6842105263157895,
+     "in_the_record_interval": [
+      0.9433324450728878,
+      0.9981588771815634
+     ],
+     "found_interval": [
+      0.5782964352989827,
+      0.7622429791334785
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.01041666666666663,
+     "in_the_record_not_listed": 0.3125,
+     "listed": 0.6770833333333334
+    },
+    "swing_pct_period_2s=40": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.71875,
+     "found_of_those_in_the_record": 0.71875,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.6217391618504083,
+      0.7989271736249847
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.28125,
+     "listed": 0.71875
+    },
+    "swing_40pct_period_s=1": {
+     "trials": 96,
+     "in_the_record": 0.90625,
+     "found": 0.0,
+     "found_of_those_in_the_record": 0.0,
+     "in_the_record_interval": [
+      0.8313450206379773,
+      0.9498924595306097
+     ],
+     "found_interval": [
+      0.0,
+      0.03847694748481595
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.09375,
+     "in_the_record_not_listed": 0.90625,
+     "listed": 0.0
+    },
+    "swing_40pct_period_s=4": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.9791666666666666,
+     "found_of_those_in_the_record": 0.9791666666666666,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9271914417038554,
+      0.9942681502898627
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.020833333333333332,
+     "listed": 0.9791666666666666
+    },
+    "ramp_down_to_pct=85": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.5416666666666666,
+     "found_of_those_in_the_record": 0.5416666666666666,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.4423137449970821,
+      0.6378131760458498
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.4583333333333333,
+     "listed": 0.5416666666666666
+    },
+    "ramp_down_to_pct=70": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.9791666666666666,
+     "found_of_those_in_the_record": 0.9791666666666666,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9271914417038554,
+      0.9942681502898627
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.020833333333333332,
+     "listed": 0.9791666666666666
+    }
+   }
+  }
+ },
+ "sweeps": [
+  {
+   "interval_s": 0.4,
+   "reading": "sampled",
+   "jitter": 0.1,
+   "missing": 0.0,
+   "noise": 0.015,
+   "false_alarms": {
+    "listed": 1,
+    "runs": 320,
+    "share": 0.003125,
+    "interval": [
+     0.0005518381933127849,
+     0.017486610233325425
+    ]
+   },
+   "faults": {
+    "steady_loss_pct=10": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "opens_late_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "shuts_early_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.6875,
+     "found_of_those_in_the_record": 0.6875,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.5890793244654506,
+      0.7714918202277434
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.3125,
+     "listed": 0.6875
+    },
+    "stop_for_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "half_flow_for_s=2": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "swing_pct_period_2s=40": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "ramp_down_to_pct=70": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    }
+   },
+   "changed": "jitter",
+   "to": 0.1
+  },
+  {
+   "interval_s": 0.4,
+   "reading": "sampled",
+   "jitter": 0.3,
+   "missing": 0.0,
+   "noise": 0.015,
+   "false_alarms": {
+    "listed": 6,
+    "runs": 320,
+    "share": 0.01875,
+    "interval": [
+     0.008620805569639546,
+     0.04029693693163267
+    ]
+   },
+   "faults": {
+    "steady_loss_pct=10": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.9895833333333334,
+     "found_of_those_in_the_record": 0.9895833333333334,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9433324450728878,
+      0.9981588771815634
+     ],
+     "listed_without_the_fault": 0.03125,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.010416666666666666,
+     "listed": 0.9895833333333334
+    },
+    "opens_late_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.03125,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "shuts_early_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.6770833333333334,
+     "found_of_those_in_the_record": 0.6770833333333334,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.5782964352989827,
+      0.7622429791334785
+     ],
+     "listed_without_the_fault": 0.03125,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.3229166666666667,
+     "listed": 0.6770833333333334
+    },
+    "stop_for_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.03125,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "half_flow_for_s=2": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.041666666666666664,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "swing_pct_period_2s=40": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.020833333333333332,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "ramp_down_to_pct=70": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.020833333333333332,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    }
+   },
+   "changed": "jitter",
+   "to": 0.3
+  },
+  {
+   "interval_s": 0.4,
+   "reading": "sampled",
+   "jitter": 0.0,
+   "missing": 0.05,
+   "noise": 0.015,
+   "false_alarms": {
+    "listed": 4,
+    "runs": 320,
+    "share": 0.0125,
+    "interval": [
+     0.004871372962806259,
+     0.031694651908612356
+    ]
+   },
+   "faults": {
+    "steady_loss_pct=10": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "opens_late_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.010416666666666666,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "shuts_early_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.65625,
+     "found_of_those_in_the_record": 0.65625,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.5568784424044507,
+      0.7435975115065444
+     ],
+     "listed_without_the_fault": 0.010416666666666666,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.34375,
+     "listed": 0.65625
+    },
+    "stop_for_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.010416666666666666,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "half_flow_for_s=2": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.010416666666666666,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "swing_pct_period_2s=40": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "ramp_down_to_pct=70": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    }
+   },
+   "changed": "missing",
+   "to": 0.05
+  },
+  {
+   "interval_s": 0.4,
+   "reading": "sampled",
+   "jitter": 0.0,
+   "missing": 0.2,
+   "noise": 0.015,
+   "false_alarms": {
+    "listed": 17,
+    "runs": 320,
+    "share": 0.053125,
+    "interval": [
+     0.033429648993329536,
+     0.08342254047213753
+    ]
+   },
+   "faults": {
+    "steady_loss_pct=10": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.9791666666666666,
+     "found_of_those_in_the_record": 0.9791666666666666,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9271914417038554,
+      0.9942681502898627
+     ],
+     "listed_without_the_fault": 0.10416666666666667,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.020833333333333332,
+     "listed": 0.9791666666666666
+    },
+    "opens_late_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.90625,
+     "found_of_those_in_the_record": 0.90625,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.8313450206379773,
+      0.9498924595306097
+     ],
+     "listed_without_the_fault": 0.11458333333333333,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.09375,
+     "listed": 0.90625
+    },
+    "shuts_early_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.6041666666666666,
+     "found_of_those_in_the_record": 0.6041666666666666,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.5041492795838095,
+      0.6961680230235204
+     ],
+     "listed_without_the_fault": 0.08333333333333333,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.3958333333333333,
+     "listed": 0.6041666666666666
+    },
+    "stop_for_s=1": {
+     "trials": 96,
+     "in_the_record": 0.9791666666666666,
+     "found": 0.9791666666666666,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9271914417038554,
+      0.9942681502898627
+     ],
+     "found_interval": [
+      0.9271914417038554,
+      0.9942681502898627
+     ],
+     "listed_without_the_fault": 0.09375,
+     "not_in_the_record": 0.02083333333333337,
+     "in_the_record_not_listed": 0.0,
+     "listed": 0.9791666666666666
+    },
+    "half_flow_for_s=2": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.9895833333333334,
+     "found_of_those_in_the_record": 0.9895833333333334,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9433324450728878,
+      0.9981588771815634
+     ],
+     "listed_without_the_fault": 0.09375,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.010416666666666666,
+     "listed": 0.9895833333333334
+    },
+    "swing_pct_period_2s=40": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.10416666666666667,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "ramp_down_to_pct=70": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.09375,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    }
+   },
+   "changed": "missing",
+   "to": 0.2
+  },
+  {
+   "interval_s": 0.4,
+   "reading": "sampled",
+   "jitter": 0.0,
+   "missing": 0.0,
+   "noise": 0.005,
+   "false_alarms": {
+    "listed": 2,
+    "runs": 320,
+    "share": 0.00625,
+    "interval": [
+     0.0017156161405087415,
+     0.02249869110105627
+    ]
+   },
+   "faults": {
+    "steady_loss_pct=10": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "opens_late_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "shuts_early_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.6770833333333334,
+     "found_of_those_in_the_record": 0.6770833333333334,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.5782964352989827,
+      0.7622429791334785
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.3229166666666667,
+     "listed": 0.6770833333333334
+    },
+    "stop_for_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "half_flow_for_s=2": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "swing_pct_period_2s=40": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "ramp_down_to_pct=70": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    }
+   },
+   "changed": "noise",
+   "to": 0.005
+  },
+  {
+   "interval_s": 0.4,
+   "reading": "sampled",
+   "jitter": 0.0,
+   "missing": 0.0,
+   "noise": 0.05,
+   "false_alarms": {
+    "listed": 4,
+    "runs": 320,
+    "share": 0.0125,
+    "interval": [
+     0.004871372962806259,
+     0.031694651908612356
+    ]
+   },
+   "faults": {
+    "steady_loss_pct=10": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.010416666666666666,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "opens_late_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.010416666666666666,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "shuts_early_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.6875,
+     "found_of_those_in_the_record": 0.6875,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.5890793244654506,
+      0.7714918202277434
+     ],
+     "listed_without_the_fault": 0.010416666666666666,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.3125,
+     "listed": 0.6875
+    },
+    "stop_for_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "half_flow_for_s=2": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.010416666666666666,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "swing_pct_period_2s=40": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.010416666666666666,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "ramp_down_to_pct=70": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.0,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    }
+   },
+   "changed": "noise",
+   "to": 0.05
+  },
+  {
+   "interval_s": 1.0,
+   "reading": "sampled",
+   "jitter": 0.1,
+   "missing": 0.0,
+   "noise": 0.015,
+   "false_alarms": {
+    "listed": 32,
+    "runs": 320,
+    "share": 0.1,
+    "interval": [
+     0.07172763997188186,
+     0.13776243171748725
+    ]
+   },
+   "faults": {
+    "steady_loss_pct=10": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.8020833333333334,
+     "found_of_those_in_the_record": 0.8020833333333334,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.7114464935801418,
+      0.8694736839811154
+     ],
+     "listed_without_the_fault": 0.10416666666666667,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.19791666666666666,
+     "listed": 0.8020833333333334
+    },
+    "opens_late_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.71875,
+     "found_of_those_in_the_record": 0.71875,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.6217391618504083,
+      0.7989271736249847
+     ],
+     "listed_without_the_fault": 0.09375,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.28125,
+     "listed": 0.71875
+    },
+    "shuts_early_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.3333333333333333,
+     "found_of_those_in_the_record": 0.3333333333333333,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.24705550523810998,
+      0.4324368105901621
+     ],
+     "listed_without_the_fault": 0.125,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.6666666666666666,
+     "listed": 0.3333333333333333
+    },
+    "stop_for_s=1": {
+     "trials": 96,
+     "in_the_record": 0.9791666666666666,
+     "found": 0.9791666666666666,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9271914417038554,
+      0.9942681502898627
+     ],
+     "found_interval": [
+      0.9271914417038554,
+      0.9942681502898627
+     ],
+     "listed_without_the_fault": 0.08333333333333333,
+     "not_in_the_record": 0.02083333333333337,
+     "in_the_record_not_listed": 0.0,
+     "listed": 0.9791666666666666
+    },
+    "half_flow_for_s=2": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.11458333333333333,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "swing_pct_period_2s=40": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.9583333333333334,
+     "found_of_those_in_the_record": 0.9583333333333334,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.8977165749246647,
+      0.9836795565475875
+     ],
+     "listed_without_the_fault": 0.09375,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.041666666666666664,
+     "listed": 0.9583333333333334
+    },
+    "ramp_down_to_pct=70": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.13541666666666666,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    }
+   },
+   "changed": "jitter",
+   "to": 0.1
+  },
+  {
+   "interval_s": 1.0,
+   "reading": "sampled",
+   "jitter": 0.3,
+   "missing": 0.0,
+   "noise": 0.015,
+   "false_alarms": {
+    "listed": 25,
+    "runs": 320,
+    "share": 0.078125,
+    "interval": [
+     0.053474738932442534,
+     0.11278432105243894
+    ]
+   },
+   "faults": {
+    "steady_loss_pct=10": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.7708333333333334,
+     "found_of_those_in_the_record": 0.7708333333333334,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.6773130351588962,
+      0.843511951620162
+     ],
+     "listed_without_the_fault": 0.07291666666666667,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.22916666666666666,
+     "listed": 0.7708333333333334
+    },
+    "opens_late_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.625,
+     "found_of_those_in_the_record": 0.625,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.5251053301827543,
+      0.7152754329460417
+     ],
+     "listed_without_the_fault": 0.10416666666666667,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.375,
+     "listed": 0.625
+    },
+    "shuts_early_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.3541666666666667,
+     "found_of_those_in_the_record": 0.3541666666666667,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.265796935097103,
+      0.4537588412526351
+     ],
+     "listed_without_the_fault": 0.11458333333333333,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.6458333333333334,
+     "listed": 0.3541666666666667
+    },
+    "stop_for_s=1": {
+     "trials": 96,
+     "in_the_record": 0.8333333333333334,
+     "found": 0.84375,
+     "found_of_those_in_the_record": 0.9875,
+     "in_the_record_interval": [
+      0.7462882947885028,
+      0.8947270735549533
+     ],
+     "found_interval": [
+      0.7580833433259717,
+      0.9029637552782173
+     ],
+     "listed_without_the_fault": 0.13541666666666666,
+     "not_in_the_record": 0.16666666666666663,
+     "in_the_record_not_listed": 0.010416666666666666,
+     "listed": 0.84375
+    },
+    "half_flow_for_s=2": {
+     "trials": 96,
+     "in_the_record": 0.9895833333333334,
+     "found": 0.96875,
+     "found_of_those_in_the_record": 0.9789473684210527,
+     "in_the_record_interval": [
+      0.9433324450728878,
+      0.9981588771815634
+     ],
+     "found_interval": [
+      0.9121117385108631,
+      0.989316123222122
+     ],
+     "listed_without_the_fault": 0.08333333333333333,
+     "not_in_the_record": 0.01041666666666663,
+     "in_the_record_not_listed": 0.020833333333333332,
+     "listed": 0.96875
+    },
+    "swing_pct_period_2s=40": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.9791666666666666,
+     "found_of_those_in_the_record": 0.9791666666666666,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9271914417038554,
+      0.9942681502898627
+     ],
+     "listed_without_the_fault": 0.0625,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.020833333333333332,
+     "listed": 0.9791666666666666
+    },
+    "ramp_down_to_pct=70": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.125,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    }
+   },
+   "changed": "jitter",
+   "to": 0.3
+  },
+  {
+   "interval_s": 1.0,
+   "reading": "sampled",
+   "jitter": 0.0,
+   "missing": 0.05,
+   "noise": 0.015,
+   "false_alarms": {
+    "listed": 15,
+    "runs": 320,
+    "share": 0.046875,
+    "interval": [
+     0.02860944936482258,
+     0.07589102247079087
+    ]
+   },
+   "faults": {
+    "steady_loss_pct=10": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.8020833333333334,
+     "found_of_those_in_the_record": 0.8020833333333334,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.7114464935801418,
+      0.8694736839811154
+     ],
+     "listed_without_the_fault": 0.041666666666666664,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.19791666666666666,
+     "listed": 0.8020833333333334
+    },
+    "opens_late_s=1": {
+     "trials": 96,
+     "in_the_record": 0.9791666666666666,
+     "found": 0.5416666666666666,
+     "found_of_those_in_the_record": 0.5531914893617021,
+     "in_the_record_interval": [
+      0.9271914417038554,
+      0.9942681502898627
+     ],
+     "found_interval": [
+      0.4423137449970821,
+      0.6378131760458498
+     ],
+     "listed_without_the_fault": 0.041666666666666664,
+     "not_in_the_record": 0.02083333333333337,
+     "in_the_record_not_listed": 0.4375,
+     "listed": 0.5416666666666666
+    },
+    "shuts_early_s=1": {
+     "trials": 96,
+     "in_the_record": 0.9895833333333334,
+     "found": 0.3333333333333333,
+     "found_of_those_in_the_record": 0.3368421052631579,
+     "in_the_record_interval": [
+      0.9433324450728878,
+      0.9981588771815634
+     ],
+     "found_interval": [
+      0.24705550523810998,
+      0.4324368105901621
+     ],
+     "listed_without_the_fault": 0.052083333333333336,
+     "not_in_the_record": 0.01041666666666663,
+     "in_the_record_not_listed": 0.65625,
+     "listed": 0.3333333333333333
+    },
+    "stop_for_s=1": {
+     "trials": 96,
+     "in_the_record": 0.9166666666666666,
+     "found": 0.90625,
+     "found_of_those_in_the_record": 0.9886363636363636,
+     "in_the_record_interval": [
+      0.8440993218899774,
+      0.9571698885393426
+     ],
+     "found_interval": [
+      0.8313450206379773,
+      0.9498924595306097
+     ],
+     "listed_without_the_fault": 0.052083333333333336,
+     "not_in_the_record": 0.08333333333333337,
+     "in_the_record_not_listed": 0.010416666666666666,
+     "listed": 0.90625
+    },
+    "half_flow_for_s=2": {
+     "trials": 96,
+     "in_the_record": 0.9895833333333334,
+     "found": 0.9791666666666666,
+     "found_of_those_in_the_record": 0.9894736842105263,
+     "in_the_record_interval": [
+      0.9433324450728878,
+      0.9981588771815634
+     ],
+     "found_interval": [
+      0.9271914417038554,
+      0.9942681502898627
+     ],
+     "listed_without_the_fault": 0.041666666666666664,
+     "not_in_the_record": 0.01041666666666663,
+     "in_the_record_not_listed": 0.010416666666666666,
+     "listed": 0.9791666666666666
+    },
+    "swing_pct_period_2s=40": {
+     "trials": 96,
+     "in_the_record": 0.96875,
+     "found": 0.8125,
+     "found_of_those_in_the_record": 0.8387096774193549,
+     "in_the_record_interval": [
+      0.9121117385108631,
+      0.989316123222122
+     ],
+     "found_interval": [
+      0.7229756303456031,
+      0.877976277476387
+     ],
+     "listed_without_the_fault": 0.010416666666666666,
+     "not_in_the_record": 0.03125,
+     "in_the_record_not_listed": 0.15625,
+     "listed": 0.8125
+    },
+    "ramp_down_to_pct=70": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.9791666666666666,
+     "found_of_those_in_the_record": 0.9791666666666666,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9271914417038554,
+      0.9942681502898627
+     ],
+     "listed_without_the_fault": 0.041666666666666664,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.020833333333333332,
+     "listed": 0.9791666666666666
+    }
+   },
+   "changed": "missing",
+   "to": 0.05
+  },
+  {
+   "interval_s": 1.0,
+   "reading": "sampled",
+   "jitter": 0.0,
+   "missing": 0.2,
+   "noise": 0.015,
+   "false_alarms": {
+    "listed": 33,
+    "runs": 320,
+    "share": 0.103125,
+    "interval": [
+     0.07437644674981331,
+     0.14128948375448258
+    ]
+   },
+   "faults": {
+    "steady_loss_pct=10": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.7083333333333334,
+     "found_of_those_in_the_record": 0.7083333333333334,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.610799219414304,
+      0.7898353858003561
+     ],
+     "listed_without_the_fault": 0.052083333333333336,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.2916666666666667,
+     "listed": 0.7083333333333334
+    },
+    "opens_late_s=1": {
+     "trials": 96,
+     "in_the_record": 0.9479166666666666,
+     "found": 0.5729166666666666,
+     "found_of_those_in_the_record": 0.6043956043956044,
+     "in_the_record_interval": [
+      0.8838136706327892,
+      0.97755073057873
+     ],
+     "found_interval": [
+      0.47304132562163337,
+      0.6671807862034976
+     ],
+     "listed_without_the_fault": 0.052083333333333336,
+     "not_in_the_record": 0.05208333333333337,
+     "in_the_record_not_listed": 0.375,
+     "listed": 0.5729166666666666
+    },
+    "shuts_early_s=1": {
+     "trials": 96,
+     "in_the_record": 0.9583333333333334,
+     "found": 0.28125,
+     "found_of_those_in_the_record": 0.29347826086956524,
+     "in_the_record_interval": [
+      0.8977165749246647,
+      0.9836795565475875
+     ],
+     "found_interval": [
+      0.2010728263750154,
+      0.3782608381495917
+     ],
+     "listed_without_the_fault": 0.07291666666666667,
+     "not_in_the_record": 0.04166666666666663,
+     "in_the_record_not_listed": 0.6770833333333334,
+     "listed": 0.28125
+    },
+    "stop_for_s=1": {
+     "trials": 96,
+     "in_the_record": 0.7708333333333334,
+     "found": 0.7395833333333334,
+     "found_of_those_in_the_record": 0.9459459459459459,
+     "in_the_record_interval": [
+      0.6773130351588962,
+      0.843511951620162
+     ],
+     "found_interval": [
+      0.6437875744340357,
+      0.8169422215628234
+     ],
+     "listed_without_the_fault": 0.052083333333333336,
+     "not_in_the_record": 0.22916666666666663,
+     "in_the_record_not_listed": 0.041666666666666664,
+     "listed": 0.7395833333333334
+    },
+    "half_flow_for_s=2": {
+     "trials": 96,
+     "in_the_record": 0.96875,
+     "found": 0.84375,
+     "found_of_those_in_the_record": 0.8602150537634409,
+     "in_the_record_interval": [
+      0.9121117385108631,
+      0.989316123222122
+     ],
+     "found_interval": [
+      0.7580833433259717,
+      0.9029637552782173
+     ],
+     "listed_without_the_fault": 0.0625,
+     "not_in_the_record": 0.03125,
+     "in_the_record_not_listed": 0.13541666666666666,
+     "listed": 0.84375
+    },
+    "swing_pct_period_2s=40": {
+     "trials": 96,
+     "in_the_record": 0.96875,
+     "found": 0.71875,
+     "found_of_those_in_the_record": 0.7419354838709677,
+     "in_the_record_interval": [
+      0.9121117385108631,
+      0.989316123222122
+     ],
+     "found_interval": [
+      0.6217391618504083,
+      0.7989271736249847
+     ],
+     "listed_without_the_fault": 0.07291666666666667,
+     "not_in_the_record": 0.03125,
+     "in_the_record_not_listed": 0.25,
+     "listed": 0.71875
+    },
+    "ramp_down_to_pct=70": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.9270833333333334,
+     "found_of_those_in_the_record": 0.9270833333333334,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.8570680669280426,
+      0.9642328737620105
+     ],
+     "listed_without_the_fault": 0.041666666666666664,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.07291666666666667,
+     "listed": 0.9270833333333334
+    }
+   },
+   "changed": "missing",
+   "to": 0.2
+  },
+  {
+   "interval_s": 1.0,
+   "reading": "sampled",
+   "jitter": 0.0,
+   "missing": 0.0,
+   "noise": 0.005,
+   "false_alarms": {
+    "listed": 9,
+    "runs": 320,
+    "share": 0.028125,
+    "interval": [
+     0.014865681171359897,
+     0.05257963777469273
+    ]
+   },
+   "faults": {
+    "steady_loss_pct=10": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.78125,
+     "found_of_those_in_the_record": 0.78125,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.6886190795275433,
+      0.8522376375122478
+     ],
+     "listed_without_the_fault": 0.03125,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.21875,
+     "listed": 0.78125
+    },
+    "opens_late_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.5,
+     "found_of_those_in_the_record": 0.5,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.40192229167030874,
+      0.5980777083296912
+     ],
+     "listed_without_the_fault": 0.03125,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.5,
+     "listed": 0.5
+    },
+    "shuts_early_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.3333333333333333,
+     "found_of_those_in_the_record": 0.3333333333333333,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.24705550523810998,
+      0.4324368105901621
+     ],
+     "listed_without_the_fault": 0.03125,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.6666666666666666,
+     "listed": 0.3333333333333333
+    },
+    "stop_for_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.020833333333333332,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "half_flow_for_s=2": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.041666666666666664,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "swing_pct_period_2s=40": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.84375,
+     "found_of_those_in_the_record": 0.84375,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.7580833433259717,
+      0.9029637552782173
+     ],
+     "listed_without_the_fault": 0.020833333333333332,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.15625,
+     "listed": 0.84375
+    },
+    "ramp_down_to_pct=70": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.010416666666666666,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    }
+   },
+   "changed": "noise",
+   "to": 0.005
+  },
+  {
+   "interval_s": 1.0,
+   "reading": "sampled",
+   "jitter": 0.0,
+   "missing": 0.0,
+   "noise": 0.05,
+   "false_alarms": {
+    "listed": 13,
+    "runs": 320,
+    "share": 0.040625,
+    "interval": [
+     0.02389250371261424,
+     0.06825625049314561
+    ]
+   },
+   "faults": {
+    "steady_loss_pct=10": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.78125,
+     "found_of_those_in_the_record": 0.78125,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.6886190795275433,
+      0.8522376375122478
+     ],
+     "listed_without_the_fault": 0.03125,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.21875,
+     "listed": 0.78125
+    },
+    "opens_late_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.5,
+     "found_of_those_in_the_record": 0.5,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.40192229167030874,
+      0.5980777083296912
+     ],
+     "listed_without_the_fault": 0.03125,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.5,
+     "listed": 0.5
+    },
+    "shuts_early_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.4375,
+     "found_of_those_in_the_record": 0.4375,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.34256663889153366,
+      0.5372429795440685
+     ],
+     "listed_without_the_fault": 0.03125,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.5625,
+     "listed": 0.4375
+    },
+    "stop_for_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.020833333333333332,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "half_flow_for_s=2": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 1.0,
+     "found_of_those_in_the_record": 1.0,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "listed_without_the_fault": 0.041666666666666664,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.0,
+     "listed": 1.0
+    },
+    "swing_pct_period_2s=40": {
+     "trials": 96,
+     "in_the_record": 0.8958333333333334,
+     "found": 0.7083333333333334,
+     "found_of_those_in_the_record": 0.7906976744186046,
+     "in_the_record_interval": [
+      0.8187766618632338,
+      0.9424290880446203
+     ],
+     "found_interval": [
+      0.610799219414304,
+      0.7898353858003561
+     ],
+     "listed_without_the_fault": 0.020833333333333332,
+     "not_in_the_record": 0.10416666666666663,
+     "in_the_record_not_listed": 0.1875,
+     "listed": 0.7083333333333334
+    },
+    "ramp_down_to_pct=70": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "found": 0.9791666666666666,
+     "found_of_those_in_the_record": 0.9791666666666666,
+     "in_the_record_interval": [
+      0.9615230525151842,
+      1.0
+     ],
+     "found_interval": [
+      0.9271914417038554,
+      0.9942681502898627
+     ],
+     "listed_without_the_fault": 0.010416666666666666,
+     "not_in_the_record": 0.0,
+     "in_the_record_not_listed": 0.020833333333333332,
+     "listed": 0.9791666666666666
+    }
+   },
+   "changed": "noise",
+   "to": 0.05
+  }
+ ],
+ "swing_by_phase_at_1s": {
+  "sampled": {
+   "0.000": {
+    "trials": 96,
+    "in_the_record": 0.0,
+    "found": 0.020833333333333332,
+    "found_of_those_in_the_record": null,
+    "in_the_record_interval": [
+     0.0,
+     0.03847694748481595
+    ],
+    "found_interval": [
+     0.005731849710137293,
+     0.07280855829614466
+    ],
+    "listed_without_the_fault": 0.020833333333333332,
+    "not_in_the_record": 1.0,
+    "in_the_record_not_listed": 0.0,
+    "listed": 0.020833333333333332
+   },
+   "0.524": {
+    "trials": 96,
+    "in_the_record": 1.0,
+    "found": 0.96875,
+    "found_of_those_in_the_record": 0.96875,
+    "in_the_record_interval": [
+     0.9615230525151842,
+     1.0
+    ],
+    "found_interval": [
+     0.9121117385108631,
+     0.989316123222122
+    ],
+    "listed_without_the_fault": 0.020833333333333332,
+    "not_in_the_record": 0.0,
+    "in_the_record_not_listed": 0.03125,
+    "listed": 0.96875
+   },
+   "1.047": {
+    "trials": 96,
+    "in_the_record": 1.0,
+    "found": 0.96875,
+    "found_of_those_in_the_record": 0.96875,
+    "in_the_record_interval": [
+     0.9615230525151842,
+     1.0
+    ],
+    "found_interval": [
+     0.9121117385108631,
+     0.989316123222122
+    ],
+    "listed_without_the_fault": 0.020833333333333332,
+    "not_in_the_record": 0.0,
+    "in_the_record_not_listed": 0.03125,
+    "listed": 0.96875
+   },
+   "1.571": {
+    "trials": 96,
+    "in_the_record": 1.0,
+    "found": 0.96875,
+    "found_of_those_in_the_record": 0.96875,
+    "in_the_record_interval": [
+     0.9615230525151842,
+     1.0
+    ],
+    "found_interval": [
+     0.9121117385108631,
+     0.989316123222122
+    ],
+    "listed_without_the_fault": 0.020833333333333332,
+    "not_in_the_record": 0.0,
+    "in_the_record_not_listed": 0.03125,
+    "listed": 0.96875
+   },
+   "2.094": {
+    "trials": 96,
+    "in_the_record": 1.0,
+    "found": 0.96875,
+    "found_of_those_in_the_record": 0.96875,
+    "in_the_record_interval": [
+     0.9615230525151842,
+     1.0
+    ],
+    "found_interval": [
+     0.9121117385108631,
+     0.989316123222122
+    ],
+    "listed_without_the_fault": 0.020833333333333332,
+    "not_in_the_record": 0.0,
+    "in_the_record_not_listed": 0.03125,
+    "listed": 0.96875
+   },
+   "2.618": {
+    "trials": 96,
+    "in_the_record": 1.0,
+    "found": 0.96875,
+    "found_of_those_in_the_record": 0.96875,
+    "in_the_record_interval": [
+     0.9615230525151842,
+     1.0
+    ],
+    "found_interval": [
+     0.9121117385108631,
+     0.989316123222122
+    ],
+    "listed_without_the_fault": 0.020833333333333332,
+    "not_in_the_record": 0.0,
+    "in_the_record_not_listed": 0.03125,
+    "listed": 0.96875
+   },
+   "3.142": {
+    "trials": 96,
+    "in_the_record": 0.0,
+    "found": 0.020833333333333332,
+    "found_of_those_in_the_record": null,
+    "in_the_record_interval": [
+     0.0,
+     0.03847694748481595
+    ],
+    "found_interval": [
+     0.005731849710137293,
+     0.07280855829614466
+    ],
+    "listed_without_the_fault": 0.020833333333333332,
+    "not_in_the_record": 1.0,
+    "in_the_record_not_listed": 0.0,
+    "listed": 0.020833333333333332
+   },
+   "3.665": {
+    "trials": 96,
+    "in_the_record": 1.0,
+    "found": 0.96875,
+    "found_of_those_in_the_record": 0.96875,
+    "in_the_record_interval": [
+     0.9615230525151842,
+     1.0
+    ],
+    "found_interval": [
+     0.9121117385108631,
+     0.989316123222122
+    ],
+    "listed_without_the_fault": 0.020833333333333332,
+    "not_in_the_record": 0.0,
+    "in_the_record_not_listed": 0.03125,
+    "listed": 0.96875
+   },
+   "4.189": {
+    "trials": 96,
+    "in_the_record": 1.0,
+    "found": 0.96875,
+    "found_of_those_in_the_record": 0.96875,
+    "in_the_record_interval": [
+     0.9615230525151842,
+     1.0
+    ],
+    "found_interval": [
+     0.9121117385108631,
+     0.989316123222122
+    ],
+    "listed_without_the_fault": 0.020833333333333332,
+    "not_in_the_record": 0.0,
+    "in_the_record_not_listed": 0.03125,
+    "listed": 0.96875
+   },
+   "4.712": {
+    "trials": 96,
+    "in_the_record": 1.0,
+    "found": 0.96875,
+    "found_of_those_in_the_record": 0.96875,
+    "in_the_record_interval": [
+     0.9615230525151842,
+     1.0
+    ],
+    "found_interval": [
+     0.9121117385108631,
+     0.989316123222122
+    ],
+    "listed_without_the_fault": 0.020833333333333332,
+    "not_in_the_record": 0.0,
+    "in_the_record_not_listed": 0.03125,
+    "listed": 0.96875
+   },
+   "5.236": {
+    "trials": 96,
+    "in_the_record": 1.0,
+    "found": 0.96875,
+    "found_of_those_in_the_record": 0.96875,
+    "in_the_record_interval": [
+     0.9615230525151842,
+     1.0
+    ],
+    "found_interval": [
+     0.9121117385108631,
+     0.989316123222122
+    ],
+    "listed_without_the_fault": 0.020833333333333332,
+    "not_in_the_record": 0.0,
+    "in_the_record_not_listed": 0.03125,
+    "listed": 0.96875
+   },
+   "5.760": {
+    "trials": 96,
+    "in_the_record": 1.0,
+    "found": 0.96875,
+    "found_of_those_in_the_record": 0.96875,
+    "in_the_record_interval": [
+     0.9615230525151842,
+     1.0
+    ],
+    "found_interval": [
+     0.9121117385108631,
+     0.989316123222122
+    ],
+    "listed_without_the_fault": 0.020833333333333332,
+    "not_in_the_record": 0.0,
+    "in_the_record_not_listed": 0.03125,
+    "listed": 0.96875
+   }
+  },
+  "averaged": {
+   "0.000": {
+    "trials": 96,
+    "in_the_record": 1.0,
+    "found": 0.9583333333333334,
+    "found_of_those_in_the_record": 0.9583333333333334,
+    "in_the_record_interval": [
+     0.9615230525151842,
+     1.0
+    ],
+    "found_interval": [
+     0.8977165749246647,
+     0.9836795565475875
+    ],
+    "listed_without_the_fault": 0.0,
+    "not_in_the_record": 0.0,
+    "in_the_record_not_listed": 0.041666666666666664,
+    "listed": 0.9583333333333334
+   },
+   "0.524": {
+    "trials": 96,
+    "in_the_record": 1.0,
+    "found": 0.9583333333333334,
+    "found_of_those_in_the_record": 0.9583333333333334,
+    "in_the_record_interval": [
+     0.9615230525151842,
+     1.0
+    ],
+    "found_interval": [
+     0.8977165749246647,
+     0.9836795565475875
+    ],
+    "listed_without_the_fault": 0.0,
+    "not_in_the_record": 0.0,
+    "in_the_record_not_listed": 0.041666666666666664,
+    "listed": 0.9583333333333334
+   },
+   "1.047": {
+    "trials": 96,
+    "in_the_record": 1.0,
+    "found": 0.9583333333333334,
+    "found_of_those_in_the_record": 0.9583333333333334,
+    "in_the_record_interval": [
+     0.9615230525151842,
+     1.0
+    ],
+    "found_interval": [
+     0.8977165749246647,
+     0.9836795565475875
+    ],
+    "listed_without_the_fault": 0.0,
+    "not_in_the_record": 0.0,
+    "in_the_record_not_listed": 0.041666666666666664,
+    "listed": 0.9583333333333334
+   },
+   "1.571": {
+    "trials": 96,
+    "in_the_record": 1.0,
+    "found": 0.010416666666666666,
+    "found_of_those_in_the_record": 0.010416666666666666,
+    "in_the_record_interval": [
+     0.9615230525151842,
+     1.0
+    ],
+    "found_interval": [
+     0.001841122818436635,
+     0.056667554927112326
+    ],
+    "listed_without_the_fault": 0.0,
+    "not_in_the_record": 0.0,
+    "in_the_record_not_listed": 0.9895833333333334,
+    "listed": 0.010416666666666666
+   },
+   "2.094": {
+    "trials": 96,
+    "in_the_record": 1.0,
+    "found": 0.9583333333333334,
+    "found_of_those_in_the_record": 0.9583333333333334,
+    "in_the_record_interval": [
+     0.9615230525151842,
+     1.0
+    ],
+    "found_interval": [
+     0.8977165749246647,
+     0.9836795565475875
+    ],
+    "listed_without_the_fault": 0.0,
+    "not_in_the_record": 0.0,
+    "in_the_record_not_listed": 0.041666666666666664,
+    "listed": 0.9583333333333334
+   },
+   "2.618": {
+    "trials": 96,
+    "in_the_record": 1.0,
+    "found": 0.96875,
+    "found_of_those_in_the_record": 0.96875,
+    "in_the_record_interval": [
+     0.9615230525151842,
+     1.0
+    ],
+    "found_interval": [
+     0.9121117385108631,
+     0.989316123222122
+    ],
+    "listed_without_the_fault": 0.0,
+    "not_in_the_record": 0.0,
+    "in_the_record_not_listed": 0.03125,
+    "listed": 0.96875
+   },
+   "3.142": {
+    "trials": 96,
+    "in_the_record": 1.0,
+    "found": 0.96875,
+    "found_of_those_in_the_record": 0.96875,
+    "in_the_record_interval": [
+     0.9615230525151842,
+     1.0
+    ],
+    "found_interval": [
+     0.9121117385108631,
+     0.989316123222122
+    ],
+    "listed_without_the_fault": 0.0,
+    "not_in_the_record": 0.0,
+    "in_the_record_not_listed": 0.03125,
+    "listed": 0.96875
+   },
+   "3.665": {
+    "trials": 96,
+    "in_the_record": 1.0,
+    "found": 0.96875,
+    "found_of_those_in_the_record": 0.96875,
+    "in_the_record_interval": [
+     0.9615230525151842,
+     1.0
+    ],
+    "found_interval": [
+     0.9121117385108631,
+     0.989316123222122
+    ],
+    "listed_without_the_fault": 0.0,
+    "not_in_the_record": 0.0,
+    "in_the_record_not_listed": 0.03125,
+    "listed": 0.96875
+   },
+   "4.189": {
+    "trials": 96,
+    "in_the_record": 1.0,
+    "found": 0.9583333333333334,
+    "found_of_those_in_the_record": 0.9583333333333334,
+    "in_the_record_interval": [
+     0.9615230525151842,
+     1.0
+    ],
+    "found_interval": [
+     0.8977165749246647,
+     0.9836795565475875
+    ],
+    "listed_without_the_fault": 0.0,
+    "not_in_the_record": 0.0,
+    "in_the_record_not_listed": 0.041666666666666664,
+    "listed": 0.9583333333333334
+   },
+   "4.712": {
+    "trials": 96,
+    "in_the_record": 1.0,
+    "found": 0.0,
+    "found_of_those_in_the_record": 0.0,
+    "in_the_record_interval": [
+     0.9615230525151842,
+     1.0
+    ],
+    "found_interval": [
+     0.0,
+     0.03847694748481595
+    ],
+    "listed_without_the_fault": 0.0,
+    "not_in_the_record": 0.0,
+    "in_the_record_not_listed": 1.0,
+    "listed": 0.0
+   },
+   "5.236": {
+    "trials": 96,
+    "in_the_record": 1.0,
+    "found": 0.9583333333333334,
+    "found_of_those_in_the_record": 0.9583333333333334,
+    "in_the_record_interval": [
+     0.9615230525151842,
+     1.0
+    ],
+    "found_interval": [
+     0.8977165749246647,
+     0.9836795565475875
+    ],
+    "listed_without_the_fault": 0.0,
+    "not_in_the_record": 0.0,
+    "in_the_record_not_listed": 0.041666666666666664,
+    "listed": 0.9583333333333334
+   },
+   "5.760": {
+    "trials": 96,
+    "in_the_record": 1.0,
+    "found": 0.9583333333333334,
+    "found_of_those_in_the_record": 0.9583333333333334,
+    "in_the_record_interval": [
+     0.9615230525151842,
+     1.0
+    ],
+    "found_interval": [
+     0.8977165749246647,
+     0.9836795565475875
+    ],
+    "listed_without_the_fault": 0.0,
+    "not_in_the_record": 0.0,
+    "in_the_record_not_listed": 0.041666666666666664,
+    "listed": 0.9583333333333334
+   }
+  }
+ },
+ "checks": {
+  "W1_found": 0.84375,
+  "W1_interval": [
+   0.7580833433259717,
+   0.9029637552782173
+  ],
+  "W1_in_the_record": 0.96875,
+  "W2": {
+   "0.25 s every 0.1 s": {
+    "in_the_record": 1.0,
+    "law": 1.0
+   },
+   "0.25 s every 0.2 s": {
+    "in_the_record": 1.0,
+    "law": 1.0
+   },
+   "0.25 s every 0.4 s": {
+    "in_the_record": 0.5729166666666666,
+    "law": 0.625
+   },
+   "0.25 s every 1 s": {
+    "in_the_record": 0.2604166666666667,
+    "law": 0.25
+   },
+   "0.5 s every 0.1 s": {
+    "in_the_record": 1.0,
+    "law": 1.0
+   },
+   "0.5 s every 0.2 s": {
+    "in_the_record": 1.0,
+    "law": 1.0
+   },
+   "0.5 s every 0.4 s": {
+    "in_the_record": 1.0,
+    "law": 1.0
+   },
+   "0.5 s every 1 s": {
+    "in_the_record": 0.6354166666666666,
+    "law": 0.5
+   },
+   "1 s every 0.1 s": {
+    "in_the_record": 1.0,
+    "law": 1.0
+   },
+   "1 s every 0.2 s": {
+    "in_the_record": 1.0,
+    "law": 1.0
+   },
+   "1 s every 0.4 s": {
+    "in_the_record": 1.0,
+    "law": 1.0
+   },
+   "1 s every 1 s": {
+    "in_the_record": 1.0,
+    "law": 1.0
+   },
+   "2 s every 0.1 s": {
+    "in_the_record": 1.0,
+    "law": 1.0
+   },
+   "2 s every 0.2 s": {
+    "in_the_record": 1.0,
+    "law": 1.0
+   },
+   "2 s every 0.4 s": {
+    "in_the_record": 1.0,
+    "law": 1.0
+   },
+   "2 s every 1 s": {
+    "in_the_record": 1.0,
+    "law": 1.0
+   }
+  },
+  "W2_largest_gap": 0.13541666666666663,
+  "W3": {
+   "0.25 s every 0.1 s": 1.0,
+   "0.25 s every 0.2 s": 1.0,
+   "0.25 s every 0.4 s": 1.0,
+   "0.25 s every 1 s": 1.0,
+   "0.5 s every 0.1 s": 1.0,
+   "0.5 s every 0.2 s": 1.0,
+   "0.5 s every 0.4 s": 1.0,
+   "0.5 s every 1 s": 1.0,
+   "1 s every 0.1 s": 1.0,
+   "1 s every 0.2 s": 1.0,
+   "1 s every 0.4 s": 1.0,
+   "1 s every 1 s": 1.0,
+   "2 s every 0.1 s": 1.0,
+   "2 s every 0.2 s": 1.0,
+   "2 s every 0.4 s": 1.0,
+   "2 s every 1 s": 1.0
+  },
+  "W3_lowest": 1.0,
+  "W4_largest_excess": {
+   "points": 0.0,
+   "fault": "swing_pct_period_2s=40",
+   "recorder": "0.2|sampled"
+  },
+  "W5": {
+   "0.1|sampled|steady_loss_pct": 1.0,
+   "0.1|sampled|opens_late_s": 1.0,
+   "0.1|sampled|shuts_early_s": 0.9895833333333334,
+   "0.1|sampled|stop_for_s": 1.0,
+   "0.1|sampled|half_flow_for_s": 1.0,
+   "0.1|sampled|swing_pct_period_2s": 1.0,
+   "0.1|sampled|ramp_down_to_pct": 1.0,
+   "0.1|averaged|steady_loss_pct": 1.0,
+   "0.1|averaged|opens_late_s": 1.0,
+   "0.1|averaged|shuts_early_s": 0.953125,
+   "0.1|averaged|stop_for_s": 1.0,
+   "0.1|averaged|half_flow_for_s": 1.0,
+   "0.1|averaged|swing_pct_period_2s": 1.0,
+   "0.1|averaged|ramp_down_to_pct": 1.0,
+   "0.2|sampled|steady_loss_pct": 1.0,
+   "0.2|sampled|opens_late_s": 1.0,
+   "0.2|sampled|shuts_early_s": 0.9739583333333334,
+   "0.2|sampled|stop_for_s": 1.0,
+   "0.2|sampled|half_flow_for_s": 1.0,
+   "0.2|sampled|swing_pct_period_2s": 1.0,
+   "0.2|sampled|ramp_down_to_pct": 1.0,
+   "0.2|averaged|steady_loss_pct": 1.0,
+   "0.2|averaged|opens_late_s": 1.0,
+   "0.2|averaged|shuts_early_s": 0.8697916666666666,
+   "0.2|averaged|stop_for_s": 1.0,
+   "0.2|averaged|half_flow_for_s": 1.0,
+   "0.2|averaged|swing_pct_period_2s": 1.0,
+   "0.2|averaged|ramp_down_to_pct": 1.0,
+   "0.4|sampled|steady_loss_pct": 1.0,
+   "0.4|sampled|opens_late_s": 1.0,
+   "0.4|sampled|shuts_early_s": 0.84375,
+   "0.4|sampled|stop_for_s": 1.0,
+   "0.4|sampled|half_flow_for_s": 1.0,
+   "0.4|sampled|swing_pct_period_2s": 1.0,
+   "0.4|sampled|ramp_down_to_pct": 1.0,
+   "0.4|averaged|steady_loss_pct": 1.0,
+   "0.4|averaged|opens_late_s": 1.0,
+   "0.4|averaged|shuts_early_s": 0.8229166666666666,
+   "0.4|averaged|stop_for_s": 1.0,
+   "0.4|averaged|half_flow_for_s": 1.0,
+   "0.4|averaged|swing_pct_period_2s": 1.0,
+   "0.4|averaged|ramp_down_to_pct": 1.0
+  },
+  "W5_lowest": [
+   0.8229166666666666,
+   "0.4|averaged|shuts_early_s"
+  ],
+  "W6": {
+   "0.1|sampled": 0.0,
+   "0.1|averaged": 0.0,
+   "0.2|sampled": 0.0,
+   "0.2|averaged": 0.0,
+   "0.4|sampled": 0.009375,
+   "0.4|averaged": 0.003125,
+   "1|sampled": 0.03125,
+   "1|averaged": 0.003125
+  },
+  "W7": {
+   "0.4 s, jitter 0.3": {
+    "false_alarms": 0.01875,
+    "largest_fall_in_found": 0.01041666666666663,
+    "worst": "steady_loss_pct=10"
+   },
+   "0.4 s, missing 0.05": {
+    "false_alarms": 0.0125,
+    "largest_fall_in_found": 0.03125,
+    "worst": "shuts_early_s=1"
+   },
+   "1 s, jitter 0.3": {
+    "false_alarms": 0.078125,
+    "largest_fall_in_found": 0.15625,
+    "worst": "stop_for_s=1"
+   },
+   "1 s, missing 0.05": {
+    "false_alarms": 0.046875,
+    "largest_fall_in_found": 0.09375,
+    "worst": "stop_for_s=1"
+   }
+  }
+ },
+ "pass": {
+  "W1_the_swing_at_one_reading_a_second": true,
+  "W2_a_short_stop_sampled": false,
+  "W3_a_short_stop_averaged": true,
+  "W4_never_more_than_is_there": true,
+  "W5_little_lost_at_fast_recorders": false,
+  "W6_false_alarms": true,
+  "W7_jitter_and_lost_rows": false
+ }
+}
