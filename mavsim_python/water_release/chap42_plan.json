@@ -1,0 +1,70 @@
+{
+ "title": "Chapter 42: what a recorder can show: the flow check against recorder interval, phase, jitter, missing rows, noise and the kind of reading",
+ "written": "before any of the code. Known beforehand: chapter 38's benchmark tied every fault to the first spraying reading; for a 2 s swing read once a second that hid the fault completely (0 of 24), while a quarter-cycle later 21 of 24 and at random phase 18 or 19 of 24 were found (chapter 41-R). So mark W1 below is nearly known. Nothing else below has been run.",
+ "why": "A fault can be missed for two different reasons: it is not in the recorded readings at all, or it is there and the check does not list it. Chapter 38 could not tell these apart, and its fixed timing made one case look impossible that is in fact a matter of chance. An operator needs to know, for his recorder, what can be seen at all and how often.",
+ "method": {
+  "truth": "water_release/recorder_bench.py: a made-up job as in chapter 38 (20 lanes, flow rising with a time constant, an overshoot, a fall after shut-off, a gain differing from run to run), but as functions of continuous time. A fault is a function of continuous time too, placed at a random moment and, for swings, a random phase, never tied to a reading.",
+  "recorder": "the truth is then read as a recorder would: every dt seconds (0.1, 0.2, 0.4, 1.0) from a random offset; each reading either the flow at that instant ('sampled') or its mean since the last reading ('averaged'); reading times jittered by 0, 10 or 30 % of dt (standard deviation); rows lost at random, 0, 5 or 20 %; reading noise 0.5, 1.5 or 5 %. The base case is no jitter, no lost rows, 1.5 % noise.",
+  "in_the_record": "for each planted fault the same job is recorded with and without it, with the same reading times and the same noise. The fault is called 'in the record' if the readings of that run differ by more than 5 standard deviations of the noise in all (root of the summed squares). This is what a detector that knew the fault-free readings exactly could see. No real detector knows them; it is an upper bound.",
+  "found": "the run is listed by flow_check_r.check, as chapter 41-R left it.",
+  "faults": {
+   "steady_loss_pct": [
+    5,
+    7.5,
+    10,
+    15,
+    25
+   ],
+   "opens_late_s": [
+    0.25,
+    0.5,
+    1,
+    2
+   ],
+   "shuts_early_s": [
+    0.25,
+    0.5,
+    1,
+    2
+   ],
+   "stop_for_s": [
+    0.25,
+    0.5,
+    1,
+    2
+   ],
+   "half_flow_for_s": [
+    0.5,
+    1,
+    2
+   ],
+   "swing_pct_period_2s": [
+    10,
+    20,
+    40
+   ],
+   "swing_40pct_period_s": [
+    1,
+    4
+   ],
+   "ramp_down_to_pct": [
+    85,
+    70
+   ]
+  },
+  "clear": "steady loss of 10 % or more; opening late or shutting early by 1 s or more; a stop of 1 s or more; half flow for 2 s; a swing of 40 % with a 2 s period; a ramp to 70 %.",
+  "trials": "96 per cell (8 jobs, 12 runs each); every share is given with its 95 % interval. False alarms from 16 jobs of 20 runs per condition, nothing planted."
+ },
+ "pass_marks": {
+  "W1_the_swing_at_one_reading_a_second": "a 40 % swing with a 2 s period, sampled once a second at random phase: found in between 60 and 90 % of trials.",
+  "W2_a_short_stop_sampled": "sampled readings: the share of stops of length d that are in the record is within 8 points of min(1, d / dt), for every d and dt tried.",
+  "W3_a_short_stop_averaged": "averaged readings: every stop of 0.25 s or more is in the record in at least 95 % of trials, at every dt.",
+  "W4_never_more_than_is_there": "in no cell of the base grid is the share found more than 5 points above the share in the record plus the false-alarm rate of that condition.",
+  "W5_little_lost_at_fast_recorders": "at 0.1, 0.2 and 0.4 s, both kinds of reading: of the clear faults that are in the record, at least 90 % are found, in every family.",
+  "W6_false_alarms": "with nothing planted, no more than 5 % of runs are listed in any of the eight base conditions.",
+  "W7_jitter_and_lost_rows": "at 0.4 s and 1.0 s, sampled readings, with jitter of 30 % of the interval, and separately with 5 % of rows lost: false alarms stay at or under 10 %, and the clear faults are found within 10 points of the base case."
+ },
+ "reported_without_a_mark": "every cell with its interval; the three-way split (not in the record; in the record but not listed; listed) by fault and interval; the swing by phase at one reading a second, sampled and averaged; 20 % of rows lost; noise of 0.5 and 5 %; what this says a recorder should do to make faults observable.",
+ "not_done_here": "any change to the check before the results; real recorders, whose way of reading (sampled, averaged, filtered) is not known to me; quantised or rounded readings.",
+ "expectation_recorded_beforehand": "W1 met, about 75 %. W2 met: it is geometry; the risk is the 5-sigma line clipping stops of 0.25 s when only one reading falls in them, which it should not at 1.5 % noise. W3 met. W4 met. W5 not met for swings (the unsteadiness line needs 4 times the usual spread and 6 %; a 40 % swing passes it, so perhaps met after all) and doubtful for shutting early by 1 s; steady losses of 10 % met. W6 met. W7 not met at 1.0 s with rows lost: two rows lost in a row leave a gap over 2 s, which splits a run in two. Averaged readings should make swings with a 2 s period at one reading a second much weaker (the mean over a second of such a swing is at most 64 % of its size, and it still alternates in sign) but not invisible; and a 1 s period swing averaged over a second vanishes completely."
+}
