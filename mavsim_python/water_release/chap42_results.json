@@ -6482,5 +6482,30 @@
   "W5_little_lost_at_fast_recorders": false,
   "W6_false_alarms": true,
   "W7_jitter_and_lost_rows": false
+ },
+ "added_afterwards_no_mark": {
+  "short_stop_sampled_with_more_trials": {
+   "0.25 s every 0.4 s": {
+    "trials": 3000,
+    "in_the_record": 0.621,
+    "law": 0.625
+   },
+   "0.5 s every 0.4 s": {
+    "trials": 3000,
+    "in_the_record": 1.0,
+    "law": 1
+   },
+   "0.25 s every 1 s": {
+    "trials": 3000,
+    "in_the_record": 0.248,
+    "law": 0.25
+   },
+   "0.5 s every 1 s": {
+    "trials": 3000,
+    "in_the_record": 0.501,
+    "law": 0.5
+   }
+  },
+  "note": "W2 allowed 8 points; 96 trials resolve a share only to about 10 points either way. With about 3,000 trials per cell:"
  }
 }

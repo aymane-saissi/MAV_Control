@@ -613,3 +613,27 @@ def test_swings_planted_on_the_zero_crossings_of_a_slow_recorder_cannot_be_seen(
     J_ = FB.made_up_job(19); a, b = J_['runs'][5]; t = J_['t'][a:b + 1]; assert J_['dt'] == 1.0 and np.allclose((t - t[0]) % 1.0, 0)
     def swing(phase): out = dict(J_, applied=np.array(J_['applied'], float)); out['applied'][a:b + 1] *= 1 + 0.4 * np.sin(2 * np.pi * (t - t[0]) / 2.0 + phase); return bool(next(e for e in FR.check(out)['runs'] if e['run'] == 6)['what'])
     assert not swing(0.0) and swing(np.pi / 2)                                                       # the benchmark of chapter 38 used the first: an artefact (chapter 41-R)
+
+
+# ---------------------------------------------------------------- chapter 42: a job in continuous time, read by a recorder
+from water_release import recorder_bench as RB
+
+
+def test_the_recorder_reads_the_same_times_and_noise_with_and_without_a_fault():
+    job = RB.truth_job(1); g = np.random.default_rng(0); f = RB.plant(job, 4, 'steady_loss_pct', 10, g); a = RB.record(job, 0.4, 'sampled', seed=3); b = RB.record(job, 0.4, 'sampled', seed=3, fault=f)
+    m = a['k'] == 4; assert np.array_equal(a['t'], b['t']) and np.array_equal(a['applied'][~m], b['applied'][~m]) and np.allclose(b['applied'][m & (a['on'] == 1)], 0.9 * a['applied'][m & (a['on'] == 1)]) and len(a['runs']) == 20
+    assert RB.in_the_record(job, a, b, 4, 0.015) and not RB.in_the_record(job, a, a, 4, 0.015) and RB.listed_runs(job, b, FR.check) == {4} and not RB.listed_runs(job, a, FR.check)
+    lost = RB.record(job, 0.4, 'sampled', missing=0.2, seed=3); assert len(lost['t']) < 0.85 * len(a['t']) and np.all(np.diff(RB.record(job, 0.4, 'sampled', jitter=0.3, seed=3)['t']) >= 0)          # a reading that would precede the last is given the same time: about 1 % of rows at this jitter
+
+
+def test_a_stop_between_two_readings_leaves_no_trace_unless_the_recorder_averages():
+    job = RB.truth_job(2); r = job['runs'][5]; clean_s = RB.record(job, 1.0, 'sampled', seed=1); clean_a = RB.record(job, 1.0, 'averaged', seed=1); t = clean_s['t'][(clean_s['k'] == 5) & (clean_s['on'] == 1)]
+    between = dict(k=5, kind='stop_for_s', size=0.5, at=float(t[4] + 0.25)); on_one = dict(between, at=float(t[4] - 0.25))                       # wholly between two readings; across one
+    assert not RB.in_the_record(job, clean_s, RB.record(job, 1.0, 'sampled', seed=1, fault=between), 5, 0.015) and RB.in_the_record(job, clean_s, RB.record(job, 1.0, 'sampled', seed=1, fault=on_one), 5, 0.015)
+    assert RB.in_the_record(job, clean_a, RB.record(job, 1.0, 'averaged', seed=1, fault=between), 5, 0.015)
+
+
+def test_a_swing_is_hidden_from_a_sampling_recorder_only_at_its_zero_crossings():
+    job = RB.truth_job(3); k = 7; clean = RB.record(job, 1.0, 'sampled', seed=3); first = clean['t'][(clean['k'] == k) & (clean['on'] == 1)][0]; at = lambda deg: np.radians(deg) - 2 * np.pi * (first - job['runs'][k]['ta']) / 2.0
+    seen = lambda deg: RB.in_the_record(job, clean, RB.record(job, 1.0, 'sampled', seed=3, fault=dict(k=k, kind='swing_pct_period_2s', size=40.0, phase=at(deg))), k, 0.015)
+    assert not seen(0) and not seen(180) and seen(90) and seen(30)

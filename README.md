@@ -124,6 +124,7 @@ top of the repository (`chapNN_*.mp4`).
 | The commercial pilot (40) | protocol fixed and the site ready (five of five software marks). Not run: time saved and actionable findings are not yet measured |
 | A review without the spray model (41) | jobs flown outside 45 to 75 m/s (helicopters, drones) get the flow check and lane gaps, with no coverage map; five of six marks; made-up jobs only |
 | Six failures of the site found by review (41-R) | all fixed, eight of eight marks; and one chapter 38-R result withdrawn as an artefact of its benchmark |
+| What a recorder can show (42) | a recorder that samples loses a stop shorter than its interval with chance 1 − length / interval, one that averages never does; at one reading a second a 10 % loss is always in the readings and listed 80 % of the time. Four of seven marks; recorder and jobs are models |
 | How much of a field map can be trusted cell by cell (36-R) | 3 % from track and flow alone; 40 % with everything recorded; 79 % if the model had no sideways error |
 
 ## Data

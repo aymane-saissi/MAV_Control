@@ -192,3 +192,9 @@ def test_41_flow_only_review_five_of_six():
 def test_41R_review_failures_eight_of_eight():
     r = J('chap41R_results.json'); assert all(r['pass'].values()) and len(r['pass']) == 8 and r['Q8']['check_listings_same'] == r['Q8']['check_listings_compared'] == 130
     assert r['Q7']['requests_made_by_verdicts_and_the_record'] == 0 and r['Q6']['one_timing_in_30']['P1'] is None and 'amended_before_any_record' in J('chap40_plan.json')
+
+
+def test_42_recorder_benchmark_four_of_seven():
+    r = J('chap42_results.json'); assert r['pass'] == dict(W1_the_swing_at_one_reading_a_second=True, W2_a_short_stop_sampled=False, W3_a_short_stop_averaged=True, W4_never_more_than_is_there=True, W5_little_lost_at_fast_recorders=False, W6_false_alarms=True, W7_jitter_and_lost_rows=False)
+    P = r['swing_by_phase_at_1s']; assert P['sampled']['0.000']['found'] < 0.05 < 0.9 < P['sampled']['1.571']['found'] and P['averaged']['1.571']['found'] < 0.05 < 0.9 < P['averaged']['0.000']['found']
+    more = r['added_afterwards_no_mark']['short_stop_sampled_with_more_trials']; assert all(abs(v['in_the_record'] - v['law']) < 0.02 and v['trials'] >= 2900 for v in more.values())

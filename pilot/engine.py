@@ -117,7 +117,7 @@ def read_boundary(text, T):
 def flow_cautions(T, fc):
     """what the benchmarks of chapters 38 and 38-R say a reader of the flow findings should know about this file"""
     out = []; on = T['on'] == 1; step = float(np.median(np.diff(T['t'][on]))) if on.sum() > 2 else 0.0
-    if step > 0.5: out.append(f'Flow is recorded every {step:.1f} s. At that rate only large faults are sure to be found: a steady loss from about 25 %, a stop or a late start of 2 s. Smaller faults can pass unlisted, and whether unsteady flow shows depends on where the readings fall in each swing.')
+    if step > 0.5: out.append(f'Flow is recorded every {step:.1f} s. At about one reading a second (measured in chapter 42): a steady loss of 10 % is listed about 8 times in 10 and one of 25 % always; a stop or a late start is sure to be listed from 2 s; a stop shorter than the interval can fall between two readings and leave no trace; unsteady flow shows about 8 times in 10, depending on where the readings fall.')
     if fc['learned_from']: out.append('The usual flow is the middle of all %d ordinary runs of this job. A fault that is on most runs would be taken as usual and not listed.' % len(fc['learned_from']))
     return out
 

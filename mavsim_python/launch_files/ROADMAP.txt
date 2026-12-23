@@ -390,11 +390,25 @@ Next
     that planted every swing on its zero crossings.
     Report: water_release/chap41R_report.md.
 
-42 A benchmark of what a recorder can show (proposed)
-    The flow check against recorder interval, the phase of a fault
-    relative to the readings, timing jitter, missing rows and reading
-    noise: what can be seen at all, and with what chance. Replaces the
-    fixed-phase benchmark of chapter 38.
+42 What a recorder can show (done)
+    Faults planted in continuous time and read by a model of a
+    recorder; for each, whether it is in the readings at all and
+    whether the check lists it. Seven marks, four met. A sampling
+    recorder loses a stop shorter than its interval with chance
+    1 - length / interval; an averaging one never does. A swing is
+    hidden only at one phase, a different one for each kind of
+    recorder. At one reading a second most of what is missed is in the
+    record: a 10 % loss always, listed 80 % of the time. That gap is
+    the room for a better detector. Nothing in the check was changed.
+    Report: water_release/chap42_report.md.
+
+39 A better detector, scored against what is in the record (proposed)
+    Chapter 42 gives an upper bound and a gap: faults that are in the
+    readings and not listed, mostly at one reading a second and for
+    shutting early. Any method, a learned one included, can be tried
+    against that bound on that benchmark, with false alarms held where
+    they are. To be judged on operators' own data once chapter 40b
+    has some.
 
 40b The pilot run (waiting for operators)
     Records from at least 5 operators and 30 jobs, counted with

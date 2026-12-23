@@ -1,0 +1,43 @@
+What it is
+  A benchmark of what a recorder can show. Faults are planted in
+  continuous time at random moments and phases, then read by a model
+  of a recorder (interval, sampled or averaged readings, jitter, lost
+  rows, noise). For each fault it says whether it is in the readings
+  at all, and whether the flow check lists it
+  (water_release/recorder_bench.py, tools/test_recorder_bench.py).
+
+Run the demo
+  python launch_files/chap42/mavsim_chap42.py
+  At the top of the file: FAULT, SIZE, RUN, INTERVAL_S, READING,
+  PHASE_DEG, JITTER, LOST_ROWS, NOISE, JOB, PORT. Makes the job, reads
+  it with that recorder, says in the terminal whether the fault is in
+  the record and whether it is listed, and opens it in the pilot site
+  on this machine; the 3D replay is the workspace. As delivered: a
+  40 % swing read once a second on its zero crossings: not in the
+  record. PHASE_DEG = 90 shows it. FAULT = 'stop_for_s', SIZE = 0.5
+  with READING 'sampled' then 'averaged' shows the other finding.
+
+Run the test (about 5 minutes on 4 cores)
+  python tools/test_recorder_bench.py
+  Plan, frozen beforehand: water_release/chap42_plan.json
+  Seven marks, four met. A sampling recorder loses a stop shorter than
+  its interval with chance 1 - length / interval; an averaging one
+  never does. A 2 s swing read once a second is hidden only at one
+  phase (found 84 % at random phase, sampled; 72 % averaged). At one
+  reading a second a 10 % loss is always in the record and listed
+  80 % of the time. Not met: the stop law's mark was finer than its
+  trials (it holds within a point on 3,000); shutting early is found
+  only 69 % of the time at 0.4 s; jitter of 30 % costs 16 points on a
+  1 s stop at one reading a second.
+
+Limits
+  The recorder is a model; real ones may filter, round or repeat.
+  Every job is made up. Nothing in the check was changed.
+
+Record the video
+  python launch_files/chap42/record_chap42_video.py out.mp4
+  The result is chap42_what_a_recorder_can_show.mp4 at the top of the
+  repository.
+
+Report
+  water_release/chap42_report.md
