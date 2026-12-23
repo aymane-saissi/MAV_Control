@@ -599,3 +599,17 @@ def test_the_lines_widen_with_the_recorder_interval():
     slow = FB.made_up_job(3); m = next(e for e in FR.check(slow)['runs'] if e['kind'] is None)['measures']; a, b = slow['runs'][0]
     assert slow['dt'] == 1.0 and m['edge_line'] == 37.5 and m['volume_line'] >= 100 * 1.0 / 30 and m['volume_line'] >= 5.0
     fast = next(e for e in FR.check(FB.made_up_job(4))['runs'] if e['kind'] is None)['measures']; assert fast['edge_line'] == 25.0 and fast['volume_line'] == 5.0
+
+
+# ---------------------------------------------------------------- chapter 41-R: too few runs to learn from; ground set aside in the ledger
+def test_a_run_without_flow_is_listed_even_when_the_usual_flow_cannot_be_learned():
+    J_ = FB.made_up_job(4); few = dict(J_, runs=J_['runs'][:3]); dead = FB.plant(few, 2, 'no_flow', 1); c = FR.check(dead)
+    assert c['could_not_learn'] and [(e['run'], e['kind']) for e in c['listed']] == [(2, 'no flow')] and c['checked'] == 3 and c['learned_from'] == [1, 3]
+    assert FR.check(few)['could_not_learn'] is False and not FR.check(few)['listed']                 # three ordinary runs are enough to learn from
+    every = dict(J_, applied=np.zeros_like(J_['applied'])); c = FR.check(every); assert c['could_not_learn'] and len(c['listed']) == 20 and {e['kind'] for e in c['listed']} == {'no flow'}
+
+
+def test_swings_planted_on_the_zero_crossings_of_a_slow_recorder_cannot_be_seen():
+    J_ = FB.made_up_job(19); a, b = J_['runs'][5]; t = J_['t'][a:b + 1]; assert J_['dt'] == 1.0 and np.allclose((t - t[0]) % 1.0, 0)
+    def swing(phase): out = dict(J_, applied=np.array(J_['applied'], float)); out['applied'][a:b + 1] *= 1 + 0.4 * np.sin(2 * np.pi * (t - t[0]) / 2.0 + phase); return bool(next(e for e in FR.check(out)['runs'] if e['run'] == 6)['what'])
+    assert not swing(0.0) and swing(np.pi / 2)                                                       # the benchmark of chapter 38 used the first: an artefact (chapter 41-R)

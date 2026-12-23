@@ -206,3 +206,45 @@ def test_every_page_of_the_site_is_in_the_one_aeris_style(monkeypatch):
         assert '#ffb224' in sheet and '#0d1014' in sheet, where                                    # the amber and the graphite of the console
         for old in ('#145c3c', '#f6f7f3', '#1f7a4d', 'prefers-color-scheme', '<small>pilot</small>'): assert old not in sheet, (where, old)      # the light green pages of the first version
         assert 'M5 25L16 6l11 19' in page or 'M5 23L16 7l11 16' in page, where                      # the Aeris mark
+
+
+def with_all(change):
+    rows = SAMPLE.strip().split('\n'); return '\n'.join([rows[0]] + [','.join(l.split(',')[:6] + [change]) for l in rows[1:]]) + '\n'
+
+
+def test_a_whole_recording_without_flow_or_without_readings_is_said_at_the_head():
+    for change, kind in (('0', 'no flow'), ('', 'readings missing')):
+        r = engine.run(engine.read_log(with_all(change)), 15.9); f = r['flow']
+        assert r['has_flow'] and f['whole_job'] == kind and len(f['listed']) + f['more'] == 23 and {x['kind'] for x in f['listed']} == {kind} and r['released_L'] is None and all(x['footprint'] is None for x in f['listed'])
+    c = web.app.test_client(); where = c.post('/run', data=dict(span='15.9', plain='1', log=(__import__('io').BytesIO(with_all('0').encode()), 'job.csv')), content_type='multipart/form-data').headers['Location']
+    assert where.endswith('/report?no3d=1'); wait_for(c, where.split('/report')[0]); page = c.get(where).data.decode(); assert 'No spray run in this file reports any flow' in page and 'cannot tell which' in page
+
+
+def test_a_dead_run_is_listed_however_few_runs_there_are():
+    T = engine.read_log(SAMPLE); R = T['runs']; rows = SAMPLE.strip().split('\n'); body = rows[1:]
+    three = '\n'.join([rows[0]] + [(','.join(l.split(',')[:6] + ['0']) if R[1][0] <= i <= R[1][1] else l) for i, l in enumerate(body) if i <= R[2][1] + 10]) + '\n'
+    r = engine.run(engine.read_log(three), 15.9); assert [(f['run'], f['kind']) for f in r['flow']['listed']] == [(2, 'no flow')] and r['flow']['could_not_learn'] and 'too few to learn' in r['flow']['cautions'][0]
+
+
+def test_volume_is_not_taken_across_gaps_and_ground_set_aside_is_not_outside_the_field():
+    import check_flow_only as CF
+    rows = SAMPLE.strip().split('\n'); only = '\n'.join([rows[0]] + [l for l in rows[1:] if l.split(',')[4] == '1']) + '\n'; slow = lambda t: '\n'.join([t.split('\n')[0]] + [','.join([f'{float(c[0]) * 2.1:.3f}'] + c[1:3] + [f'{float(c[3]) / 2.1:.3f}'] + c[4:]) for c in (l.split(',') for l in t.strip().split('\n')[1:])]) + '\n'
+    a, b = engine.run(engine.read_log(slow(SAMPLE)), 15.9), engine.run(engine.read_log(slow(only)), 15.9); assert a['flow_only'] and b['flow_only'] and abs(b['released_L'] / a['released_L'] - 1) < 0.01
+    whole, part = engine.run(engine.read_log(SAMPLE), 15.9)['ledger'], engine.run(engine.read_log(CF.partly_fast()), 15.9)['ledger']
+    assert whole['not_assessed'][1] == 0 and 0.05 < part['not_assessed'][1] < 0.12 and abs(part['outside'][1] - whole['outside'][1]) < 0.01
+
+
+def test_the_time_mark_needs_most_jobs_to_state_both_times():
+    import summarise_records as SR
+    rec = lambda wo: dict(aeris_pilot_record=1, job=dict(sample=False), findings=[dict(id='f0', type='flow', kind='flow fault', what=[], verdict='act')], minutes_with_aeris=2.0, minutes_without_stated=wo)
+    one = SR.summarise({f'op{k}': [rec(30.0 if (k == 0 and j == 0) else None) for j in range(6)] for k in range(5)}); most = SR.summarise({f'op{k}': [rec(30.0 if j < 4 else None) for j in range(6)] for k in range(5)})
+    assert one['marks']['P1_time'] is None and '1 of 30' in one['why_P1_is_not_judged'] and one['marks']['P2_real'] is True and most['marks']['P1_time'] is True and most['why_P1_is_not_judged'] is None
+
+
+def test_without_3d_a_log_can_be_uploaded_and_judged_on_the_written_report():
+    c = web.app.test_client(); up = c.get('/upload').data.decode(); assert 'name="plain" value="1"' in up and 'main.css' in up and 'Without the 3D replay' in up
+    assert "'/upload'" in c.get('/static/workspace.js').data.decode() and 'error=' in c.post('/run', data=dict(plain='1')).headers['Location'] and '/upload' in c.post('/run', data=dict(plain='1')).headers['Location']
+    where = c.post('/run', data=dict(span='15.9', plain='1', log=(__import__('io').BytesIO(SAMPLE.encode()), 'job.csv')), content_type='multipart/form-data').headers['Location']; assert where.endswith('/report?no3d=1')
+    first = c.get(where); assert first.status_code == 200 and (b'http-equiv="refresh"' in first.data or b'id="verdicts"' in first.data)                # waits without script
+    wait_for(c, where.split('/report')[0]); page = c.get(where).data.decode(); assert 'id="verdicts"' in page and page.count('class="vrow"') == 2 and 'aeris_pilot_record' in page and 'Review your own log' in page
+    rec = web.record_base(web.JOBS['sample']['result'], True); assert rec['job']['sample'] and rec['job']['spray_runs'] == 23 and [f['id'] for f in rec['findings']] == ['f0', 'g0'] and all(f['verdict'] is None for f in rec['findings'])

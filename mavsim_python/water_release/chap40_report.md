@@ -16,6 +16,8 @@ code. Check: `pilot/check_pilot.py`.
 **Five software marks, five met.** They say the site is ready for a pilot
 to be run and counted. They say nothing about how the pilot will go.
 
+> **Amended with chapter 41-R, while no record existed.** A review showed that the time mark P1 could be given on a single timing among thirty jobs. P1 is now judged only if at least 20 jobs, and at least two thirds of all jobs, state both times; the summary says how many do. The other marks are unchanged.
+
 ## The protocol, fixed beforehand
 
 Operators review their own completed jobs. For each job they upload the

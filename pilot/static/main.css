@@ -45,3 +45,4 @@ footer{border-top:1px solid var(--line);padding:26px 0 44px;color:var(--faint);f
 .form input::placeholder,.form textarea::placeholder{color:var(--faint)}.form input:focus,.form textarea:focus{outline:none;border-color:var(--amber);box-shadow:0 0 0 3px rgba(255,178,36,.16)}
 .form .trap{position:absolute;left:-6000px;height:0;overflow:hidden}.form .cta{margin-top:6px}.ask .err{border:1px solid var(--red);border-radius:7px;padding:11px 14px;color:#ffb3a8;background:rgba(255,107,87,.08);margin:0 0 20px}
 .form input[type=file]{padding:9px}
+.form input[type=file]::file-selector-button{font:inherit;font-size:13px;margin-right:12px;padding:6px 12px;border:1px solid var(--line2);border-radius:5px;background:var(--panel2);color:var(--ink);cursor:pointer}

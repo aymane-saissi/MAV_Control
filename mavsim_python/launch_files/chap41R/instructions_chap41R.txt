@@ -1,0 +1,39 @@
+What it is
+  Six failures of the site found by review, fixed: a whole recording
+  without flow or without readings; a dead run among too few runs to
+  learn from; litres summed across gaps in the file; ground set aside
+  counted as outside the field; the pilot's time mark judged on one
+  timing; and no way to upload, judge or make a pilot record without
+  3D graphics. Also the correction of a chapter 38-R result that was
+  an artefact of its benchmark.
+
+Run the demo
+  python launch_files/chap41R/mavsim_chap41R.py
+  Starts the site on this machine and opens the browser. At the top
+  of the file: CASE ('all_zero', 'all_blank', 'three_runs', 'two_fast',
+  'only_spraying'), WITHOUT_3D, PORT. As delivered: the sample job with
+  every reported flow zero; the review opens by saying so. With
+  WITHOUT_3D = True the upload page for browsers without 3D opens.
+
+Run the check (about 8 minutes; needs node with playwright and git)
+  python pilot/check_41r.py                (from the top of the repository)
+  Plan, frozen beforehand: water_release/chap41R_plan.json
+  Eight marks, eight met.
+
+The corrected result
+  Chapter 38-R said flow swinging with a 2 s period is not seen at all
+  at one reading a second. Its benchmark planted every swing on the
+  zero crossings. A quarter-cycle later 21 of 24 are found; at random
+  phase 18 of 24.
+
+Limits
+  The tests are written to the reviewer's descriptions, not his own
+  script. Every job is made up.
+
+Record the video
+  python launch_files/chap41R/record_chap41R_video.py out.mp4
+  The result is chap41R_review_failures_fixed.mp4 at the top of the
+  repository.
+
+Report
+  water_release/chap41R_report.md

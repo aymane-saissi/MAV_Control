@@ -187,3 +187,8 @@ def test_40_pilot_ready_five_of_five_and_the_pilot_itself_not_run():
 def test_41_flow_only_review_five_of_six():
     r = J('chap41_results.json'); want = dict.fromkeys(r['pass'], True); want['F6_nothing_else_changed'] = False; assert r['pass'] == want and len(want) == 6
     assert all(r['F6']['sample_at_its_own_speed_same_as_before'].values()) and r['F3']['model_output_in_the_result'] == [] and r['F2']['listed'] == [[9, 'flow fault']] and 'afterwards_no_mark' in r
+
+
+def test_41R_review_failures_eight_of_eight():
+    r = J('chap41R_results.json'); assert all(r['pass'].values()) and len(r['pass']) == 8 and r['Q8']['check_listings_same'] == r['Q8']['check_listings_compared'] == 130
+    assert r['Q7']['requests_made_by_verdicts_and_the_record'] == 0 and r['Q6']['one_timing_in_30']['P1'] is None and 'amended_before_any_record' in J('chap40_plan.json')

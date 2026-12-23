@@ -84,7 +84,9 @@ and a replay coloured by flow reported over flow asked for, with no dose
 map and no coverage figure (chapter 41; `python pilot/check_flow_only.py`).
 
 If the browser cannot start 3D graphics, the visitor is taken to the
-written report.
+written report, which carries the verdict buttons and the pilot record;
+`/upload` is an upload page that needs no 3D (chapter 41-R;
+`python pilot/check_41r.py`).
 
 "Request a pilot" is a form on the site (`/request`) once the site has
 been told where to send requests and how. Set these in the service's

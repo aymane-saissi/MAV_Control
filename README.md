@@ -52,7 +52,7 @@ part of the result.
 | 30 to 32 | What a line of cards can and cannot tell; which extra measurement is worth asking for; learning an aircraft's flow from its first spray runs. |
 | 34 to 36 | One run from a flight log to a deposit map with its uncertainty and a written list of discrepancies; the sideways error; how far a whole-field map can be relied on. |
 
-Chapters marked `-R` (30-R, 31-R, 32-R, 34-R, 36-R, 38-R) are reruns made after
+Chapters marked `-R` (30-R, 31-R, 32-R, 34-R, 36-R, 38-R, 41-R) are reruns made after
 an outside review found a fault. The original chapter and its verdict are
 kept; the rerun says what changed.
 
@@ -123,6 +123,7 @@ top of the repository (`chapNN_*.mp4`).
 | The flow check repaired (38-R) | eight of nine marks: false alarms 0.3 %, unsteady flow found, a fault on an early run listed without spoiling the rest. With a recorder reading once a second only large faults are found (a steady loss from 25 %) |
 | The commercial pilot (40) | protocol fixed and the site ready (five of five software marks). Not run: time saved and actionable findings are not yet measured |
 | A review without the spray model (41) | jobs flown outside 45 to 75 m/s (helicopters, drones) get the flow check and lane gaps, with no coverage map; five of six marks; made-up jobs only |
+| Six failures of the site found by review (41-R) | all fixed, eight of eight marks; and one chapter 38-R result withdrawn as an artefact of its benchmark |
 | How much of a field map can be trusted cell by cell (36-R) | 3 % from track and flow alone; 40 % with everything recorded; 79 % if the model had no sideways error |
 
 ## Data

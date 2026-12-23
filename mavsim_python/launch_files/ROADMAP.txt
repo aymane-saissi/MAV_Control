@@ -378,6 +378,24 @@ Next
     existing test asserted the refusal this replaces. All jobs made up.
     Report: water_release/chap41_report.md.
 
+41-R Six failures found by review (done)
+    A reviewer's six new tests all failed: a whole recording without
+    flow or readings said nothing; a dead run among fewer than three
+    ordinary runs was dropped; litres were summed across gaps in the
+    file; ground set aside counted as outside the field; the pilot's
+    time mark could rest on one timing; and without 3D graphics there
+    was no upload, no verdict and no record. All fixed; eight marks,
+    eight met. Also corrected: chapter 38-R's "swinging flow is not
+    seen at all at one reading a second" was an artefact of a benchmark
+    that planted every swing on its zero crossings.
+    Report: water_release/chap41R_report.md.
+
+42 A benchmark of what a recorder can show (proposed)
+    The flow check against recorder interval, the phase of a fault
+    relative to the readings, timing jitter, missing rows and reading
+    noise: what can be seen at all, and with what chance. Replaces the
+    fixed-phase benchmark of chapter 38.
+
 40b The pilot run (waiting for operators)
     Records from at least 5 operators and 30 jobs, counted with
     pilot/summarise_records.py against the marks of chapter 40. Also

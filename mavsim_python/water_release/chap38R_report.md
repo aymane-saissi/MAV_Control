@@ -17,6 +17,8 @@ faults. That was expected; the size of the price was not.
 The check reads the recorder alone. The faults are planted, and all jobs
 but two are made up.
 
+> **Corrected with chapter 41-R.** Where this report says swinging flow is "not seen at all" at one reading a second, that is an artefact of the benchmark, found by review: every swing was planted starting at the first spraying reading, so with readings a whole second apart each one fell on a zero crossing of the swing. Planted a quarter-cycle later the same swings are found 21 times in 24, and at a random phase 18 in 24. The honest statement is that at this rate unsteady flow shows or not depending on where the readings fall. The verdict on R3 is unchanged: four other families fall short there. A proper benchmark of rate, phase, jitter and noise is chapter 42.
+
 ## The repairs
 
 | chapter 38 found | repair |
