@@ -1,0 +1,37 @@
+{
+ "names": [
+  "level",
+  "spread",
+  "slope",
+  "dip",
+  "low2",
+  "start",
+  "end"
+ ],
+ "zc": 6.5,
+ "weights": [
+  0.7162744545704399,
+  0.5490523425159962,
+  0.06545641449831022,
+  0.5572178086395707,
+  0.49650442646888965,
+  0.45491217125132116,
+  0.39214919155929256
+ ],
+ "bias": -6.026602049356548,
+ "cut": -1.2695609178225882,
+ "trained_on": {
+  "runs": 20014,
+  "faulty": 3394,
+  "clean": 16620,
+  "recorders": 12,
+  "jobs": "recorder_bench seeds 300 to 311"
+ },
+ "target_false_alarms": 0.015,
+ "on_training": {
+  "rules_clean_listed": 0.014620938628158844,
+  "learned_clean_listed": 0.015042117930204572,
+  "rules_faulty_listed_by_z_alone": 0.8951090159104301,
+  "learned_faulty_listed": 0.9104301708898055
+ }
+}

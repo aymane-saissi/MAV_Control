@@ -1,0 +1,5707 @@
+{
+ "plan": {
+  "title": "Chapter 39: a better flow detector, hand-written and learned, scored against what is in the record",
+  "written": "before any of the code. Known beforehand: all of chapter 42's results for the present check (flow_check_r): at one reading a second it lists 80 % of 10 % losses, 50 % of 1 s late openings, 35 % of 1 s early shut-offs, 59 % of ramps to 85 %, all of them in the record; at 0.4 s it lists 69 % of 1 s early shut-offs; its false alarms are 0 to 3 %. Nothing about the new detectors has been run.",
+  "why": "Chapter 42 separated faults that are not in the readings from faults that are there and not listed, and found the second kind large at one reading a second and for shutting early. The present check holds back there because its volume and edge measures mix the fault with the uncertainty of when the switch was thrown. The question is how much of that gap better measures recover, and whether a learned detector recovers more than hand-written rules on the same measures. 'AI' is tried here as one candidate among others, judged the same way.",
+  "the_measures": "water_release/flow_detect.py. For every ordinary run, from its readings of reported over asked flow: level (median in steady spraying, after the first 2 s and before the last 0.5 s); spread (standard deviation about a straight line in steady spraying); slope (change of that line from start to end); dip (depth of the lowest reading in steady spraying below the run's level); low2 (lowest mean over 2 s); start (seconds from the first spraying reading to the flow passing half its usual level, interpolated between readings); end (the same before the last spraying reading). Each is compared with the job's own middle value and its own run-to-run scatter (median and median absolute deviation over the runs), with a floor on the scatter, giving a robust z-score. Runs with no flow or no readings are named as now.",
+  "the_detectors": {
+   "present": "flow_check_r.check as chapter 41-R left it.",
+   "rules": "a run is listed if any measure has a robust z beyond a critical value AND a size that matters: level off by 3 % or more; start or end off by 0.4 s or more; dip of 15 % or more; low2 below 85 %; spread above 4 % of the flow; slope of 8 % or more. One critical value for all measures, set on the training jobs so that 1.5 % of clean runs are listed. The words name the measures that fired.",
+   "learned": "a logistic regression on the same robust z-scores (their sizes, capped at 20), fitted on the training jobs to tell runs with a planted fault that is in the record from clean runs; its threshold set on the training jobs for the same 1.5 %. It explains itself by the measures that contributed most to the score. No other learned model is tried: none is installed, and a model that cannot say why it listed a run is not what an operator can act on."
+  },
+  "training_and_test": {
+   "training": "recorder_bench jobs with seeds 300 to 311 (the benchmark of chapter 42 uses 0 to 7 and 100 to 115), under the eight base recorders and four with jitter or lost rows; faults of every family with sizes drawn at random from continuous ranges covering chapter 42's, up to four runs faulty in a record.",
+   "test": "chapter 42's benchmark exactly: the same jobs, runs, faults and recorder seeds, so every trial is paired with the present check's. The measures are computed once per record and all three detectors read the same numbers."
+  },
+  "pass_marks": {
+   "D1_the_gap_at_one_reading_a_second": "at 1.0 s, sampled and averaged together, over the clear faults of chapter 42 that are in the record: the better of the two new detectors lists at least 15 points more than the present check.",
+   "D2_no_more_false_alarms": "that detector lists no more than 5 % of clean runs in any of the eight base recorders, and no more than 1 point above the present check overall.",
+   "D3_nothing_lost_at_fast_recorders": "at 0.1, 0.2 and 0.4 s that detector is no more than 3 points below the present check in any family of clear faults, and lists at least 90 % of 1 s early shut-offs at 0.4 s (present: 69 %).",
+   "D4_the_recorded_jobs": "on the 2024 AT-502B job both new detectors list run 42 and runs 43, 44 and 45 (no flow) and at most two other runs; on the 2018 job at most one run.",
+   "D5_outside_its_training": "on the made-up jobs of chapter 38 (another generator; seeds 16 to 31, nothing planted) both new detectors list no more than 5 % of runs overall and no more than 10 % at any interval.",
+   "D6_it_says_why": "for clear planted faults that are listed, the measure named first matches the fault (loss: level; late opening: start; early shut-off: end; stop or half flow: dip or low2; swing: spread; ramp: slope or level) in at least 80 % of cases, for each new detector.",
+   "D7_learned_beats_rules": "at the same false-alarm setting the learned detector lists at least 5 points more than the rules, over the clear faults in the record at 1.0 s."
+  },
+  "reported_without_a_mark": "every cell for the three detectors; the gap to 'in the record' that remains; the learned detector's weights; what the site would list differently.",
+  "not_done_here": "replacing the site's check (it stays on the present one until operators' data can judge the change); models that cannot explain themselves; real recorders.",
+  "expectation_recorded_beforehand": "D1 met: timing measures that do not depend on volume should lift late openings and early shut-offs at 1.0 s well above 50 % and 35 %, and a level measure from steady readings should take 10 % losses to nearly 100 %. D2 met, but the clean rate on the test jobs will differ from the 1.5 % set on training jobs; perhaps 1 to 4 %. D3 met. D4 doubtful: the recorded job has start-ups and shut-offs that differ from run to run for reasons that are not faults, and the timing measures may list several; this is the mark I trust least. D5 doubtful for the same reason at 1.0 s. D6 met for the rules; for the learned detector a swing may be named by 'dip' or 'low2' rather than 'spread'. D7 not met: on seven good measures a straight-line model has little to add over rules, and may do worse where one measure alone carries the fault. If so, that is the finding: the gain is in the measures, not in the learning."
+ },
+ "model": {
+  "names": [
+   "level",
+   "spread",
+   "slope",
+   "dip",
+   "low2",
+   "start",
+   "end"
+  ],
+  "zc": 6.5,
+  "weights": [
+   0.7162744545704399,
+   0.5490523425159962,
+   0.06545641449831022,
+   0.5572178086395707,
+   0.49650442646888965,
+   0.45491217125132116,
+   0.39214919155929256
+  ],
+  "bias": -6.026602049356548,
+  "cut": -1.2695609178225882,
+  "trained_on": {
+   "runs": 20014,
+   "faulty": 3394,
+   "clean": 16620,
+   "recorders": 12,
+   "jobs": "recorder_bench seeds 300 to 311"
+  },
+  "target_false_alarms": 0.015,
+  "on_training": {
+   "rules_clean_listed": 0.014620938628158844,
+   "learned_clean_listed": 0.015042117930204572,
+   "rules_faulty_listed_by_z_alone": 0.8951090159104301,
+   "learned_faulty_listed": 0.9104301708898055
+  }
+ },
+ "grid": {
+  "0.1|sampled": {
+   "interval_s": 0.1,
+   "reading": "sampled",
+   "false_alarms": {
+    "present": {
+     "listed": 0,
+     "runs": 320,
+     "share": 0.0
+    },
+    "rules": {
+     "listed": 0,
+     "runs": 320,
+     "share": 0.0
+    },
+    "learned": {
+     "listed": 0,
+     "runs": 320,
+     "share": 0.0
+    }
+   },
+   "faults": {
+    "steady_loss_pct=5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 0.5208333333333334,
+      "rules": 0.041666666666666664,
+      "learned": 0.8229166666666666
+     },
+     "found_in_the_record": {
+      "present": 50,
+      "rules": 4,
+      "learned": 79
+     },
+     "found_n": {
+      "present": 50,
+      "rules": 4,
+      "learned": 79
+     },
+     "named_right": {
+      "rules": 4,
+      "learned": 79
+     }
+    },
+    "steady_loss_pct=7.5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 0.6875,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 66,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 66,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 66,
+      "learned": 96
+     }
+    },
+    "steady_loss_pct=10": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 0.9895833333333334,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 95,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 95,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 95,
+      "learned": 96
+     }
+    },
+    "steady_loss_pct=15": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 80,
+      "learned": 96
+     }
+    },
+    "steady_loss_pct=25": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 11,
+      "learned": 96
+     }
+    },
+    "opens_late_s=0.25": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 0.010416666666666666,
+      "rules": 0.0,
+      "learned": 0.020833333333333332
+     },
+     "found_in_the_record": {
+      "present": 1,
+      "rules": 0,
+      "learned": 2
+     },
+     "found_n": {
+      "present": 1,
+      "rules": 0,
+      "learned": 2
+     },
+     "named_right": {
+      "rules": 0,
+      "learned": 1
+     }
+    },
+    "opens_late_s=0.5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 0.4479166666666667,
+      "rules": 0.28125,
+      "learned": 0.25
+     },
+     "found_in_the_record": {
+      "present": 43,
+      "rules": 27,
+      "learned": 24
+     },
+     "found_n": {
+      "present": 43,
+      "rules": 27,
+      "learned": 24
+     },
+     "named_right": {
+      "rules": 27,
+      "learned": 23
+     }
+    },
+    "opens_late_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 96,
+      "learned": 88
+     }
+    },
+    "opens_late_s=2": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 96,
+      "learned": 0
+     }
+    },
+    "shuts_early_s=0.25": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 0.010416666666666666,
+      "rules": 0.0,
+      "learned": 0.0
+     },
+     "found_in_the_record": {
+      "present": 1,
+      "rules": 0,
+      "learned": 0
+     },
+     "found_n": {
+      "present": 1,
+      "rules": 0,
+      "learned": 0
+     },
+     "named_right": {
+      "rules": 0,
+      "learned": 0
+     }
+    },
+    "shuts_early_s=0.5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 0.1875,
+      "rules": 0.28125,
+      "learned": 0.052083333333333336
+     },
+     "found_in_the_record": {
+      "present": 18,
+      "rules": 27,
+      "learned": 5
+     },
+     "found_n": {
+      "present": 18,
+      "rules": 27,
+      "learned": 5
+     },
+     "named_right": {
+      "rules": 27,
+      "learned": 5
+     }
+    },
+    "shuts_early_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 0.9791666666666666,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 94,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 94,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 0,
+      "learned": 0
+     }
+    },
+    "shuts_early_s=2": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 0,
+      "learned": 0
+     }
+    },
+    "stop_for_s=0.25": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 29,
+      "learned": 96
+     }
+    },
+    "stop_for_s=0.5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 0,
+      "learned": 96
+     }
+    },
+    "stop_for_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 0,
+      "learned": 96
+     }
+    },
+    "stop_for_s=2": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 0,
+      "learned": 96
+     }
+    },
+    "half_flow_for_s=0.5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 70,
+      "learned": 96
+     }
+    },
+    "half_flow_for_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 30,
+      "learned": 96
+     }
+    },
+    "half_flow_for_s=2": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 0,
+      "learned": 96
+     }
+    },
+    "swing_pct_period_2s=10": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 95,
+      "learned": 95
+     }
+    },
+    "swing_pct_period_2s=20": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 96,
+      "learned": 91
+     }
+    },
+    "swing_pct_period_2s=40": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 96,
+      "learned": 0
+     }
+    },
+    "swing_40pct_period_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 96,
+      "learned": 0
+     }
+    },
+    "swing_40pct_period_s=4": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 96,
+      "learned": 0
+     }
+    },
+    "ramp_down_to_pct=85": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 96,
+      "learned": 29
+     }
+    },
+    "ramp_down_to_pct=70": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 94,
+      "learned": 86
+     }
+    }
+   }
+  },
+  "0.1|averaged": {
+   "interval_s": 0.1,
+   "reading": "averaged",
+   "false_alarms": {
+    "present": {
+     "listed": 0,
+     "runs": 320,
+     "share": 0.0
+    },
+    "rules": {
+     "listed": 0,
+     "runs": 320,
+     "share": 0.0
+    },
+    "learned": {
+     "listed": 0,
+     "runs": 320,
+     "share": 0.0
+    }
+   },
+   "faults": {
+    "steady_loss_pct=5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 0.5208333333333334,
+      "rules": 0.041666666666666664,
+      "learned": 0.8229166666666666
+     },
+     "found_in_the_record": {
+      "present": 50,
+      "rules": 4,
+      "learned": 79
+     },
+     "found_n": {
+      "present": 50,
+      "rules": 4,
+      "learned": 79
+     },
+     "named_right": {
+      "rules": 4,
+      "learned": 79
+     }
+    },
+    "steady_loss_pct=7.5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 0.6875,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 66,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 66,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 66,
+      "learned": 96
+     }
+    },
+    "steady_loss_pct=10": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 0.9895833333333334,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 95,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 95,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 95,
+      "learned": 96
+     }
+    },
+    "steady_loss_pct=15": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 82,
+      "learned": 96
+     }
+    },
+    "steady_loss_pct=25": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 13,
+      "learned": 96
+     }
+    },
+    "opens_late_s=0.25": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 0.020833333333333332,
+      "rules": 0.0,
+      "learned": 0.020833333333333332
+     },
+     "found_in_the_record": {
+      "present": 2,
+      "rules": 0,
+      "learned": 2
+     },
+     "found_n": {
+      "present": 2,
+      "rules": 0,
+      "learned": 2
+     },
+     "named_right": {
+      "rules": 0,
+      "learned": 1
+     }
+    },
+    "opens_late_s=0.5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 0.4895833333333333,
+      "rules": 0.2916666666666667,
+      "learned": 0.3020833333333333
+     },
+     "found_in_the_record": {
+      "present": 47,
+      "rules": 28,
+      "learned": 29
+     },
+     "found_n": {
+      "present": 47,
+      "rules": 28,
+      "learned": 29
+     },
+     "named_right": {
+      "rules": 28,
+      "learned": 28
+     }
+    },
+    "opens_late_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 94,
+      "learned": 80
+     }
+    },
+    "opens_late_s=2": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 96,
+      "learned": 0
+     }
+    },
+    "shuts_early_s=0.25": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 0.020833333333333332,
+      "rules": 0.0,
+      "learned": 0.0
+     },
+     "found_in_the_record": {
+      "present": 2,
+      "rules": 0,
+      "learned": 0
+     },
+     "found_n": {
+      "present": 2,
+      "rules": 0,
+      "learned": 0
+     },
+     "named_right": {
+      "rules": 0,
+      "learned": 0
+     }
+    },
+    "shuts_early_s=0.5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 0.1875,
+      "rules": 0.28125,
+      "learned": 0.052083333333333336
+     },
+     "found_in_the_record": {
+      "present": 18,
+      "rules": 27,
+      "learned": 5
+     },
+     "found_n": {
+      "present": 18,
+      "rules": 27,
+      "learned": 5
+     },
+     "named_right": {
+      "rules": 27,
+      "learned": 5
+     }
+    },
+    "shuts_early_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 0.90625,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 87,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 87,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 0,
+      "learned": 0
+     }
+    },
+    "shuts_early_s=2": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 0,
+      "learned": 0
+     }
+    },
+    "stop_for_s=0.25": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 46,
+      "learned": 96
+     }
+    },
+    "stop_for_s=0.5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 0,
+      "learned": 96
+     }
+    },
+    "stop_for_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 0,
+      "learned": 96
+     }
+    },
+    "stop_for_s=2": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 0,
+      "learned": 96
+     }
+    },
+    "half_flow_for_s=0.5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 73,
+      "learned": 96
+     }
+    },
+    "half_flow_for_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 36,
+      "learned": 96
+     }
+    },
+    "half_flow_for_s=2": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 0,
+      "learned": 96
+     }
+    },
+    "swing_pct_period_2s=10": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 96,
+      "learned": 96
+     }
+    },
+    "swing_pct_period_2s=20": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 96,
+      "learned": 89
+     }
+    },
+    "swing_pct_period_2s=40": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 96,
+      "learned": 0
+     }
+    },
+    "swing_40pct_period_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 96,
+      "learned": 0
+     }
+    },
+    "swing_40pct_period_s=4": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 96,
+      "learned": 0
+     }
+    },
+    "ramp_down_to_pct=85": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 96,
+      "learned": 29
+     }
+    },
+    "ramp_down_to_pct=70": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 94,
+      "learned": 86
+     }
+    }
+   }
+  },
+  "0.2|sampled": {
+   "interval_s": 0.2,
+   "reading": "sampled",
+   "false_alarms": {
+    "present": {
+     "listed": 0,
+     "runs": 320,
+     "share": 0.0
+    },
+    "rules": {
+     "listed": 0,
+     "runs": 320,
+     "share": 0.0
+    },
+    "learned": {
+     "listed": 0,
+     "runs": 320,
+     "share": 0.0
+    }
+   },
+   "faults": {
+    "steady_loss_pct=5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 0.4375,
+      "rules": 0.03125,
+      "learned": 0.875
+     },
+     "found_in_the_record": {
+      "present": 42,
+      "rules": 3,
+      "learned": 84
+     },
+     "found_n": {
+      "present": 42,
+      "rules": 3,
+      "learned": 84
+     },
+     "named_right": {
+      "rules": 3,
+      "learned": 84
+     }
+    },
+    "steady_loss_pct=7.5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 0.9791666666666666,
+      "rules": 0.6354166666666666,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 94,
+      "rules": 61,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 94,
+      "rules": 61,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 61,
+      "learned": 96
+     }
+    },
+    "steady_loss_pct=10": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 0.9895833333333334,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 95,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 95,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 95,
+      "learned": 96
+     }
+    },
+    "steady_loss_pct=15": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 71,
+      "learned": 96
+     }
+    },
+    "steady_loss_pct=25": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 4,
+      "learned": 96
+     }
+    },
+    "opens_late_s=0.25": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 0.0,
+      "rules": 0.0,
+      "learned": 0.010416666666666666
+     },
+     "found_in_the_record": {
+      "present": 0,
+      "rules": 0,
+      "learned": 1
+     },
+     "found_n": {
+      "present": 0,
+      "rules": 0,
+      "learned": 1
+     },
+     "named_right": {
+      "rules": 0,
+      "learned": 0
+     }
+    },
+    "opens_late_s=0.5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 0.3645833333333333,
+      "rules": 0.25,
+      "learned": 0.19791666666666666
+     },
+     "found_in_the_record": {
+      "present": 35,
+      "rules": 24,
+      "learned": 19
+     },
+     "found_n": {
+      "present": 35,
+      "rules": 24,
+      "learned": 19
+     },
+     "named_right": {
+      "rules": 24,
+      "learned": 19
+     }
+    },
+    "opens_late_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 0.9791666666666666
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 94
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 94
+     },
+     "named_right": {
+      "rules": 96,
+      "learned": 94
+     }
+    },
+    "opens_late_s=2": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 93,
+      "learned": 11
+     }
+    },
+    "shuts_early_s=0.25": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 0.010416666666666666,
+      "rules": 0.0,
+      "learned": 0.0
+     },
+     "found_in_the_record": {
+      "present": 1,
+      "rules": 0,
+      "learned": 0
+     },
+     "found_n": {
+      "present": 1,
+      "rules": 0,
+      "learned": 0
+     },
+     "named_right": {
+      "rules": 0,
+      "learned": 0
+     }
+    },
+    "shuts_early_s=0.5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 0.1875,
+      "rules": 0.22916666666666666,
+      "learned": 0.07291666666666667
+     },
+     "found_in_the_record": {
+      "present": 18,
+      "rules": 22,
+      "learned": 7
+     },
+     "found_n": {
+      "present": 18,
+      "rules": 22,
+      "learned": 7
+     },
+     "named_right": {
+      "rules": 22,
+      "learned": 7
+     }
+    },
+    "shuts_early_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 0.9479166666666666,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 91,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 91,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 0,
+      "learned": 0
+     }
+    },
+    "shuts_early_s=2": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 0,
+      "learned": 0
+     }
+    },
+    "stop_for_s=0.25": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 39,
+      "learned": 96
+     }
+    },
+    "stop_for_s=0.5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 0,
+      "learned": 96
+     }
+    },
+    "stop_for_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 0,
+      "learned": 96
+     }
+    },
+    "stop_for_s=2": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 0,
+      "learned": 96
+     }
+    },
+    "half_flow_for_s=0.5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 71,
+      "learned": 96
+     }
+    },
+    "half_flow_for_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 31,
+      "learned": 96
+     }
+    },
+    "half_flow_for_s=2": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 0,
+      "learned": 96
+     }
+    },
+    "swing_pct_period_2s=10": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 96,
+      "learned": 95
+     }
+    },
+    "swing_pct_period_2s=20": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 96,
+      "learned": 89
+     }
+    },
+    "swing_pct_period_2s=40": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 96,
+      "learned": 0
+     }
+    },
+    "swing_40pct_period_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 96,
+      "learned": 0
+     }
+    },
+    "swing_40pct_period_s=4": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 96,
+      "learned": 0
+     }
+    },
+    "ramp_down_to_pct=85": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 0.9791666666666666,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 94,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 94,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 95,
+      "learned": 24
+     }
+    },
+    "ramp_down_to_pct=70": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 78,
+      "learned": 78
+     }
+    }
+   }
+  },
+  "0.2|averaged": {
+   "interval_s": 0.2,
+   "reading": "averaged",
+   "false_alarms": {
+    "present": {
+     "listed": 0,
+     "runs": 320,
+     "share": 0.0
+    },
+    "rules": {
+     "listed": 0,
+     "runs": 320,
+     "share": 0.0
+    },
+    "learned": {
+     "listed": 0,
+     "runs": 320,
+     "share": 0.0
+    }
+   },
+   "faults": {
+    "steady_loss_pct=5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 0.4375,
+      "rules": 0.041666666666666664,
+      "learned": 0.875
+     },
+     "found_in_the_record": {
+      "present": 42,
+      "rules": 4,
+      "learned": 84
+     },
+     "found_n": {
+      "present": 42,
+      "rules": 4,
+      "learned": 84
+     },
+     "named_right": {
+      "rules": 4,
+      "learned": 84
+     }
+    },
+    "steady_loss_pct=7.5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 0.9791666666666666,
+      "rules": 0.6145833333333334,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 94,
+      "rules": 59,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 94,
+      "rules": 59,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 59,
+      "learned": 96
+     }
+    },
+    "steady_loss_pct=10": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 0.9895833333333334,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 95,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 95,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 95,
+      "learned": 96
+     }
+    },
+    "steady_loss_pct=15": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 71,
+      "learned": 96
+     }
+    },
+    "steady_loss_pct=25": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 3,
+      "learned": 96
+     }
+    },
+    "opens_late_s=0.25": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 0.010416666666666666,
+      "rules": 0.0,
+      "learned": 0.020833333333333332
+     },
+     "found_in_the_record": {
+      "present": 1,
+      "rules": 0,
+      "learned": 2
+     },
+     "found_n": {
+      "present": 1,
+      "rules": 0,
+      "learned": 2
+     },
+     "named_right": {
+      "rules": 0,
+      "learned": 1
+     }
+    },
+    "opens_late_s=0.5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 0.3958333333333333,
+      "rules": 0.3020833333333333,
+      "learned": 0.22916666666666666
+     },
+     "found_in_the_record": {
+      "present": 38,
+      "rules": 29,
+      "learned": 22
+     },
+     "found_n": {
+      "present": 38,
+      "rules": 29,
+      "learned": 22
+     },
+     "named_right": {
+      "rules": 29,
+      "learned": 22
+     }
+    },
+    "opens_late_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 0.9895833333333334
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 95
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 95
+     },
+     "named_right": {
+      "rules": 96,
+      "learned": 93
+     }
+    },
+    "opens_late_s=2": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 88,
+      "learned": 2
+     }
+    },
+    "shuts_early_s=0.25": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 0.010416666666666666,
+      "rules": 0.0,
+      "learned": 0.0
+     },
+     "found_in_the_record": {
+      "present": 1,
+      "rules": 0,
+      "learned": 0
+     },
+     "found_n": {
+      "present": 1,
+      "rules": 0,
+      "learned": 0
+     },
+     "named_right": {
+      "rules": 0,
+      "learned": 0
+     }
+    },
+    "shuts_early_s=0.5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 0.17708333333333334,
+      "rules": 0.3020833333333333,
+      "learned": 0.09375
+     },
+     "found_in_the_record": {
+      "present": 17,
+      "rules": 29,
+      "learned": 9
+     },
+     "found_n": {
+      "present": 17,
+      "rules": 29,
+      "learned": 9
+     },
+     "named_right": {
+      "rules": 29,
+      "learned": 9
+     }
+    },
+    "shuts_early_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 0.7395833333333334,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 71,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 71,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 0,
+      "learned": 0
+     }
+    },
+    "shuts_early_s=2": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 0,
+      "learned": 0
+     }
+    },
+    "stop_for_s=0.25": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 54,
+      "learned": 96
+     }
+    },
+    "stop_for_s=0.5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 0,
+      "learned": 96
+     }
+    },
+    "stop_for_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 0,
+      "learned": 96
+     }
+    },
+    "stop_for_s=2": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 0,
+      "learned": 96
+     }
+    },
+    "half_flow_for_s=0.5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 77,
+      "learned": 96
+     }
+    },
+    "half_flow_for_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 38,
+      "learned": 96
+     }
+    },
+    "half_flow_for_s=2": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 0,
+      "learned": 96
+     }
+    },
+    "swing_pct_period_2s=10": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 96,
+      "learned": 96
+     }
+    },
+    "swing_pct_period_2s=20": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 96,
+      "learned": 80
+     }
+    },
+    "swing_pct_period_2s=40": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 96,
+      "learned": 0
+     }
+    },
+    "swing_40pct_period_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 96,
+      "learned": 0
+     }
+    },
+    "swing_40pct_period_s=4": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 96,
+      "learned": 0
+     }
+    },
+    "ramp_down_to_pct=85": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 0.9791666666666666,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 94,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 94,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 96,
+      "learned": 21
+     }
+    },
+    "ramp_down_to_pct=70": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 78,
+      "learned": 76
+     }
+    }
+   }
+  },
+  "0.4|sampled": {
+   "interval_s": 0.4,
+   "reading": "sampled",
+   "false_alarms": {
+    "present": {
+     "listed": 3,
+     "runs": 320,
+     "share": 0.009375
+    },
+    "rules": {
+     "listed": 0,
+     "runs": 320,
+     "share": 0.0
+    },
+    "learned": {
+     "listed": 1,
+     "runs": 320,
+     "share": 0.003125
+    }
+   },
+   "faults": {
+    "steady_loss_pct=5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 0.3958333333333333,
+      "rules": 0.041666666666666664,
+      "learned": 0.9583333333333334
+     },
+     "found_in_the_record": {
+      "present": 38,
+      "rules": 4,
+      "learned": 92
+     },
+     "found_n": {
+      "present": 38,
+      "rules": 4,
+      "learned": 92
+     },
+     "named_right": {
+      "rules": 4,
+      "learned": 89
+     }
+    },
+    "steady_loss_pct=7.5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 0.9583333333333334,
+      "rules": 0.6458333333333334,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 92,
+      "rules": 62,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 92,
+      "rules": 62,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 62,
+      "learned": 96
+     }
+    },
+    "steady_loss_pct=10": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 0.9791666666666666,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 94,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 94,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 94,
+      "learned": 96
+     }
+    },
+    "steady_loss_pct=15": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 71,
+      "learned": 96
+     }
+    },
+    "steady_loss_pct=25": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 11,
+      "learned": 96
+     }
+    },
+    "opens_late_s=0.25": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 0.020833333333333332,
+      "rules": 0.0,
+      "learned": 0.010416666666666666
+     },
+     "found_in_the_record": {
+      "present": 2,
+      "rules": 0,
+      "learned": 1
+     },
+     "found_n": {
+      "present": 2,
+      "rules": 0,
+      "learned": 1
+     },
+     "named_right": {
+      "rules": 0,
+      "learned": 1
+     }
+    },
+    "opens_late_s=0.5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 0.4479166666666667,
+      "rules": 0.11458333333333333,
+      "learned": 0.0625
+     },
+     "found_in_the_record": {
+      "present": 43,
+      "rules": 11,
+      "learned": 6
+     },
+     "found_n": {
+      "present": 43,
+      "rules": 11,
+      "learned": 6
+     },
+     "named_right": {
+      "rules": 11,
+      "learned": 6
+     }
+    },
+    "opens_late_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 0.53125,
+      "learned": 0.6041666666666666
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 51,
+      "learned": 58
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 51,
+      "learned": 58
+     },
+     "named_right": {
+      "rules": 51,
+      "learned": 53
+     }
+    },
+    "opens_late_s=2": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 48,
+      "learned": 28
+     }
+    },
+    "shuts_early_s=0.25": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 0.020833333333333332,
+      "rules": 0.0,
+      "learned": 0.0
+     },
+     "found_in_the_record": {
+      "present": 2,
+      "rules": 0,
+      "learned": 0
+     },
+     "found_n": {
+      "present": 2,
+      "rules": 0,
+      "learned": 0
+     },
+     "named_right": {
+      "rules": 0,
+      "learned": 0
+     }
+    },
+    "shuts_early_s=0.5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 0.20833333333333334,
+      "rules": 0.08333333333333333,
+      "learned": 0.052083333333333336
+     },
+     "found_in_the_record": {
+      "present": 20,
+      "rules": 8,
+      "learned": 5
+     },
+     "found_n": {
+      "present": 20,
+      "rules": 8,
+      "learned": 5
+     },
+     "named_right": {
+      "rules": 8,
+      "learned": 5
+     }
+    },
+    "shuts_early_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 0.6875,
+      "rules": 0.5625,
+      "learned": 0.5833333333333334
+     },
+     "found_in_the_record": {
+      "present": 66,
+      "rules": 54,
+      "learned": 56
+     },
+     "found_n": {
+      "present": 66,
+      "rules": 54,
+      "learned": 56
+     },
+     "named_right": {
+      "rules": 23,
+      "learned": 17
+     }
+    },
+    "shuts_early_s=2": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 0,
+      "learned": 0
+     }
+    },
+    "stop_for_s=0.25": {
+     "trials": 96,
+     "in_the_record": 0.5729166666666666,
+     "seen": 55,
+     "found": {
+      "present": 0.5729166666666666,
+      "rules": 0.5729166666666666,
+      "learned": 0.5729166666666666
+     },
+     "found_in_the_record": {
+      "present": 55,
+      "rules": 55,
+      "learned": 55
+     },
+     "found_n": {
+      "present": 55,
+      "rules": 55,
+      "learned": 55
+     },
+     "named_right": {
+      "rules": 0,
+      "learned": 55
+     }
+    },
+    "stop_for_s=0.5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 0,
+      "learned": 96
+     }
+    },
+    "stop_for_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 0,
+      "learned": 96
+     }
+    },
+    "stop_for_s=2": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 0,
+      "learned": 96
+     }
+    },
+    "half_flow_for_s=0.5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 72,
+      "learned": 96
+     }
+    },
+    "half_flow_for_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 26,
+      "learned": 96
+     }
+    },
+    "half_flow_for_s=2": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 0,
+      "learned": 96
+     }
+    },
+    "swing_pct_period_2s=10": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 96,
+      "learned": 96
+     }
+    },
+    "swing_pct_period_2s=20": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 96,
+      "learned": 86
+     }
+    },
+    "swing_pct_period_2s=40": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 96,
+      "learned": 0
+     }
+    },
+    "swing_40pct_period_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 96,
+      "learned": 0
+     }
+    },
+    "swing_40pct_period_s=4": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 96,
+      "learned": 0
+     }
+    },
+    "ramp_down_to_pct=85": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 0.9791666666666666,
+      "rules": 0.96875,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 94,
+      "rules": 93,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 94,
+      "rules": 93,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 92,
+      "learned": 46
+     }
+    },
+    "ramp_down_to_pct=70": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 61,
+      "learned": 78
+     }
+    }
+   }
+  },
+  "0.4|averaged": {
+   "interval_s": 0.4,
+   "reading": "averaged",
+   "false_alarms": {
+    "present": {
+     "listed": 1,
+     "runs": 320,
+     "share": 0.003125
+    },
+    "rules": {
+     "listed": 0,
+     "runs": 320,
+     "share": 0.0
+    },
+    "learned": {
+     "listed": 3,
+     "runs": 320,
+     "share": 0.009375
+    }
+   },
+   "faults": {
+    "steady_loss_pct=5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 0.4375,
+      "rules": 0.03125,
+      "learned": 0.9583333333333334
+     },
+     "found_in_the_record": {
+      "present": 42,
+      "rules": 3,
+      "learned": 92
+     },
+     "found_n": {
+      "present": 42,
+      "rules": 3,
+      "learned": 92
+     },
+     "named_right": {
+      "rules": 3,
+      "learned": 89
+     }
+    },
+    "steady_loss_pct=7.5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 0.9583333333333334,
+      "rules": 0.65625,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 92,
+      "rules": 63,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 92,
+      "rules": 63,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 63,
+      "learned": 95
+     }
+    },
+    "steady_loss_pct=10": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 0.9791666666666666,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 94,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 94,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 94,
+      "learned": 96
+     }
+    },
+    "steady_loss_pct=15": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 71,
+      "learned": 96
+     }
+    },
+    "steady_loss_pct=25": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 10,
+      "learned": 96
+     }
+    },
+    "opens_late_s=0.25": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 0.010416666666666666,
+      "rules": 0.0,
+      "learned": 0.010416666666666666
+     },
+     "found_in_the_record": {
+      "present": 1,
+      "rules": 0,
+      "learned": 1
+     },
+     "found_n": {
+      "present": 1,
+      "rules": 0,
+      "learned": 1
+     },
+     "named_right": {
+      "rules": 0,
+      "learned": 1
+     }
+    },
+    "opens_late_s=0.5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 0.4895833333333333,
+      "rules": 0.10416666666666667,
+      "learned": 0.09375
+     },
+     "found_in_the_record": {
+      "present": 47,
+      "rules": 10,
+      "learned": 9
+     },
+     "found_n": {
+      "present": 47,
+      "rules": 10,
+      "learned": 9
+     },
+     "named_right": {
+      "rules": 10,
+      "learned": 8
+     }
+    },
+    "opens_late_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 0.6979166666666666,
+      "learned": 0.8541666666666666
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 67,
+      "learned": 82
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 67,
+      "learned": 82
+     },
+     "named_right": {
+      "rules": 67,
+      "learned": 68
+     }
+    },
+    "opens_late_s=2": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 43,
+      "learned": 12
+     }
+    },
+    "shuts_early_s=0.25": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 0.03125,
+      "rules": 0.0,
+      "learned": 0.010416666666666666
+     },
+     "found_in_the_record": {
+      "present": 3,
+      "rules": 0,
+      "learned": 1
+     },
+     "found_n": {
+      "present": 3,
+      "rules": 0,
+      "learned": 1
+     },
+     "named_right": {
+      "rules": 0,
+      "learned": 1
+     }
+    },
+    "shuts_early_s=0.5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 0.21875,
+      "rules": 0.10416666666666667,
+      "learned": 0.052083333333333336
+     },
+     "found_in_the_record": {
+      "present": 21,
+      "rules": 10,
+      "learned": 5
+     },
+     "found_n": {
+      "present": 21,
+      "rules": 10,
+      "learned": 5
+     },
+     "named_right": {
+      "rules": 10,
+      "learned": 4
+     }
+    },
+    "shuts_early_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 0.6458333333333334,
+      "rules": 0.8958333333333334,
+      "learned": 0.5625
+     },
+     "found_in_the_record": {
+      "present": 62,
+      "rules": 86,
+      "learned": 54
+     },
+     "found_n": {
+      "present": 62,
+      "rules": 86,
+      "learned": 54
+     },
+     "named_right": {
+      "rules": 85,
+      "learned": 44
+     }
+    },
+    "shuts_early_s=2": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 0,
+      "learned": 0
+     }
+    },
+    "stop_for_s=0.25": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 0.9791666666666666,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 94,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 94,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 72,
+      "learned": 96
+     }
+    },
+    "stop_for_s=0.5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 1,
+      "learned": 96
+     }
+    },
+    "stop_for_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 0,
+      "learned": 96
+     }
+    },
+    "stop_for_s=2": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 0,
+      "learned": 96
+     }
+    },
+    "half_flow_for_s=0.5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 0.96875,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 93,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 93,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 86,
+      "learned": 96
+     }
+    },
+    "half_flow_for_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 44,
+      "learned": 96
+     }
+    },
+    "half_flow_for_s=2": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 0,
+      "learned": 96
+     }
+    },
+    "swing_pct_period_2s=10": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 0.9791666666666666,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 94,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 94,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 96,
+      "learned": 96
+     }
+    },
+    "swing_pct_period_2s=20": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 96,
+      "learned": 96
+     }
+    },
+    "swing_pct_period_2s=40": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 96,
+      "learned": 0
+     }
+    },
+    "swing_40pct_period_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 96,
+      "learned": 0
+     }
+    },
+    "swing_40pct_period_s=4": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 96,
+      "learned": 0
+     }
+    },
+    "ramp_down_to_pct=85": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 0.96875,
+      "rules": 0.96875,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 93,
+      "rules": 93,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 93,
+      "rules": 93,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 93,
+      "learned": 45
+     }
+    },
+    "ramp_down_to_pct=70": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 61,
+      "learned": 70
+     }
+    }
+   }
+  },
+  "1|sampled": {
+   "interval_s": 1.0,
+   "reading": "sampled",
+   "false_alarms": {
+    "present": {
+     "listed": 10,
+     "runs": 320,
+     "share": 0.03125
+    },
+    "rules": {
+     "listed": 47,
+     "runs": 320,
+     "share": 0.146875
+    },
+    "learned": {
+     "listed": 42,
+     "runs": 320,
+     "share": 0.13125
+    }
+   },
+   "faults": {
+    "steady_loss_pct=5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 0.3020833333333333,
+      "rules": 0.13541666666666666,
+      "learned": 0.7395833333333334
+     },
+     "found_in_the_record": {
+      "present": 29,
+      "rules": 13,
+      "learned": 71
+     },
+     "found_n": {
+      "present": 29,
+      "rules": 13,
+      "learned": 71
+     },
+     "named_right": {
+      "rules": 3,
+      "learned": 60
+     }
+    },
+    "steady_loss_pct=7.5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 0.6354166666666666,
+      "rules": 0.4270833333333333,
+      "learned": 0.96875
+     },
+     "found_in_the_record": {
+      "present": 61,
+      "rules": 41,
+      "learned": 93
+     },
+     "found_n": {
+      "present": 61,
+      "rules": 41,
+      "learned": 93
+     },
+     "named_right": {
+      "rules": 35,
+      "learned": 88
+     }
+    },
+    "steady_loss_pct=10": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 0.8020833333333334,
+      "rules": 0.6875,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 77,
+      "rules": 66,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 77,
+      "rules": 66,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 63,
+      "learned": 93
+     }
+    },
+    "steady_loss_pct=15": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 0.8958333333333334,
+      "rules": 0.9895833333333334,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 86,
+      "rules": 95,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 86,
+      "rules": 95,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 76,
+      "learned": 94
+     }
+    },
+    "steady_loss_pct=25": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 47,
+      "learned": 95
+     }
+    },
+    "opens_late_s=0.25": {
+     "trials": 96,
+     "in_the_record": 0.9375,
+     "seen": 90,
+     "found": {
+      "present": 0.0625,
+      "rules": 0.17708333333333334,
+      "learned": 0.09375
+     },
+     "found_in_the_record": {
+      "present": 6,
+      "rules": 16,
+      "learned": 9
+     },
+     "found_n": {
+      "present": 6,
+      "rules": 17,
+      "learned": 9
+     },
+     "named_right": {
+      "rules": 8,
+      "learned": 7
+     }
+    },
+    "opens_late_s=0.5": {
+     "trials": 96,
+     "in_the_record": 0.9895833333333334,
+     "seen": 95,
+     "found": {
+      "present": 0.07291666666666667,
+      "rules": 0.17708333333333334,
+      "learned": 0.14583333333333334
+     },
+     "found_in_the_record": {
+      "present": 7,
+      "rules": 17,
+      "learned": 14
+     },
+     "found_n": {
+      "present": 7,
+      "rules": 17,
+      "learned": 14
+     },
+     "named_right": {
+      "rules": 11,
+      "learned": 12
+     }
+    },
+    "opens_late_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 0.5,
+      "rules": 0.4166666666666667,
+      "learned": 0.34375
+     },
+     "found_in_the_record": {
+      "present": 48,
+      "rules": 40,
+      "learned": 33
+     },
+     "found_n": {
+      "present": 48,
+      "rules": 40,
+      "learned": 33
+     },
+     "named_right": {
+      "rules": 36,
+      "learned": 29
+     }
+    },
+    "opens_late_s=2": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 0.8333333333333334,
+      "learned": 0.8333333333333334
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 80,
+      "learned": 80
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 80,
+      "learned": 80
+     },
+     "named_right": {
+      "rules": 72,
+      "learned": 64
+     }
+    },
+    "shuts_early_s=0.25": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 0.010416666666666666,
+      "rules": 0.07291666666666667,
+      "learned": 0.020833333333333332
+     },
+     "found_in_the_record": {
+      "present": 1,
+      "rules": 7,
+      "learned": 2
+     },
+     "found_n": {
+      "present": 1,
+      "rules": 7,
+      "learned": 2
+     },
+     "named_right": {
+      "rules": 5,
+      "learned": 1
+     }
+    },
+    "shuts_early_s=0.5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 0.13541666666666666,
+      "rules": 0.21875,
+      "learned": 0.15625
+     },
+     "found_in_the_record": {
+      "present": 13,
+      "rules": 21,
+      "learned": 15
+     },
+     "found_n": {
+      "present": 13,
+      "rules": 21,
+      "learned": 15
+     },
+     "named_right": {
+      "rules": 18,
+      "learned": 12
+     }
+    },
+    "shuts_early_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 0.3541666666666667,
+      "rules": 0.5729166666666666,
+      "learned": 0.5208333333333334
+     },
+     "found_in_the_record": {
+      "present": 34,
+      "rules": 55,
+      "learned": 50
+     },
+     "found_n": {
+      "present": 34,
+      "rules": 55,
+      "learned": 50
+     },
+     "named_right": {
+      "rules": 54,
+      "learned": 49
+     }
+    },
+    "shuts_early_s=2": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 0.96875,
+      "rules": 0.9895833333333334,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 93,
+      "rules": 95,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 93,
+      "rules": 95,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 3,
+      "learned": 3
+     }
+    },
+    "stop_for_s=0.25": {
+     "trials": 96,
+     "in_the_record": 0.2604166666666667,
+     "seen": 25,
+     "found": {
+      "present": 0.28125,
+      "rules": 0.3020833333333333,
+      "learned": 0.2708333333333333
+     },
+     "found_in_the_record": {
+      "present": 25,
+      "rules": 25,
+      "learned": 25
+     },
+     "found_n": {
+      "present": 27,
+      "rules": 29,
+      "learned": 26
+     },
+     "named_right": {
+      "rules": 0,
+      "learned": 25
+     }
+    },
+    "stop_for_s=0.5": {
+     "trials": 96,
+     "in_the_record": 0.6354166666666666,
+     "seen": 61,
+     "found": {
+      "present": 0.6458333333333334,
+      "rules": 0.6875,
+      "learned": 0.65625
+     },
+     "found_in_the_record": {
+      "present": 61,
+      "rules": 61,
+      "learned": 61
+     },
+     "found_n": {
+      "present": 62,
+      "rules": 66,
+      "learned": 63
+     },
+     "named_right": {
+      "rules": 0,
+      "learned": 61
+     }
+    },
+    "stop_for_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 0,
+      "learned": 96
+     }
+    },
+    "stop_for_s=2": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 0,
+      "learned": 92
+     }
+    },
+    "half_flow_for_s=0.5": {
+     "trials": 96,
+     "in_the_record": 0.4270833333333333,
+     "seen": 41,
+     "found": {
+      "present": 0.4583333333333333,
+      "rules": 0.4895833333333333,
+      "learned": 0.4479166666666667
+     },
+     "found_in_the_record": {
+      "present": 41,
+      "rules": 41,
+      "learned": 41
+     },
+     "found_n": {
+      "present": 44,
+      "rules": 47,
+      "learned": 43
+     },
+     "named_right": {
+      "rules": 8,
+      "learned": 41
+     }
+    },
+    "half_flow_for_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 21,
+      "learned": 96
+     }
+    },
+    "half_flow_for_s=2": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 0,
+      "learned": 96
+     }
+    },
+    "swing_pct_period_2s=10": {
+     "trials": 96,
+     "in_the_record": 0.9166666666666666,
+     "seen": 88,
+     "found": {
+      "present": 0.5625,
+      "rules": 0.7083333333333334,
+      "learned": 0.8333333333333334
+     },
+     "found_in_the_record": {
+      "present": 54,
+      "rules": 67,
+      "learned": 79
+     },
+     "found_n": {
+      "present": 54,
+      "rules": 68,
+      "learned": 80
+     },
+     "named_right": {
+      "rules": 65,
+      "learned": 72
+     }
+    },
+    "swing_pct_period_2s=20": {
+     "trials": 96,
+     "in_the_record": 0.96875,
+     "seen": 93,
+     "found": {
+      "present": 0.7708333333333334,
+      "rules": 0.875,
+      "learned": 0.9270833333333334
+     },
+     "found_in_the_record": {
+      "present": 73,
+      "rules": 83,
+      "learned": 89
+     },
+     "found_n": {
+      "present": 74,
+      "rules": 84,
+      "learned": 89
+     },
+     "named_right": {
+      "rules": 80,
+      "learned": 68
+     }
+    },
+    "swing_pct_period_2s=40": {
+     "trials": 96,
+     "in_the_record": 0.96875,
+     "seen": 93,
+     "found": {
+      "present": 0.84375,
+      "rules": 0.9166666666666666,
+      "learned": 0.9583333333333334
+     },
+     "found_in_the_record": {
+      "present": 81,
+      "rules": 88,
+      "learned": 92
+     },
+     "found_n": {
+      "present": 81,
+      "rules": 88,
+      "learned": 92
+     },
+     "named_right": {
+      "rules": 88,
+      "learned": 18
+     }
+    },
+    "swing_40pct_period_s=1": {
+     "trials": 96,
+     "in_the_record": 0.96875,
+     "seen": 93,
+     "found": {
+      "present": 0.9270833333333334,
+      "rules": 0.9270833333333334,
+      "learned": 0.9479166666666666
+     },
+     "found_in_the_record": {
+      "present": 88,
+      "rules": 89,
+      "learned": 90
+     },
+     "found_n": {
+      "present": 89,
+      "rules": 89,
+      "learned": 91
+     },
+     "named_right": {
+      "rules": 0,
+      "learned": 0
+     }
+    },
+    "swing_40pct_period_s=4": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 96,
+      "learned": 4
+     }
+    },
+    "ramp_down_to_pct=85": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 0.59375,
+      "rules": 0.78125,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 57,
+      "rules": 75,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 57,
+      "rules": 75,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 69,
+      "learned": 68
+     }
+    },
+    "ramp_down_to_pct=70": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 47,
+      "learned": 69
+     }
+    }
+   }
+  },
+  "1|averaged": {
+   "interval_s": 1.0,
+   "reading": "averaged",
+   "false_alarms": {
+    "present": {
+     "listed": 1,
+     "runs": 320,
+     "share": 0.003125
+    },
+    "rules": {
+     "listed": 0,
+     "runs": 320,
+     "share": 0.0
+    },
+    "learned": {
+     "listed": 3,
+     "runs": 320,
+     "share": 0.009375
+    }
+   },
+   "faults": {
+    "steady_loss_pct=5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 0.2708333333333333,
+      "rules": 0.03125,
+      "learned": 0.6354166666666666
+     },
+     "found_in_the_record": {
+      "present": 26,
+      "rules": 3,
+      "learned": 61
+     },
+     "found_n": {
+      "present": 26,
+      "rules": 3,
+      "learned": 61
+     },
+     "named_right": {
+      "rules": 3,
+      "learned": 60
+     }
+    },
+    "steady_loss_pct=7.5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 0.6354166666666666,
+      "rules": 0.3854166666666667,
+      "learned": 0.9583333333333334
+     },
+     "found_in_the_record": {
+      "present": 61,
+      "rules": 37,
+      "learned": 92
+     },
+     "found_n": {
+      "present": 61,
+      "rules": 37,
+      "learned": 92
+     },
+     "named_right": {
+      "rules": 37,
+      "learned": 91
+     }
+    },
+    "steady_loss_pct=10": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 0.8125,
+      "rules": 0.65625,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 78,
+      "rules": 63,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 78,
+      "rules": 63,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 63,
+      "learned": 93
+     }
+    },
+    "steady_loss_pct=15": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 0.90625,
+      "rules": 0.9895833333333334,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 87,
+      "rules": 95,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 87,
+      "rules": 95,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 78,
+      "learned": 94
+     }
+    },
+    "steady_loss_pct=25": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 51,
+      "learned": 96
+     }
+    },
+    "opens_late_s=0.25": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 0.020833333333333332,
+      "rules": 0.0,
+      "learned": 0.0
+     },
+     "found_in_the_record": {
+      "present": 2,
+      "rules": 0,
+      "learned": 0
+     },
+     "found_n": {
+      "present": 2,
+      "rules": 0,
+      "learned": 0
+     },
+     "named_right": {
+      "rules": 0,
+      "learned": 0
+     }
+    },
+    "opens_late_s=0.5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 0.11458333333333333,
+      "rules": 0.0,
+      "learned": 0.010416666666666666
+     },
+     "found_in_the_record": {
+      "present": 11,
+      "rules": 0,
+      "learned": 1
+     },
+     "found_n": {
+      "present": 11,
+      "rules": 0,
+      "learned": 1
+     },
+     "named_right": {
+      "rules": 0,
+      "learned": 1
+     }
+    },
+    "opens_late_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 0.625,
+      "rules": 0.010416666666666666,
+      "learned": 0.15625
+     },
+     "found_in_the_record": {
+      "present": 60,
+      "rules": 1,
+      "learned": 15
+     },
+     "found_n": {
+      "present": 60,
+      "rules": 1,
+      "learned": 15
+     },
+     "named_right": {
+      "rules": 1,
+      "learned": 9
+     }
+    },
+    "opens_late_s=2": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 0.6979166666666666,
+      "learned": 0.84375
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 67,
+      "learned": 81
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 67,
+      "learned": 81
+     },
+     "named_right": {
+      "rules": 27,
+      "learned": 17
+     }
+    },
+    "shuts_early_s=0.25": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 0.041666666666666664,
+      "rules": 0.0,
+      "learned": 0.0
+     },
+     "found_in_the_record": {
+      "present": 4,
+      "rules": 0,
+      "learned": 0
+     },
+     "found_n": {
+      "present": 4,
+      "rules": 0,
+      "learned": 0
+     },
+     "named_right": {
+      "rules": 0,
+      "learned": 0
+     }
+    },
+    "shuts_early_s=0.5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 0.19791666666666666,
+      "rules": 0.0,
+      "learned": 0.0
+     },
+     "found_in_the_record": {
+      "present": 19,
+      "rules": 0,
+      "learned": 0
+     },
+     "found_n": {
+      "present": 19,
+      "rules": 0,
+      "learned": 0
+     },
+     "named_right": {
+      "rules": 0,
+      "learned": 0
+     }
+    },
+    "shuts_early_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 0.5,
+      "rules": 0.041666666666666664,
+      "learned": 0.0625
+     },
+     "found_in_the_record": {
+      "present": 48,
+      "rules": 4,
+      "learned": 6
+     },
+     "found_n": {
+      "present": 48,
+      "rules": 4,
+      "learned": 6
+     },
+     "named_right": {
+      "rules": 4,
+      "learned": 3
+     }
+    },
+    "shuts_early_s=2": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 0.9895833333333334,
+      "rules": 0.71875,
+      "learned": 0.7916666666666666
+     },
+     "found_in_the_record": {
+      "present": 95,
+      "rules": 69,
+      "learned": 76
+     },
+     "found_n": {
+      "present": 95,
+      "rules": 69,
+      "learned": 76
+     },
+     "named_right": {
+      "rules": 5,
+      "learned": 7
+     }
+    },
+    "stop_for_s=0.25": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 0.625,
+      "rules": 0.9479166666666666,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 60,
+      "rules": 91,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 60,
+      "rules": 91,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 89,
+      "learned": 96
+     }
+    },
+    "stop_for_s=0.5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 51,
+      "learned": 96
+     }
+    },
+    "stop_for_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 0,
+      "learned": 96
+     }
+    },
+    "stop_for_s=2": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 0,
+      "learned": 89
+     }
+    },
+    "half_flow_for_s=0.5": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 0.5,
+      "rules": 0.9375,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 48,
+      "rules": 90,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 48,
+      "rules": 90,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 85,
+      "learned": 95
+     }
+    },
+    "half_flow_for_s=1": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 71,
+      "learned": 96
+     }
+    },
+    "half_flow_for_s=2": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 1.0,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 96,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 3,
+      "learned": 96
+     }
+    },
+    "swing_pct_period_2s=10": {
+     "trials": 96,
+     "in_the_record": 0.96875,
+     "seen": 93,
+     "found": {
+      "present": 0.19791666666666666,
+      "rules": 0.5,
+      "learned": 0.71875
+     },
+     "found_in_the_record": {
+      "present": 19,
+      "rules": 48,
+      "learned": 69
+     },
+     "found_n": {
+      "present": 19,
+      "rules": 48,
+      "learned": 69
+     },
+     "named_right": {
+      "rules": 48,
+      "learned": 61
+     }
+    },
+    "swing_pct_period_2s=20": {
+     "trials": 96,
+     "in_the_record": 0.9895833333333334,
+     "seen": 95,
+     "found": {
+      "present": 0.6770833333333334,
+      "rules": 0.8645833333333334,
+      "learned": 0.90625
+     },
+     "found_in_the_record": {
+      "present": 65,
+      "rules": 83,
+      "learned": 87
+     },
+     "found_n": {
+      "present": 65,
+      "rules": 83,
+      "learned": 87
+     },
+     "named_right": {
+      "rules": 82,
+      "learned": 82
+     }
+    },
+    "swing_pct_period_2s=40": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 0.71875,
+      "rules": 0.8229166666666666,
+      "learned": 0.8854166666666666
+     },
+     "found_in_the_record": {
+      "present": 69,
+      "rules": 79,
+      "learned": 85
+     },
+     "found_n": {
+      "present": 69,
+      "rules": 79,
+      "learned": 85
+     },
+     "named_right": {
+      "rules": 79,
+      "learned": 56
+     }
+    },
+    "swing_40pct_period_s=1": {
+     "trials": 96,
+     "in_the_record": 0.90625,
+     "seen": 87,
+     "found": {
+      "present": 0.0,
+      "rules": 0.0,
+      "learned": 0.0
+     },
+     "found_in_the_record": {
+      "present": 0,
+      "rules": 0,
+      "learned": 0
+     },
+     "found_n": {
+      "present": 0,
+      "rules": 0,
+      "learned": 0
+     },
+     "named_right": {
+      "rules": 0,
+      "learned": 0
+     }
+    },
+    "swing_40pct_period_s=4": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 0.9791666666666666,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 94,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 94,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 95,
+      "learned": 12
+     }
+    },
+    "ramp_down_to_pct=85": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 0.5416666666666666,
+      "rules": 0.7395833333333334,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 52,
+      "rules": 71,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 52,
+      "rules": 71,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 70,
+      "learned": 63
+     }
+    },
+    "ramp_down_to_pct=70": {
+     "trials": 96,
+     "in_the_record": 1.0,
+     "seen": 96,
+     "found": {
+      "present": 0.9791666666666666,
+      "rules": 1.0,
+      "learned": 1.0
+     },
+     "found_in_the_record": {
+      "present": 94,
+      "rules": 96,
+      "learned": 96
+     },
+     "found_n": {
+      "present": 94,
+      "rules": 96,
+      "learned": 96
+     },
+     "named_right": {
+      "rules": 48,
+      "learned": 67
+     }
+    }
+   }
+  }
+ },
+ "recorded_jobs": {
+  "at502b": {
+   "present": [
+    [
+     42,
+     "flow fault",
+     [
+      "volume -19.9 %",
+      "2 s of steady spraying at 31 % of expected"
+     ]
+    ],
+    [
+     43,
+     "no flow",
+     [
+      "spray switch on, no flow reported for 24 s of 24 s"
+     ]
+    ],
+    [
+     44,
+     "no flow",
+     [
+      "spray switch on, no flow reported for 11 s of 11 s"
+     ]
+    ],
+    [
+     45,
+     "no flow",
+     [
+      "spray switch on, no flow reported for 11 s of 11 s"
+     ]
+    ]
+   ],
+   "rules": [
+    [
+     19,
+     "flow fault",
+     [
+      "a reading 29 % below the run's level"
+     ]
+    ],
+    [
+     42,
+     "flow fault",
+     [
+      "unsteady: varies by 19 % in steady spraying",
+      "flow changes by -82 % along the run"
+     ]
+    ],
+    [
+     43,
+     "no flow",
+     [
+      "spray switch on, no flow reported for 24 s of 24 s"
+     ]
+    ],
+    [
+     44,
+     "no flow",
+     [
+      "spray switch on, no flow reported for 11 s of 11 s"
+     ]
+    ],
+    [
+     45,
+     "no flow",
+     [
+      "spray switch on, no flow reported for 11 s of 11 s"
+     ]
+    ]
+   ],
+   "learned": [
+    [
+     19,
+     "flow fault",
+     [
+      "a reading 29 % below the run's level",
+      "unsteady: varies by 3 % in steady spraying"
+     ]
+    ],
+    [
+     42,
+     "flow fault",
+     [
+      "a reading 76 % below the run's level",
+      "unsteady: varies by 19 % in steady spraying"
+     ]
+    ],
+    [
+     43,
+     "no flow",
+     [
+      "spray switch on, no flow reported for 24 s of 24 s"
+     ]
+    ],
+    [
+     44,
+     "no flow",
+     [
+      "spray switch on, no flow reported for 11 s of 11 s"
+     ]
+    ],
+    [
+     45,
+     "no flow",
+     [
+      "spray switch on, no flow reported for 11 s of 11 s"
+     ]
+    ]
+   ]
+  },
+  "at502b_2018": {
+   "present": [],
+   "rules": [],
+   "learned": []
+  }
+ },
+ "checks": {
+  "D1_found_of_those_in_the_record_at_1s": {
+   "present": 0.8717948717948718,
+   "rules": 0.8070404172099087,
+   "learned": 0.8509343763581052
+  },
+  "D1_better": "learned",
+  "D1_gain_points": -2.08604954367666,
+  "D2_false_alarms": {
+   "present": {
+    "0.1|sampled": 0.0,
+    "0.1|averaged": 0.0,
+    "0.2|sampled": 0.0,
+    "0.2|averaged": 0.0,
+    "0.4|sampled": 0.009375,
+    "0.4|averaged": 0.003125,
+    "1|sampled": 0.03125,
+    "1|averaged": 0.003125
+   },
+   "rules": {
+    "0.1|sampled": 0.0,
+    "0.1|averaged": 0.0,
+    "0.2|sampled": 0.0,
+    "0.2|averaged": 0.0,
+    "0.4|sampled": 0.0,
+    "0.4|averaged": 0.0,
+    "1|sampled": 0.146875,
+    "1|averaged": 0.0
+   },
+   "learned": {
+    "0.1|sampled": 0.0,
+    "0.1|averaged": 0.0,
+    "0.2|sampled": 0.0,
+    "0.2|averaged": 0.0,
+    "0.4|sampled": 0.003125,
+    "0.4|averaged": 0.009375,
+    "1|sampled": 0.13125,
+    "1|averaged": 0.009375
+   }
+  },
+  "D2_overall": {
+   "present": 0.005859375,
+   "rules": 0.018359375,
+   "learned": 0.019140625
+  },
+  "D3_change_against_present": {
+   "0.1|sampled|steady_loss_pct": 0.0,
+   "0.1|sampled|opens_late_s": 0.0,
+   "0.1|sampled|shuts_early_s": 0.01041666666666663,
+   "0.1|sampled|stop_for_s": 0.0,
+   "0.1|sampled|half_flow_for_s": 0.0,
+   "0.1|sampled|swing_pct_period_2s": 0.0,
+   "0.1|sampled|ramp_down_to_pct": 0.0,
+   "0.1|averaged|steady_loss_pct": 0.0,
+   "0.1|averaged|opens_late_s": 0.0,
+   "0.1|averaged|shuts_early_s": 0.046875,
+   "0.1|averaged|stop_for_s": 0.0,
+   "0.1|averaged|half_flow_for_s": 0.0,
+   "0.1|averaged|swing_pct_period_2s": 0.0,
+   "0.1|averaged|ramp_down_to_pct": 0.0,
+   "0.2|sampled|steady_loss_pct": 0.0,
+   "0.2|sampled|opens_late_s": -0.01041666666666663,
+   "0.2|sampled|shuts_early_s": 0.02604166666666663,
+   "0.2|sampled|stop_for_s": 0.0,
+   "0.2|sampled|half_flow_for_s": 0.0,
+   "0.2|sampled|swing_pct_period_2s": 0.0,
+   "0.2|sampled|ramp_down_to_pct": 0.0,
+   "0.2|averaged|steady_loss_pct": 0.0,
+   "0.2|averaged|opens_late_s": -0.00520833333333337,
+   "0.2|averaged|shuts_early_s": 0.13020833333333337,
+   "0.2|averaged|stop_for_s": 0.0,
+   "0.2|averaged|half_flow_for_s": 0.0,
+   "0.2|averaged|swing_pct_period_2s": 0.0,
+   "0.2|averaged|ramp_down_to_pct": 0.0,
+   "0.4|sampled|steady_loss_pct": 0.0,
+   "0.4|sampled|opens_late_s": -0.19791666666666663,
+   "0.4|sampled|shuts_early_s": -0.05208333333333337,
+   "0.4|sampled|stop_for_s": 0.0,
+   "0.4|sampled|half_flow_for_s": 0.0,
+   "0.4|sampled|swing_pct_period_2s": 0.0,
+   "0.4|sampled|ramp_down_to_pct": 0.0,
+   "0.4|averaged|steady_loss_pct": 0.0,
+   "0.4|averaged|opens_late_s": -0.07291666666666663,
+   "0.4|averaged|shuts_early_s": -0.04166666666666663,
+   "0.4|averaged|stop_for_s": 0.0,
+   "0.4|averaged|half_flow_for_s": 0.0,
+   "0.4|averaged|swing_pct_period_2s": 0.0,
+   "0.4|averaged|ramp_down_to_pct": 0.0
+  },
+  "D3_largest_loss": -0.19791666666666663,
+  "D3_early_shut_off_1s_at_0p4": {
+   "present": 0.6875,
+   "rules": 0.5625,
+   "learned": 0.5833333333333334
+  },
+  "D4": {
+   "rules": true,
+   "learned": true
+  },
+  "D5": {
+   "present": {
+    "overall": 0.003125,
+    "by_interval": {
+     "0.1": 0.0,
+     "0.2": 0.0,
+     "0.4": 0.0,
+     "1": 0.0125
+    }
+   },
+   "rules": {
+    "overall": 0.028125,
+    "by_interval": {
+     "0.1": 0.0,
+     "0.2": 0.0,
+     "0.4": 0.0,
+     "1": 0.1125
+    }
+   },
+   "learned": {
+    "overall": 0.03125,
+    "by_interval": {
+     "0.1": 0.0,
+     "0.2": 0.0,
+     "0.4": 0.025,
+     "1": 0.1
+    }
+   }
+  },
+  "D6_first_measure_matches": {
+   "rules": 0.46612623045744067,
+   "learned": 0.6917439596931181
+  },
+  "D7_learned_minus_rules_points": 4.38939591481965,
+  "largest_excess_over_the_record": 0.0,
+  "remaining_gap_at_1s": {
+   "present": 0.1282051282051282,
+   "rules": 0.1929595827900913,
+   "learned": 0.1490656236418948
+  },
+  "all_intervals": {
+   "present": 0.9565830891132096,
+   "rules": 0.9372625637685879,
+   "learned": 0.9478997069358515
+  }
+ },
+ "pass": {
+  "D1_the_gap_at_one_reading_a_second": false,
+  "D2_no_more_false_alarms": false,
+  "D3_nothing_lost_at_fast_recorders": false,
+  "D4_the_recorded_jobs": true,
+  "D5_outside_its_training": false,
+  "D6_it_says_why": false,
+  "D7_learned_beats_rules": false
+ }
+}

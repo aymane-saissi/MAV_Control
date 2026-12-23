@@ -39,6 +39,7 @@ def plant(job, k, kind, size, rng, phase=None):
 
 def flow(job, k, t, fault=None):
     """the true flow of run k at times t, L/min"""
+    if isinstance(fault, list): fault = next((f for f in fault if f['k'] == k), None)            # several faulty runs in one record (chapter 39's training)
     r = job['runs'][k]; t = np.asarray(t, float); ta, tb = r['ta'], r['tb']; kind = fault['kind'] if fault and fault['k'] == k else None; size = fault['size'] if kind else 0.0
     start = ta + (size if kind == 'opens_late_s' else 0.0); end = tb - (size if kind == 'shuts_early_s' else 0.0); s = t - start
     level = lambda q: r['gain'] * (1 - np.exp(-np.clip(q, 0, None) / job['tau_on'])) * (1 + job['over'] * np.exp(-np.clip(q, 0, None) / 0.5))
