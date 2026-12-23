@@ -248,3 +248,10 @@ def test_without_3d_a_log_can_be_uploaded_and_judged_on_the_written_report():
     first = c.get(where); assert first.status_code == 200 and (b'http-equiv="refresh"' in first.data or b'id="verdicts"' in first.data)                # waits without script
     wait_for(c, where.split('/report')[0]); page = c.get(where).data.decode(); assert 'id="verdicts"' in page and page.count('class="vrow"') == 2 and 'aeris_pilot_record' in page and 'Review your own log' in page
     rec = web.record_base(web.JOBS['sample']['result'], True); assert rec['job']['sample'] and rec['job']['spray_runs'] == 23 and [f['id'] for f in rec['findings']] == ['f0', 'g0'] and all(f['verdict'] is None for f in rec['findings'])
+
+
+def test_a_model_estimate_is_never_labelled_as_coming_from_the_recorder_and_the_sideways_error_is_stated_one_way():
+    c = web.app.test_client(); wait_for(c, '/job/sample'); js = c.get('/static/workspace.js').data.decode(); assert 'ESTIMATE · FROM THE SPRAY MODEL' in js and js.index('FROM THE RECORDER · ${clock(e.t)}') < js.index('${cost}`')
+    rep = c.get('/job/sample/report').data.decode(); assert 'an estimate from the spray model, not from the recorder' in rep
+    for where in ('/', '/job/sample', '/job/sample/report'):
+        page = c.get(where).data.decode(); assert '4 to 18 m' in page and 'up to 15 m to one side of the truth' not in page, where
