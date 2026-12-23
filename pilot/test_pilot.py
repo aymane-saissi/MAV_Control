@@ -196,3 +196,13 @@ def test_the_e_mail_itself_is_addressed_as_configured(monkeypatch):
     monkeypatch.setattr(smtplib, 'SMTP', Fake)
     web.send_request(dict(name='Ana Ruiz', email='ana@farm.example', company='Ruiz Aerial', region='Spain', aircraft='AT-502B', recorder='', message='hello'))
     m = seen['m']; assert m['To'] == 'owner@example.org' and m['From'] == 'sender@example.org' and m['Reply-To'] == 'ana@farm.example' and 'Ana Ruiz' in m['Subject'] and seen['tls'] and seen['password'] == 'abcdefghijklmnop' and seen['host'] == 'smtp.gmail.com' and 'hello' in m.get_content()
+
+
+def test_every_page_of_the_site_is_in_the_one_aeris_style(monkeypatch):
+    for k, v in (('AERIS_REQUEST_TO', 'owner@example.org'), ('AERIS_SMTP_USER', 'sender@example.org'), ('AERIS_SMTP_PASSWORD', 'x')): monkeypatch.setenv(k, v)
+    c = web.app.test_client(); wait_for(c, '/job/sample'); css = {f: c.get('/static/' + f).data.decode() for f in ('main.css', 'workspace.css')}
+    for where in ('/', '/request', '/request?sent=1', '/job/sample', '/job/sample/report', '/job/sample/report?no3d=1'):
+        page = c.get(where).data.decode(); sheet = page + ''.join(t for f, t in css.items() if f in page)
+        assert '#ffb224' in sheet and '#0d1014' in sheet, where                                    # the amber and the graphite of the console
+        for old in ('#145c3c', '#f6f7f3', '#1f7a4d', 'prefers-color-scheme', '<small>pilot</small>'): assert old not in sheet, (where, old)      # the light green pages of the first version
+        assert 'M5 25L16 6l11 19' in page or 'M5 23L16 7l11 16' in page, where                      # the Aeris mark

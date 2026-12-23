@@ -159,7 +159,8 @@ def cell_size(T):
 
 
 def png(draw):
-    fig, ax = plt.subplots(figsize=(9.2, 4.6)); draw(fig, ax); fig.tight_layout(); b = io.BytesIO(); fig.savefig(b, format='png', dpi=95); plt.close(fig)
+    with plt.rc_context({'figure.facecolor': '#14181e', 'axes.facecolor': '#0d1014', 'savefig.facecolor': '#14181e', 'text.color': '#e6eaf0', 'axes.labelcolor': '#9aa4b2', 'axes.edgecolor': '#323b48', 'xtick.color': '#9aa4b2', 'ytick.color': '#9aa4b2', 'font.size': 10}):   # the report's pictures, in the site's colours
+        fig, ax = plt.subplots(figsize=(9.2, 4.6)); draw(fig, ax); fig.tight_layout(); b = io.BytesIO(); fig.savefig(b, format='png', dpi=95); plt.close(fig)
     return 'data:image/png;base64,' + base64.b64encode(b.getvalue()).decode()
 
 

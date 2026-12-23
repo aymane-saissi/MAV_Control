@@ -43,12 +43,11 @@ HERE = Path(__file__).resolve().parent
 PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Aeris{% if title %} · {{ title }}{% else %} · see what a spray job log really tells you{% endif %}</title>
 <meta name="description" content="Aeris turns the log of an aerial spray job into a flow check, a coverage estimate with honest ranges, and a 3D replay.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23145c3c'/%3E%3Cpath d='M6 22h20M6 16h20M6 10h12' stroke='%23d9f2e3' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2314181e'/%3E%3Cpath d='M5 23L16 7l11 16' fill='none' stroke='%23ffb224' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M10 19h12' stroke='%23e6eaf0' stroke-width='2.4'/%3E%3C/svg%3E">
 {% if refresh %}<noscript><meta http-equiv="refresh" content="3"></noscript>{% endif %}
 {% if replay %}<script type="importmap">{"imports":{"three":"{{ url_for('static', filename='vendor/three.module.min.js') }}","three/addons/controls/OrbitControls.js":"{{ url_for('static', filename='vendor/OrbitControls.js') }}"}}</script>{% endif %}
 <style>
-:root{--ink:#10201a;--soft:#55655e;--faint:#7d8c85;--line:#dfe5df;--bg:#f6f7f3;--card:#ffffff;--tint:#eaf3ec;--accent:#145c3c;--accent2:#1f7a4d;--onaccent:#ffffff;--warn:#9a5b06;--warnbg:#fdf3dc;--bad:#a3341f;--good:#1f7a4d;--deep:#0e2a1f;--ondeep:#dcebe2;--shadow:0 1px 2px rgba(16,32,26,.05),0 8px 24px rgba(16,32,26,.06)}
-@media (prefers-color-scheme:dark){:root{--ink:#e7efe9;--soft:#a5b4ac;--faint:#7f8f87;--line:#27352e;--bg:#0c1411;--card:#131d18;--tint:#16261e;--accent:#5fd19f;--accent2:#7be0b3;--onaccent:#06140d;--warn:#f0c674;--warnbg:#272012;--bad:#ff9482;--good:#7be0b3;--deep:#0a1a13;--ondeep:#cfe3d7;--shadow:none}}
+:root{--ink:#e6eaf0;--soft:#9aa4b2;--faint:#6b7684;--line:#262d38;--bg:#0d1014;--card:#14181e;--tint:#191e26;--accent:#ffb224;--accent2:#56c7e8;--onaccent:#1a1203;--warn:#ffb224;--warnbg:rgba(255,178,36,.07);--bad:#ff6b57;--good:#5fd38d;--deep:#14181e;--ondeep:#9aa4b2;--shadow:none;--amber:#ffb224;--mono:ui-monospace,"SF Mono","JetBrains Mono","Cascadia Mono",Menlo,Consolas,monospace;--sans:"Inter Tight","Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;-webkit-font-smoothing:antialiased}
 a{color:var(--accent2)}.wrap{max-width:1080px;margin:0 auto;padding:0 22px}
 header.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
@@ -88,8 +87,16 @@ table{border-collapse:collapse;width:100%;font-size:.94rem}th,td{text-align:left
 .rp-bar #rp-play{background:var(--accent);border-color:var(--accent);color:var(--onaccent);min-width:76px}.rp-scrubwrap{position:relative;flex:1 1 100%;order:-1}.rp-scrubwrap input{width:100%;margin:0;accent-color:var(--accent2)}.rp-ticks i{position:absolute;top:-3px;width:3px;height:9px;background:#c2551b;border-radius:2px;pointer-events:none}.rp-legend{color:var(--soft);font-size:.82rem;flex:1 1 240px}
 footer{border-top:1px solid var(--line);padding:30px 0 50px;color:var(--faint);font-size:.88rem}footer .wrap{display:flex;flex-wrap:wrap;gap:10px 30px;justify-content:space-between}footer p{max-width:46em;margin:0}
 .sec{margin-top:46px}.sec>h2{margin-bottom:.35em}.sec>p.soft{margin-top:0}
+/* the console identity of the workspace and the main page: graphite, hairlines, amber, monospace figures */
+body{font-family:var(--sans)}header.top{background:rgba(13,16,20,.86)}header.top .wrap{height:54px}.brand{font-weight:700;letter-spacing:.18em;font-size:13px;gap:10px}.brand svg{width:24px;height:24px}
+nav.links a{font-size:14px}.eyebrow{font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.16em;color:var(--amber)}h1{font-weight:760;letter-spacing:-.03em}
+.card{border-radius:8px;padding:20px}.stat .v{font-family:var(--mono);font-weight:600;letter-spacing:-.02em}.stat .k,th{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);font-weight:500}.stat::before{width:3px}
+.chip{font-family:var(--mono);font-size:11.5px;border-radius:5px;background:var(--card)}.note{border-radius:8px;border-color:rgba(255,178,36,.35)}.note strong{color:var(--amber)}
+.btn{border-radius:7px;font-size:15px;padding:11px 18px}.btn.ghost{color:var(--ink)}.tabs>label{border-radius:6px;font-family:var(--mono);font-size:12px;font-weight:500}.pane img,.card img{border-radius:6px;border-color:var(--line);background:var(--card)}
+td strong{color:var(--ink)}td{color:var(--soft)}td:first-child{color:var(--ink);font-family:var(--mono)}details summary{color:var(--soft)}
+@media print{:root{--ink:#111;--soft:#333;--faint:#555;--line:#bbb;--bg:#fff;--card:#fff;--tint:#f3f3f3;--warnbg:#fff7e0;--amber:#8a5a00;--accent:#8a5a00;--accent2:#12506a;--bad:#a3341f}header.top,.btn,footer{display:none}body{font-size:12px}}
 </style></head><body>
-<header class="top"><div class="wrap"><a class="brand" href="{{ url_for('home') }}"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#145c3c"/><path d="M6 22h20M6 16h20M6 10h12" stroke="#d9f2e3" stroke-width="2.6" stroke-linecap="round"/></svg>Aeris<small>pilot</small></a>
+<header class="top"><div class="wrap"><a class="brand" href="{{ url_for('home') }}"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 25L16 6l11 19" fill="none" stroke="#ffb224" stroke-width="3" stroke-linejoin="round"/><path d="M10 20h12" stroke="#e6eaf0" stroke-width="2.4"/></svg>AERIS</a>
 <nav class="links"><a href="{{ url_for('job', job_id=job_id) }}">Workspace</a></nav></div></header>
 {{ body|safe }}
 <footer><div class="wrap"><p><strong>Aeris</strong> is research software by SaySen. This pilot is a simulation: it measures nothing on the ground and must not be used to decide or to judge a real application.</p><p>Your file is read in memory and not kept. The review stays in memory for up to 30 minutes, or until you delete it. Nothing is written to disk.</p></div></footer>
@@ -109,9 +116,9 @@ REPORT = """<div class="wrap" style="padding-top:38px;padding-bottom:30px">
 <div class="note"><strong>Simulation, not measurement.</strong> {{ r.assumed }} of {{ r.inputs }} inputs were not recorded and were guessed across the whole range the model covers.{% if sample %} This job is made up.{% endif %}</div>
 
 <div class="grid4">
-<div class="card stat" style="--bar:#c2551b"><div class="k">Flow faults in the recorder</div><div class="v">{% if r.flow %}{{ r.flow.listed|length }}{% else %}–{% endif %}</div><div class="s">{% if r.flow %}of {{ r.flow.checked }} spray runs checked{% elif r.has_flow %}too few runs to check{% else %}no flow columns in the log{% endif %}</div></div>
-<div class="card stat" style="--bar:#b23a2a"><div class="k">Likely under-dosed</div><div class="v">{{ pct(r.share_under[1]) }}</div><div class="s">of the field · {{ pct(r.share_under[0]) }} to {{ pct(r.share_under[2]) }}</div></div>
-<div class="card stat" style="--bar:#3b6fb5"><div class="k">Likely over-dosed</div><div class="v">{{ pct(r.share_over[1]) }}</div><div class="s">of the field · {{ pct(r.share_over[0]) }} to {{ pct(r.share_over[2]) }}</div></div>
+<div class="card stat" style="--bar:#ffb224"><div class="k">Flow faults in the recorder</div><div class="v">{% if r.flow %}{{ r.flow.listed|length }}{% else %}–{% endif %}</div><div class="s">{% if r.flow %}of {{ r.flow.checked }} spray runs checked{% elif r.has_flow %}too few runs to check{% else %}no flow columns in the log{% endif %}</div></div>
+<div class="card stat" style="--bar:#ff6b57"><div class="k">Likely under-dosed</div><div class="v">{{ pct(r.share_under[1]) }}</div><div class="s">of the field · {{ pct(r.share_under[0]) }} to {{ pct(r.share_under[2]) }}</div></div>
+<div class="card stat" style="--bar:#56c7e8"><div class="k">Likely over-dosed</div><div class="v">{{ pct(r.share_over[1]) }}</div><div class="s">of the field · {{ pct(r.share_over[0]) }} to {{ pct(r.share_over[2]) }}</div></div>
 <div class="card stat"><div class="k">Product landing on the field</div><div class="v">{{ pct(r.ledger.on_field[1]) }}</div><div class="s">{{ pct(r.ledger.on_field[0]) }} to {{ pct(r.ledger.on_field[2]) }}</div></div>
 </div>
 <p class="soft" style="font-size:.88rem">Under-dosed means below 70 % of the dose asked for; over-dosed, above 130 %. The second line is the range across forty sets of conditions.</p>
