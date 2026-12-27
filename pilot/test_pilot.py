@@ -255,3 +255,12 @@ def test_a_model_estimate_is_never_labelled_as_coming_from_the_recorder_and_the_
     rep = c.get('/job/sample/report').data.decode(); assert 'an estimate from the spray model, not from the recorder' in rep
     for where in ('/', '/job/sample', '/job/sample/report'):
         page = c.get(where).data.decode(); assert '4 to 18 m' in page and 'up to 15 m to one side of the truth' not in page, where
+
+
+def test_the_hosts_own_address_is_sent_to_the_sites_one_address(monkeypatch):
+    c = web.app.test_client(); old = dict(base_url='https://aeris-pilot.onrender.com'); assert c.get('/', **old).status_code == 200                     # with no address set, nothing is redirected
+    monkeypatch.setenv('AERIS_CANONICAL_HOST', 'aeris.saysen.org')
+    r = c.get('/job/sample/report?no3d=1', **old); assert r.status_code == 301 and r.headers['Location'] == 'https://aeris.saysen.org/job/sample/report?no3d=1'
+    assert c.get('/', **old).headers['Location'] == 'https://aeris.saysen.org/' and c.get('/healthz', **old).data == b'ok'                                 # the health check is answered where it is asked
+    assert c.get('/', base_url='https://aeris.saysen.org').status_code == 200 and c.get('/', base_url='http://localhost:8000').status_code == 200
+    assert c.post('/run', data={}, **old).status_code == 302 and 'saysen' not in c.post('/run', data={}, **old).headers['Location']                        # a form already on its way is not turned round

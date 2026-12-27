@@ -27,6 +27,14 @@ class MemoryRequest(Request):
 
 
 app = Flask(__name__); app.request_class = MemoryRequest; app.config['MAX_CONTENT_LENGTH'] = 6 * 1024 * 1024
+
+
+@app.before_request
+def one_address():
+    """the site has one address. A visitor who comes by the host's own name for the service (…onrender.com) is sent to it; the health check is left alone."""
+    home = os.environ.get('AERIS_CANONICAL_HOST', '').strip().lower(); host = request.host.split(':')[0].lower()
+    if home and host != home and host.endswith('.onrender.com') and request.path != '/healthz' and request.method in ('GET', 'HEAD'):
+        return redirect('https://' + home + request.full_path.rstrip('?'), code=301)
 # "Request a pilot": a form on this site, sent by e-mail, when the site has been given somewhere to send it and the means (all in the environment, never in the code):
 #   AERIS_REQUEST_TO     the address requests go to
 #   AERIS_SMTP_USER, AERIS_SMTP_PASSWORD     the mail account that sends them (for Gmail: an app password); AERIS_SMTP_HOST and AERIS_SMTP_PORT default to Gmail's

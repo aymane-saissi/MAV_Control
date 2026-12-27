@@ -101,6 +101,10 @@ https://saysen.org).
 `python pilot/check_site.py` checks these on the running site (it needs
 node with playwright for the browser part).
 
+With `AERIS_CANONICAL_HOST` set (to `aeris.saysen.org`), a visitor who
+comes by the service's own `…onrender.com` address is sent on to that
+one address; `/healthz` is answered wherever it is asked.
+
 ## Putting it on Render
 
 1. In Render choose **New > Blueprint** and pick this repository.

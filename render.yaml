@@ -15,3 +15,5 @@ services:
         value: "3.12.7"
       - key: MPLBACKEND
         value: Agg
+      - key: AERIS_CANONICAL_HOST
+        value: aeris.saysen.org
