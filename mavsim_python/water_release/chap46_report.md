@@ -76,8 +76,9 @@ and the Map pane, show the map exactly.
   R6 is met by not showing it there.
 - **I could not run it on a real graphics card.** Every picture here is
   from a software renderer. The shaders compile and draw there; a real
-  card's compiler may differ. If the page misbehaves, `?plain` on the
-  address refuses the scanned world.
+  card's compiler may differ. If a card refuses a shader, the page opens
+  again by itself with the drawn world; `?plain` on the address also
+  refuses the scanned world. That fallback has not been exercised.
 - **The scenery arrives late here**: 20 s after the page opens on this
   machine, most of it preparing the sky's light without a graphics
   card. The replay is usable from the start; the world changes under it

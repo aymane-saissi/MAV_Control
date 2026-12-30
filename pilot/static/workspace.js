@@ -453,6 +453,8 @@ async function realWorld() {
     cards('bush', w, { sheets: 2 }); }
   scene.traverse((o) => { if (o.material && !Array.isArray(o.material)) o.material.needsUpdate = true; }); REAL.on = true; document.documentElement.dataset.world = 'real';
 }
+// Not run on a real graphics card (chapter 46). If a card refuses one of the shaders once the scanned world has been asked for, the page opens again with the drawn world.
+renderer.debug.onShaderError = (gl, program, vs, fs) => { console.error('a shader did not compile', gl.getProgramInfoLog(program), gl.getShaderInfoLog(vs), gl.getShaderInfoLog(fs)); if (REAL.asked && !location.search.includes('plain')) location.replace(location.pathname + '?plain'); };
 window.aerisView.real = () => REAL.on;
 window.aerisView.mapPicture = () => D.maps[FLOW_ONLY ? 'flow' : 'dose']; window.aerisView.marks = (on) => { marks.visible = on; blip.visible = on; };
 window.aerisView.mapOnScreen = (w, h) => (u, v) => { const q = new THREE.Vector3(u * W, 0.2, -v * H).project(top); return [(q.x + 1) / 2 * w, (1 - q.y) / 2 * h]; };   // where a point of the map's own picture falls in the map pane (for the check of its colours)

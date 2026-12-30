@@ -39,10 +39,10 @@ const { chromium } = require('playwright'); const base = process.argv[2], scenes
 c = web.app.test_client(); d = CP.wait(c, '/job/sample'); T = d['replay']['track']; Wd, Hd = d['replay']['nu'] * d['replay']['cell'], d['replay']['nw'] * d['replay']['cell']
 r3 = C43.windows(T, 3, seconds=8.0); r8 = C43.windows(T, 8, seconds=6.0); fa, fb = C43.windows(T, 15, low=0.5)
 yard = [Wd + 70 + 130, 55 + 95]                                       # where the nearer farm stands (see workspace.js)
-SCENES = [dict(view='round', t0=r3[0], t1=r3[0] + 0.01, frames=150, centre=[yard[0] + 10, yard[1]], radius=105, up=16, text='Scanned boards, iron and soil; a photographed sky; real trees. Still an invented place'),
-          dict(view='side', t0=r8[0], t1=r8[1], frames=175, back=16, up=3.2, aside=13, aim=2, text='Real plants stand in the rows. On sprayed ground they are tinted by the dose map'),
-          dict(view='follow', t0=r3[0], t1=r3[1], frames=175, text='The track, the map, its colours and the drops are the review’s own, untouched'),
-          dict(view='high', t0=0.0, t1=d['replay']['total_s'], frames=200, **{'from': [-260, 300, 240], 'to': [Wd * 0.55, 0, -Hd * 0.5]}, text='The whole job, speeded up. Every asset is stored with the site: nothing is fetched')]
+SCENES = [dict(view='round', t0=r3[0], t1=r3[0] + 0.01, frames=75, centre=[yard[0] + 10, yard[1]], radius=105, up=16, text='Scanned boards, iron and soil; a photographed sky; real trees. Still an invented place'),
+          dict(view='side', t0=r8[0], t1=r8[1], frames=88, back=16, up=3.2, aside=13, aim=2, text='Real plants stand in the rows. On sprayed ground they are tinted by the dose map'),
+          dict(view='follow', t0=r3[0], t1=r3[1], frames=88, text='The track, the map, its colours and the drops are the review’s own, untouched'),
+          dict(view='high', t0=0.0, t1=d['replay']['total_s'], frames=100, **{'from': [-260, 300, 240], 'to': [Wd * 0.55, 0, -Hd * 0.5]}, text='The whole job, speeded up. Every asset is stored with the site: nothing is fetched')]
 tmp = os.environ.get('CHAP46_FRAMES')                     # a folder of frames recorded before: only the cards and captions are made again
 if not tmp:
   srv = make_server('127.0.0.1', 0, web.app, threaded=True); threading.Thread(target=srv.serve_forever, daemon=True).start(); tmp = tempfile.mkdtemp(); print('frames in', tmp)
@@ -66,7 +66,7 @@ n = 0
 for s in SCENES:
     for i in range(s['frames']):
         im = Image.open(os.path.join(tmp, f'f{n:05d}.jpg')).convert('RGB'); n += 1; g = ImageDraw.Draw(im, 'RGBA'); tw = g.textlength(s['text'], font=F(19, True)); x0 = 292 + (1004 - tw) / 2
-        g.rounded_rectangle((x0 - 16, 104, x0 + tw + 16, 146), 8, fill=(13, 16, 20, 225), outline=(255, 178, 36, 255)); g.text((x0, 113), s['text'], font=F(19, True), fill=INK); ff.stdin.write(im.tobytes())
+        g.rounded_rectangle((x0 - 16, 104, x0 + tw + 16, 146), 8, fill=(13, 16, 20, 225), outline=(255, 178, 36, 255)); g.text((x0, 113), s['text'], font=F(19, True), fill=INK); ff.stdin.write(im.tobytes()); ff.stdin.write(im.tobytes())      # each frame held twice: half the frames to draw, on a machine that draws 13 a minute
 P = RES['pass']; V = RES; sh = V['R3']['share_of_the_3d_view_that_changes_when_the_map_is_switched_off']; fp = V['R6']['frames_a_second']
 rows = [('R1', 'nothing from elsewhere', f"{V['R1']['files_stored']} files stored, every asset CC0 and listed"), ('R2', 'the data’s colours untouched', f"{V['R2']['points']} points of the map: worst difference {V['R2']['worst_difference_of_255']} of 255"),
         ('R3', 'the map is seen', ' / '.join(f"{100 * v:.0f} %" for v in sh.values()) + ' of the view from behind / the side / high up'), ('R4', 'the spray is still the model’s', 'chapter 43’s seven marks again'),
