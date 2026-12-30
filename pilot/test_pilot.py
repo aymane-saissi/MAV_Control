@@ -264,3 +264,17 @@ def test_the_hosts_own_address_is_sent_to_the_sites_one_address(monkeypatch):
     assert c.get('/', **old).headers['Location'] == 'https://aeris.saysen.org/' and c.get('/healthz', **old).data == b'ok'                                 # the health check is answered where it is asked
     assert c.get('/', base_url='https://aeris.saysen.org').status_code == 200 and c.get('/', base_url='http://localhost:8000').status_code == 200
     assert c.post('/run', data={}, **old).status_code == 302 and 'saysen' not in c.post('/run', data={}, **old).headers['Location']                        # a form already on its way is not turned round
+
+
+def test_the_spray_in_the_replay_is_the_spray_models_own_and_nothing_is_drawn_at_random():
+    """chapter 43: the drops behind the aircraft are paths out of one run of the spray model; a recorder-only review has none"""
+    import base64, check_flow_only as CF
+    r = engine.run(engine.read_log(SAMPLE), 15.9); P = r['replay']['plume']; n, nt = P['drops'], len(P['times'])
+    assert n == engine.PLUME_DROPS and P['ways'] == [0, 0] and not P['drawn_for']['wind_direction_known'] and abs(P['runs'][0]['angle_deg'] - 90) < 1e-6 and abs(P['drawn_for']['wind_m_s'] - 3.25) < 1e-9
+    q = np.frombuffer(base64.b64decode(P['runs'][0]['paths']), '<i2').reshape(n, nt, 3); up = q[:, :, 2] > -32768
+    assert up[:, 0].all() and 0.02 < up[:, -1].mean() < 0.3 and (np.diff(up.astype(int), axis=1) <= 0).all()                     # every drop starts in the air; once down it stays down; a few fine ones are still up at the end
+    assert 3.0 < q[:, 0, 2].mean() / 100 < 4.0 and np.median(q[up[:, 40], 40, 1]) > np.median(q[:, 5, 1]) > 0                   # they start just under the boom at 4 m and are carried downwind
+    x = P['runs'][0]['inputs']; a, b = engine.plume_paths(x)[0], engine.plume_paths(x)[0]; assert np.array_equal(a, b, equal_nan=True)   # the same review draws the same drops
+    assert 'plume' not in engine.run(engine.read_log(CF.slowed()), 15.9)['replay']
+    js = (HERE / 'static' / 'workspace.js').read_text(); assert 'Math.random' not in js and 'window.aerisPlume' in js and 'surroundings invented' in js
+    known = engine.run(engine.read_log(SAMPLE), 15.9, known={'wind_speed_m_s': (5.0, 5.0)})['replay']['plume']; assert abs(known['drawn_for']['wind_m_s'] - 5.0) < 1e-9

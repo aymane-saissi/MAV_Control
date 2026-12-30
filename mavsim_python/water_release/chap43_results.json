@@ -1,0 +1,169 @@
+{
+ "plan": {
+  "title": "Chapter 43: the spray in the replay is the spray model's own, and a farm world worth looking at",
+  "written": "before the code. Tried beforehand, to see that it can be done at all: one run of the spray model with 2,400 drops and its drop positions recorded takes about 5 s and gives every drop's path from the boom to the ground. Nothing else has been run.",
+  "why": "In the site's 3D replay the dose on the ground is the spray model's, but the mist behind the aircraft is a decoration: a random puff scaled by the flow. It is the one place where the replay shows something to look good. It should show what the model computes or nothing. The scenery is also plain enough to distract from the work; it can be made to look like farmland without pretending to be the real place.",
+  "what_is_built": {
+   "the_plume": "for each review the spray model itself (spray_boom.spray, called exactly as the fast model's training runs called it) is run once for each direction of flight at the middle of every input's range, with the drops' positions recorded. The paths of about 400 drops, chosen in proportion to the volume they carry, are sent to the browser. A drop drawn at age a behind the aircraft is at the place the model put a drop of that age, set down where the aircraft was a seconds ago and turned to its heading then. Drops that have landed are not drawn; the ground map shows them.",
+   "the_flow": "a drop is drawn only if the spray switch was on when it left the boom, and the number drawn follows the flow the recorder reported then over the flow asked for. No flow reported, no drops.",
+   "what_is_not_known": "the wind's direction is rarely recorded. Where it is not, the plume is drawn for a wind straight across the lanes and the page says so; the dose map still covers every direction. The page names the conditions the plume is drawn for.",
+   "no_model_no_plume": "a recorder-only review (chapter 41) draws no drops at all: no spray model was run for it.",
+   "the_world": "built in code, nothing fetched: crop rows on the treated field along the lanes; neighbouring fields of different crops and bare soil; hedges and tree lines on their boundaries; farm tracks and a farmyard; a sky with sun, haze and clouds; shadows cast by the sun; an aircraft with a fuselage, tapered wings, a tail, wheels, a propeller disc and a boom with nozzles. The caption keeps saying that the surroundings are invented."
+  },
+  "pass_marks": {
+   "V1_the_same_model": "the call that makes the plume, with recording switched off, returns the same landed share as the fast model's training run (tools/make_surrogate_runs_boom.physics) for the same inputs, seed and number of drops, to 12 decimal places.",
+   "V2_drawn_where_computed": "in a browser, for 200 drops drawn at one moment of the replay, the position on screen's scene equals the model's recorded path for that drop at that age, placed on the track, within 0.1 m.",
+   "V3_lands_where_the_map_says": "for the sample job's middle conditions the drops of the plume land, by volume, with their centre within 3 m of the centre of the pattern the fast model gives for the same inputs, and their 80 % width within 25 % of it.",
+   "V4_follows_the_conditions": "the same job with the wind set to 1, 3.25 and 6 m/s across the lanes: the sideways distance of the airborne drops at 3 s grows with the wind; and with the boom at 2 m and at 6 m the time by which half the volume has landed is longer at 6 m.",
+   "V5_follows_the_flow": "on the sample job, during the 2 s at 30 % flow on run 15 the drops released are between 20 and 40 % of those released in 2 s of an ordinary run; on a run with no flow reported none is released; in a recorder-only review none exists.",
+   "V6_the_right_side": "with a wind across the lanes the plume drifts to the same side of the field on runs flown out and on runs flown back; and on a job given in latitude and longitude with the wind stated as from the west, it drifts east.",
+   "V7_what_it_costs": "a review of the sample job takes no more than 15 s longer than before; the workspace still opens in a browser without script errors; the site's tests pass; the caption says the surroundings are invented and names what the plume is drawn for."
+  },
+  "judged_by_eye_not_by_mark": "whether the world looks good. Screenshots are given; the owner of the site decides.",
+  "not_done_here": "real satellite imagery or terrain (it would send a field's location to a map provider); buildings of real cities; turbulence in the plume beyond what the model has; drops in the Python desktop demos.",
+  "expectation_recorded_beforehand": "V1 met. V2 met. V3 doubtful: 2,400 drops give a noisy width, and the fast model is itself a copy with error; the centre should pass, the width may not. V4 met. V5 met. V6 met, but the sign conventions (the model drifts to the aircraft's right; the lanes have their own frame) are where I am most likely to make a mistake. V7: about 10 s longer; met."
+ },
+ "V1": {
+  "inputs": {
+   "wing_span_m": 15.9,
+   "mass_kg": 4450.0,
+   "speed_over_the_ground_m_s": 62.04,
+   "release_height_m": 4.0,
+   "wind_speed_m_s": 3.25,
+   "angle_between_flight_and_wind_deg": 90.00000000000001,
+   "median_drop_size_um": 325.0,
+   "spectrum_spread": 4.0,
+   "boom_share_of_span": 0.7,
+   "nozzle_pressure_kPa": 275.0,
+   "nozzle_deflection_deg": 30.0,
+   "relative_humidity_pct": 62.5,
+   "temperature_C": 20.0
+  },
+  "landed_share_from_the_site": 0.9715221774193545,
+  "landed_share_from_the_training_code": 0.9715221774193545,
+  "difference": 0.0,
+  "ok": true
+ },
+ "V2": {
+  "drops_compared": 400,
+  "furthest_apart_m": 0.007654684128560182,
+  "median_apart_m": 0.00416753102994287,
+  "ok": true
+ },
+ "V3": {
+  "plume": {
+   "centre_m": 6.467317680686246,
+   "width_80_m": 20.26582657793194,
+   "drops": 1870
+  },
+  "fast_model": {
+   "centre_m": 6.361008539681394,
+   "width_80_m": 18.799651547031885
+  },
+  "centre_apart_m": 0.10630914100485178,
+  "width_ratio": 1.0779894790726339,
+  "ok": true
+ },
+ "V4": {
+  "wind": [
+   {
+    "wind_m_s": 1.0,
+    "sideways_at_3_s_m": 3.817467451095581,
+    "share_airborne": 0.275
+   },
+   {
+    "wind_m_s": 3.25,
+    "sideways_at_3_s_m": 10.280061721801758,
+    "share_airborne": 0.27
+   },
+   {
+    "wind_m_s": 6.0,
+    "sideways_at_3_s_m": 18.517574310302734,
+    "share_airborne": 0.27
+   }
+  ],
+  "height": [
+   {
+    "height_m": 2.0,
+    "half_landed_by_s": 1.0
+   },
+   {
+    "height_m": 6.0,
+    "half_landed_by_s": 3.1
+   }
+  ],
+  "ok": true
+ },
+ "V5": {
+  "drops_let_go_in_the_2_s_at_30_pct": 969,
+  "in_the_same_time_on_run_14": 3461,
+  "ratio": 0.27997688529326786,
+  "reported_over_asked_there": 0.2989898989898989,
+  "run_with_no_flow": {
+   "drops": 0,
+   "on_the_next_run": 19248,
+   "listed": [
+    "no flow"
+   ]
+  },
+  "recorder_only": {
+   "plume_in_the_result": false,
+   "plume_in_the_page": false,
+   "flow_only": true
+  },
+  "ok": true
+ },
+ "V6": {
+  "run_flown_out": {
+   "heading": [
+    0.9998593601774101,
+    -0.01677080396463546
+   ],
+   "drift_across_the_lanes_m": 14.299945228065392,
+   "drops": 175
+  },
+  "run_flown_back": {
+   "heading": [
+    -0.999984040728061,
+    -0.005649627348750151
+   ],
+   "drift_across_the_lanes_m": 12.506471705057644,
+   "drops": 144
+  },
+  "wind_from_the_west": {
+   "wind_known": true,
+   "drift_east_m": 14.299481519869131,
+   "drift_north_m": 0.5412782475812512,
+   "drops": 175
+  },
+  "ok": true
+ },
+ "V7": {
+  "review_s": {
+   "before": 5.117140531539917,
+   "now": 9.000312328338623,
+   "longer_by": 3.883171796798706
+  },
+  "plume_kB": 265,
+  "script_errors": {
+   "sample": [],
+   "no_flow": [],
+   "north_south": [],
+   "recorder_only": []
+  },
+  "caption": "Ground colours and spray drops are the spray model's, the drops for the middle of every range: wind 3.3 m/s taken across the lanes (its direction is not recorded), boom at 4.0 m, median drop 325 \u00b5m \u00b7 surroundings invented",
+  "caption_recorder_only": "Ground colours are from the recorder \u00b7 surroundings invented \u00b7 aircraft of no particular make",
+  "site_tests": "30 passed in 164.82s (0:02:44)",
+  "numbers_of_the_review_unchanged": true,
+  "ok": true
+ },
+ "pass": {
+  "V1_the_same_model": true,
+  "V2_drawn_where_computed": true,
+  "V3_lands_where_the_map_says": true,
+  "V4_follows_the_conditions": true,
+  "V5_follows_the_flow": true,
+  "V6_the_right_side": true,
+  "V7_what_it_costs": true
+ }
+}

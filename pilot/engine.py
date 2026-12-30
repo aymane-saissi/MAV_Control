@@ -148,6 +148,47 @@ def flow_only(T, why):
                 log=dict(rows=int(len(T['t'])), spray_rows=int(spraying.sum()), spray_rows_outside_speed_range=0), flow=flow, pictures=dict(flow=png(draw)) if has_flow else {})
 
 
+PLUME_DROPS, PLUME_AGE_S, PLUME_N = 400, 12.0, 2000
+PLUME_TIMES = np.round(np.concatenate((np.arange(0.05, 1.0001, 0.05), np.arange(1.1, 4.0001, 0.1), np.arange(4.25, PLUME_AGE_S + 0.001, 0.25))), 2)
+PLUME_PASS_M, PLUME_NOZZLES, PLUME_SOLIDS = 100.0, 40, 0.01                     # as the fast model's training runs (tools/make_surrogate_runs_boom.py)
+
+
+def spray_model(x, n=PLUME_N, seed=1, record=None, y_stop=-600.0):
+    """one run of the spray model at the thirteen inputs of the fast model, called exactly as its training runs called it; record: keep the drops' positions every so many steps"""
+    from water_release import physics_config as PC, surrogate as SG
+    from water_release.spray_boom import spray
+    span, mass, U, h, W, ang, dv50, spread, boom, P, defl, rh, Tc = x; head, cross = W * np.cos(np.radians(ang)), W * np.sin(np.radians(ang)); wind = (-head, -cross)
+    return spray(U=U, height_m=h, n_nozzles=PLUME_NOZZLES, span_m=boom * span, P_pa=P * 1e3, deflection_deg=defl, pass_length_m=PLUME_PASS_M, wind=wind, T_a=273.15 + Tc, RH=rh / 100.0, wake=PC.make_model(span, mass, U, wind)[0], solids=PLUME_SOLIDS, y_stop=y_stop,
+                 spectrum=SG.spectrum(dv50, spread), flow_m3s=30.0e-7 * (0.75 * span * 1.3) * U, n_drops=n, seed=seed, record=record, record_points=n, **PC.flight_kwargs())
+
+
+def plume_paths(x, seed=1):
+    """the paths of PLUME_DROPS drops of one model run, chosen in proportion to the volume they carry: for each, at each of PLUME_TIMES seconds after leaving the boom,
+    metres ahead of where it left, metres downwind across the track, metres above the ground; nan once it has landed, dried out or gone"""
+    W = x[4]; r = spray_model(x, seed=seed, record=5, y_stop=-(W * (PLUME_AGE_S + 2.0) + 40.0)); F = r['frames']; ft = np.array([f['t'] for f in F]); idx = F[0]['index']; w = r['w_start'][idx]
+    pick = np.sort(np.random.default_rng(seed).choice(len(idx), PLUME_DROPS, replace=False, p=w / w.sum())); x0 = r['x_release_all'][idx][pick]; out = np.full((PLUME_DROPS, len(PLUME_TIMES), 3), np.nan, np.float32)
+    for j, t in enumerate(PLUME_TIMES):
+        f = F[int(np.argmin(np.abs(ft - t)))]; pos = f['pos'][pick]; up = f['alive'][pick] & (pos[:, 2] > 0.0)
+        out[up, j, 0] = pos[up, 0] - x0[up]; out[up, j, 1] = -pos[up, 1]; out[up, j, 2] = pos[up, 2]
+    return out, dict(landed=r['fate']['landed'], diameter_um=[int(round(2e6 * v)) for v in F[0]['r'][pick]], model=r)
+
+
+def plume(res, J):
+    """what the replay draws behind the aircraft: the spray model's own drops, for the middle of every input's range, once for runs flown each way along the lanes (chapter 43)"""
+    sh = res['sheet']; mid = {k: 0.5 * (a + b) for k, (a, b, _) in sh.items()}; known = sh[JH.WIND][2] != 'assumed'
+    to = np.radians(mid[JH.WIND]) if known else float(np.arctan2(J.n[1], J.n[0])); wv = np.array([np.cos(to), np.sin(to)]); side = 1.0 if wv @ J.n >= 0 else -1.0; out = dict(times=[float(t) for t in PLUME_TIMES], drops=PLUME_DROPS, side=side, ways=[], runs=[])
+    made = {}
+    for way in (1.0, -1.0):                                                  # runs flown along the lanes' direction, and against it
+        ang = float(np.degrees(np.arccos(np.clip(-(wv @ (way * J.e)), -1.0, 1.0)))); key = round(ang, 1)
+        if key not in made:
+            x = [mid[n] if n != BF.INPUTS[BF.ANGLE] else ang for n in BF.INPUTS]; paths, info = plume_paths(x); q = np.where(np.isnan(paths), -32768, np.clip(np.round(100 * paths), -32000, 32000)).astype('<i2')
+            made[key] = len(out['runs']); out['runs'].append(dict(angle_deg=ang, inputs=[float(v) for v in x], landed=info['landed'], diameter_um=info['diameter_um'], paths=base64.b64encode(q.tobytes()).decode()))
+        out['ways'].append(made[key])
+    out['lanes_along'] = [float(v) for v in J.e]; out['lanes_across'] = [float(v) for v in J.n]             # directions only, in the file's own axes (east and north where it gives latitude and longitude)
+    out['drawn_for'] = dict(wind_m_s=mid['wind_speed_m_s'], wind_direction_known=bool(known), height_m=mid['release_height_m'], median_drop_um=mid['median_drop_size_um'], speed_m_s=mid['speed_over_the_ground_m_s'], boom_m=mid['boom_share_of_span'] * mid['wing_span_m'])
+    return out
+
+
 def flow_summary(T, fc, cost):
     """what the review says of the flow: the runs listed, and what a reader should know (chapters 37 to 41-R). cost(entry) -> the footprint of a listed run, or None"""
     if fc is None or not (fc['checked'] or fc['listed']): return None
@@ -244,7 +285,7 @@ def run(T, span, known=None, count_gaps_as_field=False, wind_from_deg=None, wind
         return png(draw)
     q = lambda key: [float(x) / rel for x in np.quantile([l[key] for l in res['ledger']], [0.05, 0.5, 0.95])]
     flow = flow_summary(T, fc, lambda e: footprint(res, e['run']) if len([x for x in e['so_far'] if x['footprint']]) < 3 and not e['again'] and e['kind'] != 'readings missing' else None)   # with no readings the cost is not known
-    rp = replay(T, res, agree, flow); rp['not_assessed'] = rgba_png(np.dstack([np.full(res['not_assessed'].shape, 150, np.uint8)] * 3 + [np.where(res['not_assessed'], 230, 0).astype(np.uint8)])) if res['not_assessed'].any() else None
+    rp = replay(T, res, agree, flow); rp['plume'] = plume(res, J); rp['not_assessed'] = rgba_png(np.dstack([np.full(res['not_assessed'].shape, 150, np.uint8)] * 3 + [np.where(res['not_assessed'], 230, 0).astype(np.uint8)])) if res['not_assessed'].any() else None
     sheet = [dict(name=PLAIN.get(k, k), low=a, high=b, status=st, wind=k == JH.WIND) for k, (a, b, st) in res['sheet'].items()]
     return dict(flow_only=False, area_ha=res['area_ha'], lanes=len(J.lanes()), runs=len(J.runs), lane_spacing_m=res['usual_spacing_m'], cell_m=J.cell, draws=len(R), has_flow=bool(has_flow), released_L=rel if real and not (flow or {}).get('whole_job') else None,
                 sheet=sheet, assumed=sum(s['status'] == 'assumed' for s in sheet), inputs=len(sheet), cut=res['cut'], pattern_width_m=res['widths_m'], share_under=res['share_under'], share_over=res['share_over'], mean_agreement=float(np.nanmean(agree)),

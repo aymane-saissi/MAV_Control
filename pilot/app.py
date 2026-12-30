@@ -373,7 +373,7 @@ WORK = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name=
 <div class="tag" id="tag3d">3D · REPLAY</div><div class="tag" id="tagmap">MAP · FROM ABOVE</div>
 <div class="camseg" id="camseg"><div class="seg" role="group" aria-label="camera"><button data-cam="chase">Follow</button><button data-cam="orbit">Free</button></div></div>
 <div class="toasts" id="toasts"></div><div class="legendbar" id="legendbar"></div>
-<div class="note">Ground colours are a simulation · surroundings invented · aircraft is a schematic at 2× size</div>
+<div class="note">Ground colours are a simulation · surroundings invented · aircraft of no particular make</div>
 </main>
 
 <section class="dock">

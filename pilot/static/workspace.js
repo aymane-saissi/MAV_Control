@@ -1,6 +1,6 @@
 // Aeris workspace: a spray job reviewed in the browser. The track and flow are the visitor's file;
-// the colours on the ground are a simulation; the surroundings are invented and the aircraft is a
-// schematic drawn at twice its size.
+// the colours on the ground and the drops in the air are the spray model's; the surroundings are
+// invented and the aircraft is of no particular make.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
@@ -21,7 +21,7 @@ async function load() {
 const R = await load();
 // no 3D graphics in this browser: the written report says everything the workspace does, without them
 { const c = document.createElement('canvas'); if (!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl')))) { location.replace(new URLSearchParams(location.search).has('open') ? '/upload' : app.dataset.report); await new Promise(() => {}); } }
-const D = R.replay, T = D.track, N = T.p.length, W = D.nu * D.cell, H = D.nw * D.cell, FLOW_ONLY = !!R.flow_only, K = FLOW_ONLY ? Math.min(1, Math.max(0.2, D.usual_spacing_m / 20)) : 1, SCALE = 2 * K;   // a flow-only review may be of a small, slow job: the view is scaled by its lane spacing
+const D = R.replay, T = D.track, N = T.p.length, W = D.nu * D.cell, H = D.nw * D.cell, FLOW_ONLY = !!R.flow_only, K = FLOW_ONLY ? Math.min(1, Math.max(0.2, D.usual_spacing_m / 20)) : 1, PL = D.plume || null, SCALE = PL ? 1 : 2 * K;   // with the spray model's own drops behind it the aircraft is drawn at its true size   // a flow-only review may be of a small, slow job: the view is scaled by its lane spacing
 
 // ---- panels
 $('jobname').textContent = R.sample ? 'Sample job' : 'Your job'; $('jobmeta').textContent = `${R.area_ha.toFixed(1)} ha · ${R.lanes} lanes`;
@@ -42,7 +42,7 @@ $('certainty').textContent = R.mean_agreement.toFixed(2);
   // no spray model was used: nothing about dose or coverage is shown
   for (const id of ['g-under', 'ledger', 'certainty']) $(id).closest('.sect').remove(); $('inputs').closest('.sect').querySelector('h2').firstChild.textContent = 'Spray model '; $('inputs').outerHTML = '<div id="inputs"></div>';
   document.querySelector('.side.right').insertAdjacentHTML('beforeend', `<div class="sect"><h2>No coverage map</h2><div class="limits"><p>This job was flown at <b>${(() => { const [a, b] = R.why.speed_m_s, d = b < 20 ? 1 : 0; return b - a < 0.5 ? 'about ' + ((a + b) / 2).toFixed(d) : a.toFixed(d) + ' to ' + b.toFixed(d); })()} m/s</b>. The spray model covers ${R.why.model_covers_m_s[0].toFixed(0)} to ${R.why.model_covers_m_s[1].toFixed(0)} m/s, so it was not used: there is no dose map, no coverage figure and no cost of a fault on the ground.</p><p>The flow faults and the lane gaps on the left do not need the model. They come from the recorder and the track alone. The ground is coloured by the flow reported over the flow asked for.</p></div></div>`);
-  document.querySelector('.view .note').textContent = 'Ground colours are from the recorder · surroundings invented · aircraft is a schematic'; document.querySelector('.sim').textContent = 'RECORDER ONLY'; document.querySelector('.sim').title = 'No spray model was used for this job'; document.querySelectorAll('[data-layer]').forEach((b) => { b.closest('.seg').style.display = 'none'; }); document.querySelectorAll('.seglab').forEach((e) => { if (e.textContent === 'Ground') e.style.display = 'none'; });
+  document.querySelector('.view .note').textContent = 'Ground colours are from the recorder · surroundings invented · aircraft of no particular make'; document.querySelector('.sim').textContent = 'RECORDER ONLY'; document.querySelector('.sim').title = 'No spray model was used for this job'; document.querySelectorAll('[data-layer]').forEach((b) => { b.closest('.seg').style.display = 'none'; }); document.querySelectorAll('.seglab').forEach((e) => { if (e.textContent === 'Ground') e.style.display = 'none'; });
 }
 { const f = $('faults'), ev = D.events; $('n-faults').textContent = ev.length + ((R.flow && R.flow.more) || 0); $('n-faults').classList.toggle('hot', ev.length > 0);
   if (!R.has_flow) f.innerHTML = '<div class="none">No flow columns in the log, so the flow could not be checked.</div>';
@@ -98,15 +98,69 @@ function clock(s) { return `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).p
 const view = $('view'), renderer = new THREE.WebGLRenderer({ antialias: true }); renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2)); renderer.setScissorTest(true); view.prepend(renderer.domElement);
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0x9fbdd6); scene.fog = new THREE.Fog(0x9fbdd6, 2600, 9500);
 const camera = new THREE.PerspectiveCamera(48, 2, 1, 20000), top = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 5000);
-scene.add(new THREE.HemisphereLight(0xffffff, 0x4f5d44, 1.1)); const sun = new THREE.DirectionalLight(0xfff1dc, 1.7); sun.position.set(-600, 900, 400); scene.add(sun);
-function patchwork() {
-  const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'); let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const shades = ['#6f8552', '#7a8f58', '#66794c', '#8f9360', '#84955c', '#5f7447', '#9a9566'];
-  for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { g.fillStyle = shades[Math.floor(rnd() * shades.length)]; g.fillRect(i * 64, j * 64, 64, 64); }
-  g.strokeStyle = 'rgba(45,58,36,0.6)'; g.lineWidth = 2; for (let i = 0; i <= 8; i++) { g.beginPath(); g.moveTo(i * 64, 0); g.lineTo(i * 64, 512); g.moveTo(0, i * 64); g.lineTo(512, i * 64); g.stroke(); }
-  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(5, 5); t.colorSpace = THREE.SRGBColorSpace; return t;
+// ---- the world: farmland made up in code. Nothing here is the real place; the caption says so.
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+scene.background = new THREE.Color(0xbfd3e2); scene.fog = new THREE.Fog(0xc9d8e2, 900, 7500);
+scene.add(new THREE.HemisphereLight(0xe6f0fa, 0x6b7a4a, 1.35)); const sun = new THREE.DirectionalLight(0xfff0d8, 2.3), SUN = new THREE.Vector3(-0.52, 0.62, 0.36).normalize(); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
+{ const c = sun.shadow.camera, r = 110 * K; c.left = -r; c.right = r; c.top = r; c.bottom = -r; c.near = 10; c.far = 1500; sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.6; } scene.add(sun); scene.add(sun.target);
+let seed_ = 7; const rnd = () => (seed_ = (seed_ * 16807) % 2147483647) / 2147483647, pick = (a) => a[Math.floor(rnd() * a.length)];
+{ // sky: a dome shaded from haze at the horizon to blue overhead, with the sun in it
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(15000, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { sunDir: { value: SUN } },
+    vertexShader: 'varying vec3 d; void main(){ d = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `varying vec3 d; uniform vec3 sunDir; void main(){ float h = clamp(d.y, 0.0, 1.0); vec3 c = mix(vec3(0.79, 0.85, 0.89), vec3(0.30, 0.52, 0.80), pow(h, 0.55)); float s = max(dot(normalize(d), sunDir), 0.0);
+      c += vec3(1.0, 0.86, 0.62) * (0.35 * pow(s, 8.0) + 1.4 * pow(s, 900.0)); if (d.y < 0.0) c = vec3(0.79, 0.85, 0.89); gl_FragColor = vec4(c, 1.0);
+      #include <colorspace_fragment>
+    }` })); sky.layers.set(2); sky.frustumCulled = false; scene.add(sky);
+  const cv = document.createElement('canvas'); cv.width = cv.height = 256; const g = cv.getContext('2d');
+  for (let k = 0; k < 26; k++) { const x = 60 + rnd() * 136, y = 96 + rnd() * 64, r = 26 + rnd() * 44, gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(255,255,255,0.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); }
+  const ct = new THREE.CanvasTexture(cv); ct.colorSpace = THREE.SRGBColorSpace;
+  for (let k = 0; k < 46; k++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: ct, transparent: true, opacity: 0.55 + 0.35 * rnd(), depthWrite: false, fog: false })), a = rnd() * Math.PI * 2, d = 1800 + rnd() * 7500, sz = 900 + rnd() * 1500;
+    sp.position.set(W / 2 + Math.cos(a) * d, 700 + rnd() * 900, -H / 2 + Math.sin(a) * d); sp.scale.set(sz, sz * 0.42, 1); sp.layers.set(2); scene.add(sp); } }
+camera.layers.enable(2);                                                       // sky and clouds are for the 3D view only; the map from above looks through them
+function stripes(base, line, n, soft, tram) {                                        // a field's surface: rows of a crop, or furrows
+  const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.fillStyle = base; g.fillRect(0, 0, 256, 256);
+  for (let k = 0; k < n; k++) { const y = (k + 0.5) * 256 / n; g.fillStyle = line; g.globalAlpha = soft; g.fillRect(0, y - 256 / n * 0.22, 256, 256 / n * 0.44); }
+  if (tram) { g.globalAlpha = 0.5; g.fillStyle = tram; for (const y of [64, 192]) { g.fillRect(0, y - 3, 256, 2); g.fillRect(0, y + 2, 256, 2); } }                  // the wheelings a sprayer leaves
+  g.globalAlpha = 1; for (let k = 0; k < 900; k++) { g.fillStyle = `rgba(${rnd() < 0.5 ? '0,0,0' : '255,255,255'},${0.02 + 0.05 * rnd()})`; g.fillRect(rnd() * 256, rnd() * 256, 2 + rnd() * 5, 1 + rnd() * 2); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); return t;
 }
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(16000, 16000), new THREE.MeshLambertMaterial({ map: patchwork() })); ground.rotation.x = -Math.PI / 2; ground.position.set(W / 2, -0.5, -H / 2); scene.add(ground);
+const CROPS = [['#86ad55', '#5f8f3c', 32, 0.55], ['#9ab858', '#6f9a3c', 32, 0.5], ['#d9c878', '#bca85a', 40, 0.45], ['#96805c', '#78623f', 24, 0.6], ['#8fb062', '#7ba254', 8, 0.25], ['#e2d24a', '#b3bb46', 32, 0.4], ['#74984c', '#4f7a36', 32, 0.55]].map(([a, b, n, s], k) => stripes(a, b, n, s, k === 3 || k === 4 ? null : '#4a5a30'));
+const MOTTLE = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 256, 256);          // uneven growth: darker and lighter patches, tens of metres across
+  for (let k = 0; k < 70; k++) { const x = rnd() * 256, y = rnd() * 256, r = 14 + rnd() * 46, gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(60,70,40,${0.10 + 0.22 * rnd()})`); gr.addColorStop(1, 'rgba(60,70,40,0)'); g.fillStyle = gr;
+    for (const dx of [-256, 0, 256]) for (const dy of [-256, 0, 256]) { g.setTransform(1, 0, 0, 1, dx, dy); g.fillRect(-256, -256, 768, 768); } } g.setTransform(1, 0, 0, 1, 0, 0);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; })();
+const land = new THREE.Group(); scene.add(land);
+function patch(x0, z0, x1, z1, kind, turn, rows) {                            // one field: its own crop, its rows running one way or the other
+  const w = x1 - x0, h = z1 - z0, t = CROPS[kind].clone(); t.needsUpdate = true; t.rotation = turn ? Math.PI / 2 : 0; t.repeat.set(w / rows, h / rows);
+  const a = MOTTLE.clone(); a.needsUpdate = true; a.repeat.set(w / (330 * Math.max(K, 0.4)), h / (330 * Math.max(K, 0.4))); a.offset.set(rnd(), rnd());
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshLambertMaterial({ map: t, aoMap: a, aoMapIntensity: 1.0 })); m.rotation.x = -Math.PI / 2; m.position.set((x0 + x1) / 2, -0.35, (z0 + z1) / 2); m.receiveShadow = true; land.add(m); return m;
+}
+const base = new THREE.Mesh(new THREE.PlaneGeometry(40000, 40000), new THREE.MeshLambertMaterial({ color: 0x86a45c })); base.rotation.x = -Math.PI / 2; base.position.set(W / 2, -0.6, -H / 2); land.add(base);
+// the field that was sprayed, with a headland round it; its crop rows run along the lanes
+const FX0 = -70 * K, FX1 = W + 70 * K, FZ0 = -H - 55 * K, FZ1 = 55 * K; patch(FX0, FZ0, FX1, FZ1, 0, false, 48 * K);
+{ // the neighbours: fields of uneven size on every side, tracks between some of them, hedges and trees on their edges, one farmyard
+  const xs = [FX0], zs = [FZ0]; for (let x = FX0; x > FX0 - 3400;) { x -= (260 + rnd() * 420) * Math.max(K, 0.5); xs.unshift(x); } xs.push(FX1); for (let x = FX1; x < FX1 + 3400;) { x += (260 + rnd() * 420) * Math.max(K, 0.5); xs.push(x); }
+  for (let z = FZ0; z > FZ0 - 3400;) { z -= (220 + rnd() * 380) * Math.max(K, 0.5); zs.unshift(z); } zs.push(FZ1); for (let z = FZ1; z < FZ1 + 3400;) { z += (220 + rnd() * 380) * Math.max(K, 0.5); zs.push(z); }
+  const trunks = [], crowns = [], hedges = [], roads = []; const NEAR = 1500 * Math.max(K, 0.5), tree = (x, z, s) => { if (Math.abs(x - W / 2) > W / 2 + NEAR || Math.abs(z + H / 2) > H / 2 + NEAR || trunks.length >= 1400) return; trunks.push([x, z, s]); crowns.push([x, z, s]); };   // trees only where they can be told from a hedge
+  for (let i = 0; i < xs.length - 1; i++) for (let j = 0; j < zs.length - 1; j++) {
+    const own = xs[i] === FX0 && zs[j] === FZ0; if (!own) patch(xs[i], zs[j], xs[i + 1], zs[j + 1], 1 + Math.floor(rnd() * 6), rnd() < 0.5, 40 + rnd() * 16);
+    const edge = (xa, za, xb, zb) => { const kind = rnd(); if (kind < 0.3) return; const L = Math.hypot(xb - xa, zb - za); if (kind < 0.62) hedges.push([xa, za, xb, zb]); for (let d = 6 + rnd() * 30; d < L; d += kind < 0.62 ? 60 + rnd() * 200 : 14 + rnd() * 22) tree(xa + (xb - xa) * d / L + (rnd() - 0.5) * 3, za + (zb - za) * d / L + (rnd() - 0.5) * 3, 0.7 + rnd() * 0.8); };
+    edge(xs[i], zs[j], xs[i + 1], zs[j]); edge(xs[i], zs[j], xs[i], zs[j + 1]);
+  }
+  for (let i = 1; i < xs.length - 1; i += 2 + Math.floor(rnd() * 2)) roads.push([xs[i], zs[0], xs[i], zs[zs.length - 1]]); for (let j = 1; j < zs.length - 1; j += 2 + Math.floor(rnd() * 2)) roads.push([xs[0], zs[j], xs[xs.length - 1], zs[j]]);
+  const rm = new THREE.MeshLambertMaterial({ color: 0xb9a98a }); for (const [xa, za, xb, zb] of roads) { const L = Math.hypot(xb - xa, zb - za), m = new THREE.Mesh(new THREE.PlaneGeometry(xa === xb ? 5 : L, xa === xb ? L : 5), rm); m.rotation.x = -Math.PI / 2; m.position.set((xa + xb) / 2, -0.2, (za + zb) / 2); m.receiveShadow = true; land.add(m); }
+  const hm = new THREE.MeshLambertMaterial({ color: 0x35512b }), hg = new THREE.BoxGeometry(1, 1, 1), hi = new THREE.InstancedMesh(hg, hm, hedges.length), M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), P3 = new THREE.Vector3(), S3 = new THREE.Vector3();
+  hedges.forEach(([xa, za, xb, zb], k) => { const L = Math.hypot(xb - xa, zb - za); P3.set((xa + xb) / 2, 0.9, (za + zb) / 2); S3.set(xa === xb ? 2.6 : L, 2.2, xa === xb ? L : 2.6); hi.setMatrixAt(k, M4.compose(P3, Q, S3)); }); hi.castShadow = true; land.add(hi);
+  const tg = new THREE.CylinderGeometry(0.35, 0.5, 3.2, 5, 1, true), cg = new THREE.IcosahedronGeometry(3.4, 0), ti = new THREE.InstancedMesh(tg, new THREE.MeshLambertMaterial({ color: 0x5b4632 }), trunks.length), ci = new THREE.InstancedMesh(cg, new THREE.MeshLambertMaterial({ color: 0xffffff }), crowns.length), col = new THREE.Color();
+  trunks.forEach(([x, z, sc], k) => { P3.set(x, 1.6 * sc, z); S3.set(sc, sc, sc); ti.setMatrixAt(k, M4.compose(P3, Q, S3)); P3.set(x, (3.2 + 2.4) * sc, z); S3.set(sc * (0.85 + rnd() * 0.4), sc * (0.9 + rnd() * 0.5), sc * (0.85 + rnd() * 0.4)); ci.setMatrixAt(k, M4.compose(P3, Q, S3)); ci.setColorAt(k, col.setHSL(0.27 + rnd() * 0.07, 0.38 + rnd() * 0.2, 0.2 + rnd() * 0.12)); });
+  ti.castShadow = ci.castShadow = true; land.add(ti); land.add(ci);
+  // a farmyard beside the field: two barns, a house, two silos
+  const yard = new THREE.Group(), wall = new THREE.MeshLambertMaterial({ color: 0xb8b1a3 }), roof = new THREE.MeshLambertMaterial({ color: 0x8c4a37 }), tin = new THREE.MeshLambertMaterial({ color: 0x9aa3a8 });
+  const barn = (x, z, w, d, h, r) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wall); b.position.set(x, h / 2, z); const s = new THREE.Shape(); s.moveTo(-w / 2 - 0.6, 0); s.lineTo(w / 2 + 0.6, 0); s.lineTo(0, w * 0.32); s.closePath(); const g = new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: d + 1.2, bevelEnabled: false }), r); g.position.set(x, h, z - d / 2 - 0.6); yard.add(b); yard.add(g); };
+  barn(0, 0, 14, 32, 6, tin); barn(26, 6, 11, 22, 5, roof); barn(-20, 18, 9, 12, 5.5, roof); for (const [x, z] of [[14, -22], [21, -22]]) { const c = new THREE.Mesh(new THREE.CylinderGeometry(3, 3, 13, 14), tin); c.position.set(x, 6.5, z); const t = new THREE.Mesh(new THREE.ConeGeometry(3.2, 2.4, 14), tin); t.position.set(x, 14.2, z); yard.add(c); yard.add(t); }
+  const pad = new THREE.Mesh(new THREE.PlaneGeometry(90, 80), new THREE.MeshLambertMaterial({ color: 0xa79c86 })); pad.rotation.x = -Math.PI / 2; pad.position.y = -0.15; pad.receiveShadow = true; yard.add(pad);
+  yard.traverse((o) => { if (o.isMesh && o !== pad) { o.castShadow = true; o.receiveShadow = true; } }); yard.scale.setScalar(Math.max(K, 0.5)); yard.position.set(FX1 + 120 * K, 0, FZ1 + 90 * K); land.add(yard);
+}
 const loader = new THREE.TextureLoader();
 const tex = (url, colour) => new Promise((ok) => loader.load(url, (t) => { t.flipY = false; t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; t.colorSpace = colour ? THREE.SRGBColorSpace : THREE.NoColorSpace; ok(t); }));
 const maps = FLOW_ONLY ? { flow: await tex(D.maps.flow, true) } : { dose: await tex(D.maps.dose, true), under: await tex(D.maps.under, true), agreement: await tex(D.maps.agreement, true) }, laid = await tex(D.laid, false);
@@ -125,19 +179,51 @@ const marks = new THREE.Group(); scene.add(marks);
 for (const e of D.events) { const r = new THREE.Mesh(new THREE.RingGeometry(34 * K, 40 * K, 48), new THREE.MeshBasicMaterial({ color: e.kind === 'flow fault' ? 0xffb224 : 0xff6b57, transparent: true, opacity: 0.95, side: THREE.DoubleSide, depthTest: false })); r.rotation.x = -Math.PI / 2; r.position.set(e.u, 1.2, -e.w); r.renderOrder = 5; r.userData.t = e.t; marks.add(r); }
 for (const g of D.gaps) { const w2 = Math.max(4 * K, (g.spacing_m - g.usual_m) / 2), pts = [[g.u0, -g.w - w2], [g.u1, -g.w - w2], [g.u1, -g.w + w2], [g.u0, -g.w + w2], [g.u0, -g.w - w2]].map(([x, z]) => new THREE.Vector3(x, 1.0, z));
   const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineDashedMaterial({ color: 0x56c7e8, dashSize: 14 * K, gapSize: 9 * K, depthTest: false })); l.computeLineDistances(); l.renderOrder = 5; marks.add(l); }
-function aircraft(span) {
-  const g = new THREE.Group(), yellow = new THREE.MeshStandardMaterial({ color: 0xf2c21a, roughness: 0.55 }), dark = new THREE.MeshStandardMaterial({ color: 0x23272e, roughness: 0.7 }), red = new THREE.MeshStandardMaterial({ color: 0xc23b22 });
+function aircraft(span, boom) {
+  // an agricultural aeroplane of no particular make: low wing, tail wheel, hopper ahead of the cockpit, a boom under the trailing edge
+  const g = new THREE.Group(), paint = new THREE.MeshStandardMaterial({ color: 0xf2c21a, roughness: 0.5, metalness: 0.1 }), trim = new THREE.MeshStandardMaterial({ color: 0x1f3f7a, roughness: 0.5 }), dark = new THREE.MeshStandardMaterial({ color: 0x22262c, roughness: 0.75 }), glass = new THREE.MeshStandardMaterial({ color: 0x1d2a35, roughness: 0.15, metalness: 0.4 }), metal = new THREE.MeshStandardMaterial({ color: 0xaab0b6, roughness: 0.4, metalness: 0.6 });
   const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); g.add(m); return m; };
-  add(new THREE.CylinderGeometry(0.75, 0.45, 8.5, 14), yellow, 0, 0.3, 0).rotation.z = -Math.PI / 2; add(new THREE.ConeGeometry(0.75, 1.6, 14), dark, 5.0, 0.3, 0).rotation.z = -Math.PI / 2;
-  add(new THREE.BoxGeometry(2.0, 0.22, span), yellow, 1.0, -0.25, 0); add(new THREE.BoxGeometry(0.5, 0.24, 1.2), red, 1.0, -0.25, span / 2 - 0.6); add(new THREE.BoxGeometry(0.5, 0.24, 1.2), red, 1.0, -0.25, -span / 2 + 0.6);
-  add(new THREE.BoxGeometry(1.2, 0.15, 4.6), yellow, -3.9, 0.5, 0); add(new THREE.BoxGeometry(1.5, 1.9, 0.15), yellow, -3.9, 1.3, 0); add(new THREE.SphereGeometry(0.7, 12, 8), dark, 1.3, 0.95, 0).scale.set(1.5, 0.8, 0.8);
-  add(new THREE.BoxGeometry(0.12, 0.12, span * 0.75), dark, 0.2, -0.75, 0); g.scale.setScalar(SCALE); return g;
+  const prof = [[0, 5.1], [0.42, 5.0], [0.78, 4.3], [0.86, 3.0], [0.86, 1.2], [0.8, -0.4], [0.58, -2.4], [0.3, -4.6], [0.12, -5.4], [0, -5.45]].map(([r, x]) => new THREE.Vector2(r, x));
+  const body = add(new THREE.LatheGeometry(prof, 18), paint, 0, 0.45, 0); body.rotation.z = -Math.PI / 2; body.scale.set(1.12, 1, 0.92);
+  add(new THREE.CylinderGeometry(0.44, 0.8, 0.5, 18), metal, 4.95, 0.45, 0).rotation.z = -Math.PI / 2; add(new THREE.ConeGeometry(0.3, 0.8, 14), dark, 5.6, 0.45, 0).rotation.z = -Math.PI / 2;
+  const disc = add(new THREE.CircleGeometry(1.45, 28), new THREE.MeshBasicMaterial({ color: 0xdfe6ea, transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false }), 5.35, 0.45, 0); disc.rotation.y = Math.PI / 2;
+  const canopy = add(new THREE.SphereGeometry(0.72, 16, 10), glass, 0.3, 1.2, 0); canopy.scale.set(1.9, 0.85, 0.82);
+  const wing = (half, root, tip, sweep, thick) => { const s = new THREE.Shape(); s.moveTo(root * 0.42, 0); s.lineTo(root * 0.42 - sweep, half); s.lineTo(root * 0.42 - sweep - tip, half); s.lineTo(-root * 0.58, 0); s.lineTo(root * 0.42 - sweep - tip, -half); s.lineTo(root * 0.42 - sweep, -half); s.closePath();
+    const e = new THREE.ExtrudeGeometry(s, { depth: thick, bevelEnabled: true, bevelThickness: thick * 0.35, bevelSize: thick * 0.5, bevelSegments: 2 }); e.rotateX(Math.PI / 2); return e; };
+  add(wing(span / 2, 2.35, 1.5, 0.35, 0.16), paint, 1.2, -0.05, 0); for (const sgn of [1, -1]) add(new THREE.BoxGeometry(1.5, 0.2, 0.7), trim, 0.78, -0.13, sgn * (span / 2 - 0.35));
+  add(wing(2.5, 1.35, 0.85, 0.3, 0.1), paint, -4.75, 0.72, 0);
+  { const s = new THREE.Shape(); s.moveTo(0.9, 0); s.lineTo(-0.55, 0); s.lineTo(-0.75, 1.9); s.lineTo(-0.15, 1.9); s.closePath(); const fin = add(new THREE.ExtrudeGeometry(s, { depth: 0.1, bevelEnabled: false }), trim, -4.75, 0.7, -0.05); }
+  add(new THREE.BoxGeometry(2.6, 0.5, 0.04), trim, 1.2, 0.5, 0.86 * 0.92 + 0.01); add(new THREE.BoxGeometry(2.6, 0.5, 0.04), trim, 1.2, 0.5, -0.86 * 0.92 - 0.01);
+  for (const sgn of [1, -1]) { const leg = add(new THREE.CylinderGeometry(0.07, 0.09, 1.5, 8), metal, 1.9, -0.8, sgn * 1.25); leg.rotation.x = sgn * 0.32; const wh = add(new THREE.CylinderGeometry(0.42, 0.42, 0.26, 16), dark, 1.95, -1.5, sgn * 1.5); wh.rotation.x = Math.PI / 2; }
+  add(new THREE.CylinderGeometry(0.16, 0.16, 0.12, 10), dark, -4.9, -0.35, 0).rotation.x = Math.PI / 2;
+  // the boom: where the model lets the drops go, at the length the review was run for
+  const bar = add(new THREE.CylinderGeometry(0.045, 0.045, boom, 8), metal, 0.05, -0.62, 0); bar.rotation.x = Math.PI / 2; for (let k = 0; k < 24; k++) add(new THREE.CylinderGeometry(0.03, 0.045, 0.16, 6), dark, 0.02, -0.72, (k + 0.5) / 24 * boom - boom / 2);
+  for (const sgn of [1, -1]) for (const z of [0.25, 0.55, 0.85]) add(new THREE.CylinderGeometry(0.025, 0.025, 0.5, 6), metal, 0.2, -0.38, sgn * z * boom / 2);
+  g.traverse((o) => { if (o.isMesh && o !== disc) o.castShadow = true; }); g.scale.setScalar(SCALE); return g;
 }
-const plane = aircraft(D.span); scene.add(plane);
-const shadowMat = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.3, depthWrite: false }), shadow = new THREE.Group();
-for (const [len, wid, x] of [[2.0, D.span, 1.0], [9.5, 1.3, 0.3], [1.2, 4.6, -3.9]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(len * SCALE, wid * SCALE), shadowMat); m.rotation.x = -Math.PI / 2; m.position.x = x * SCALE; shadow.add(m); } scene.add(shadow);
-const MIST = 500, mistPos = new Float32Array(MIST * 3), mistGeo = new THREE.BufferGeometry(); mistGeo.setAttribute('position', new THREE.BufferAttribute(mistPos, 3));
-const mist = new THREE.Points(mistGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 1.6, transparent: true, opacity: 0.4, depthWrite: false })); mist.frustumCulled = false; scene.add(mist);
+const BOOM = PL ? PL.drawn_for.boom_m : D.span * 0.72, plane = aircraft(D.span, BOOM); scene.add(plane);
+const shadow = new THREE.Group(); scene.add(shadow);                           // (the sun casts the shadow now)
+// ---- the spray: the spray model's own drops (chapter 43). Each point is a drop of the model's run, at the place the model put it at that age.
+const NP = PL ? 6000 : 0, mistPos = new Float32Array(Math.max(NP, 1) * 3), mistSize = new Float32Array(Math.max(NP, 1)), mistGeo = new THREE.BufferGeometry(); mistGeo.setAttribute('position', new THREE.BufferAttribute(mistPos, 3)); mistGeo.setAttribute('size', new THREE.BufferAttribute(mistSize, 1));
+const mist = new THREE.Points(mistGeo, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { px: { value: 1 } },
+  vertexShader: 'attribute float size; uniform float px; varying float a; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv; gl_PointSize = clamp(size * px / -mv.z, 1.0, 5.0); a = size > 0.0 ? 1.0 : 0.0; }',
+  fragmentShader: 'varying float a; void main(){ vec2 d = gl_PointCoord - 0.5; float r = dot(d, d); if (r > 0.25 || a < 0.5) discard; gl_FragColor = vec4(0.97, 0.985, 1.0, 0.5 * (1.0 - r * 3.2)); }' })); mist.frustumCulled = false; scene.add(mist);
+const PATHS = [], LIFE = [], AGE = PL ? PL.times[PL.times.length - 1] : 0;
+if (PL) for (const r of PL.runs) { const bin = atob(r.paths), buf = new Uint8Array(bin.length); for (let k = 0; k < bin.length; k++) buf[k] = bin.charCodeAt(k); const P = new Int16Array(buf.buffer), nt = PL.times.length, life = new Float32Array(PL.drops); for (let j = 0; j < PL.drops; j++) { let k = nt - 1; while (k >= 0 && P[(j * nt + k) * 3 + 2] === -32768) k--; life[j] = k < 0 ? 0 : PL.times[Math.min(k + 1, nt - 1)]; } PATHS.push(P); LIFE.push(life); }
+const hash = (i, k) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
+function drop(i, when) {
+  // particle i at replay time `when`: which of the model's drops it is, how old, where the model put a drop of that age, and where that is in the scene. null if it is not in the air.
+  const age = ((when + hash(i, 1) * AGE) % AGE + AGE) % AGE, tau = when - age; if (tau < 0 || age > Math.max(LIFE[PL.ways[0]][i % PL.drops], LIFE[PL.ways[1]][i % PL.drops])) return null;
+  const s = at(tau), frac = !s.on ? 0 : (s.rep === null ? 1 : (Number.isNaN(s.rep) ? 0 : (s.asked > 0 ? s.rep / s.asked : 0))); if (hash(i, 2) >= frac) return null;      // the number of drops follows the flow reported when it left the boom
+  const L = Math.hypot(s.dx, s.dz) || 1, fx = s.dx / L, fz = s.dz / L, way = fx >= 0 ? 0 : 1, P = PATHS[PL.ways[way]], j = i % PL.drops, tt = PL.times, nt = tt.length;
+  let b = 0; while (b < nt - 1 && tt[b] < age) b++; const a0 = Math.max(0, b - 1), f = b === a0 || tt[b] === tt[a0] ? 0 : Math.min(1, Math.max(0, (age - tt[a0]) / (tt[b] - tt[a0]))), o0 = (j * nt + a0) * 3, o1 = (j * nt + b) * 3;
+  if (age < tt[0]) return null; if (P[o0 + 2] === -32768 || P[o1 + 2] === -32768) return { landed: true, tau, age, j, way };
+  const ahead = (P[o0] + f * (P[o1] - P[o0])) / 100, across = (P[o0 + 1] + f * (P[o1 + 1] - P[o0 + 1])) / 100, up = (P[o0 + 2] + f * (P[o1 + 2] - P[o0 + 2])) / 100;
+  return { landed: false, tau, age, j, way, ahead, across, up, x: s.x + ahead * fx, y: up, z: s.z + ahead * fz - across * PL.side, um: PL.runs[PL.ways[way]].diameter_um[j] };
+}
+window.aerisPlume = PL ? { n: NP, drop, age: AGE, plume: PL } : null;
+window.aerisView = { seek: (t) => { now = Math.max(0, Math.min(D.total_s, t)); playing = false; paintPlay(); }, at: (t) => at(t), camera, controls, free: () => { flight = null; setCam('orbit'); }, follow: () => { flight = null; setCam('chase'); } };   // for the checks and the video recorder
+if (PL) { const f = PL.drawn_for; document.querySelector('.view .note').textContent = `Ground colours and spray drops are the spray model's, the drops for the middle of every range: wind ${f.wind_m_s.toFixed(1)} m/s ${f.wind_direction_known ? 'from the direction given' : 'taken across the lanes (its direction is not recorded)'}, boom at ${f.height_m.toFixed(1)} m, median drop ${f.median_drop_um.toFixed(0)} µm · surroundings invented`; }
 // in the map pane the aircraft is a marker big enough to see
 const blip = new THREE.Mesh(new THREE.ConeGeometry(14 * K, 40 * K, 3), new THREE.MeshBasicMaterial({ color: 0xffffff, depthTest: false })); blip.renderOrder = 6; blip.layers.set(1); scene.add(blip); top.layers.enable(1);
 
@@ -146,7 +232,7 @@ function at(p) {
   const f = T.p[hi] > T.p[lo] ? (p - T.p[lo]) / (T.p[hi] - T.p[lo]) : 0, L = (a) => a[lo] + f * (a[hi] - a[lo]);
   return { x: L(T.u), z: -L(T.w), dx: T.u[hi] - T.u[lo], dz: -(T.w[hi] - T.w[lo]), on: T.on[lo] === 1 && T.on[hi] === 1, v: L(T.v), asked: T.asked ? L(T.asked) : null, rep: T.reported ? (T.reported[lo] === null || T.reported[hi] === null ? NaN : L(T.reported)) : null, run: T.run[lo] || T.run[hi] };
 }
-const HEIGHT = 4 * SCALE + 3 * K; let heading = 0, bank = 0, now = 0, playing = true, speed = 5, cam = 'chase', mode = 'split', last = performance.now(), flight = null;
+const HEIGHT = PL ? PL.drawn_for.height_m + 0.72 : 4 * SCALE + 3 * K; /* the boom at the height the model released from */ let heading = 0, bank = 0, now = 0, playing = true, speed = 5, cam = 'chase', mode = 'split', last = performance.now(), flight = null;
 const controls = new OrbitControls(camera, renderer.domElement); controls.enableDamping = true; controls.maxPolarAngle = Math.PI / 2 - 0.03; controls.enabled = false;
 const camPos = new THREE.Vector3(), camAim = new THREE.Vector3();
 // the extent of the treated ground, for framing
@@ -193,25 +279,26 @@ addEventListener('keydown', (e) => { if (e.target.closest('input,select,textarea
 
 // ---- every frame
 const toasts = D.events.map((e) => { const d = document.createElement('div'); d.className = 'toast'; d.innerHTML = `<b>${{ 'no flow': 'NO FLOW', 'readings missing': 'NO READINGS', 'flow fault': 'FLOW FAULT' }[e.kind]} · RUN ${e.run}</b>${e.what.join(' · ')}${e.flown_again ? ' · flown again by run ' + e.flown_again_by.join(', ') : ''}`; if (e.kind !== 'flow fault') d.classList.add('loss'); $('toasts').append(d); return d; });
-let lastDom = 0;
+let lastDom = 0, slow = 0, frames = 0;
 function frame(t) {
+  if (!location.search.includes('full') && frames < 240 && ++frames > 30) { slow += (t - last) > 55 ? 1 : 0; if (slow > 60 && sun.castShadow) { sun.castShadow = false; renderer.shadowMap.enabled = false; scene.traverse((o) => { if (o.material && !Array.isArray(o.material)) o.material.needsUpdate = true; }); } }   // a machine that cannot keep 18 frames a second does without shadows
   const dt = Math.min(0.1, (t - last) / 1000); last = t;
   if (playing) { now += dt * speed; if (now >= D.total_s) { now = D.total_s; playing = false; paintPlay(); } }
   const s = at(now);
   if (Math.hypot(s.dx, s.dz) > 0.5) { const h = Math.atan2(-s.dz, s.dx); let d = h - heading; d = Math.atan2(Math.sin(d), Math.cos(d)); heading += d * Math.min(1, dt * 6 * Math.max(1, speed / 5)); bank += (THREE.MathUtils.clamp(d * 4, -0.9, 0.9) - bank) * Math.min(1, dt * 4); }
-  const cs = Math.cos(heading), sn = Math.sin(heading); plane.position.set(s.x, HEIGHT, s.z); plane.rotation.set(0, 0, 0); plane.rotateY(heading); plane.rotateX(bank); shadow.position.set(s.x, 0.45, s.z); shadow.rotation.y = heading;
+  const cs = Math.cos(heading), sn = Math.sin(heading); plane.position.set(s.x, HEIGHT, s.z); plane.rotation.set(0, 0, 0); plane.rotateY(heading); plane.rotateX(bank); sun.position.set(s.x + SUN.x * 600, SUN.y * 600, s.z + SUN.z * 600); sun.target.position.set(s.x, 0, s.z);
   blip.position.set(s.x, 60, s.z); blip.rotation.set(0, 0, 0); blip.rotateY(heading); blip.rotateZ(-Math.PI / 2);
   const flowing = s.on && (s.rep === null || Number.isNaN(s.rep) || s.rep > 0.05 * (s.asked || 400));
-  if (flowing) for (let k = 0; k < MIST; k++) { const b = Math.random() * 80 * K, side = (Math.random() - 0.5) * (D.span * 0.75 * SCALE * 0.5 + 0.12 * b) * 2; mistPos[3 * k] = s.x - b * cs - side * sn; mistPos[3 * k + 1] = Math.max(0.3, HEIGHT - 2 - b * 0.09 - Math.random()); mistPos[3 * k + 2] = s.z + b * sn - side * cs; }
-  mist.visible = flowing; mist.material.opacity = s.rep === null || Number.isNaN(s.rep) || !s.asked ? 0.4 : THREE.MathUtils.clamp(0.45 * s.rep / s.asked, 0.08, 0.5); mistGeo.attributes.position.needsUpdate = true;
+  for (let i = 0; i < NP; i++) { const d = drop(i, now); if (d && !d.landed) { mistPos[3 * i] = d.x; mistPos[3 * i + 1] = d.y; mistPos[3 * i + 2] = d.z; mistSize[i] = 0.35 + d.um / 420; } else mistSize[i] = 0; }
+  if (NP) { mistGeo.attributes.position.needsUpdate = true; mistGeo.attributes.size.needsUpdate = true; mist.material.uniforms.px.value = renderer.domElement.height * 0.9; }
   fieldMat.uniforms.now.value = now / D.total_s + 1e-4; marks.children.forEach((m) => { if (m.userData.t !== undefined) m.visible = now >= m.userData.t; });
   if (flight) { flight.t = Math.min(1, flight.t + dt / 0.9); const k = flight.t * flight.t * (3 - 2 * flight.t); camera.position.lerpVectors(flight.fromP, flight.toP, k); controls.target.lerpVectors(flight.fromT, flight.toT, k); camera.lookAt(controls.target); if (flight.t >= 1) flight = null; }
-  else if (cam === 'chase') { camAim.set(s.x + 45 * K * cs, HEIGHT - 6 * K, s.z - 45 * K * sn); camPos.set(s.x - 175 * K * cs, HEIGHT + 62 * K, s.z + 175 * K * sn); camera.position.lerp(camPos, Math.min(1, dt * 2.5)); controls.target.lerp(camAim, Math.min(1, dt * 5)); camera.lookAt(controls.target); } else controls.update();
+  else if (cam === 'chase') { const C = PL ? 0.22 : K; camAim.set(s.x + 30 * C * cs, Math.max(1, HEIGHT - 6 * C), s.z - 30 * C * sn); camPos.set(s.x - 175 * C * cs, HEIGHT + 62 * C, s.z + 175 * C * sn); camera.position.lerp(camPos, Math.min(1, dt * 2.5)); controls.target.lerp(camAim, Math.min(1, dt * 5)); camera.lookAt(controls.target); } else controls.update();
   const P = panes(), w = view.clientWidth, h = view.clientHeight;
-  if (P.p) { const [x, y, ww, hh] = P.p; renderer.setViewport(x, y, ww, hh); renderer.setScissor(x, y, ww, hh); camera.aspect = ww / hh; camera.updateProjectionMatrix(); mist.visible = flowing; renderer.render(scene, camera); }
+  if (P.p) { const [x, y, ww, hh] = P.p; renderer.setViewport(x, y, ww, hh); renderer.setScissor(x, y, ww, hh); camera.aspect = ww / hh; camera.updateProjectionMatrix(); mist.visible = NP > 0; renderer.render(scene, camera); }
   if (P.m) { const [x, y, ww, hh] = P.m, a = ww / hh, turn = (ww < hh) !== ((x1 - x0) < (z1 - z0)), fw = turn ? z1 - z0 : x1 - x0, fh = turn ? x1 - x0 : z1 - z0, half = Math.max(fw / 2 / a, fh / 2) * 1.12 + 30;   // the long side of the field along the long side of the pane
     top.left = -half * a; top.right = half * a; top.top = half; top.bottom = -half; top.position.set(cx, 2000, cz); if (turn) top.up.set(1, 0, 0); else top.up.set(0, 0, -1); top.lookAt(cx, 0, cz); top.updateProjectionMatrix();
-    renderer.setViewport(x, y, ww, hh); renderer.setScissor(x, y, ww, hh); const fog = scene.fog; scene.fog = null; mist.visible = false; plane.visible = false; shadow.visible = false; renderer.render(scene, top); scene.fog = fog; plane.visible = true; shadow.visible = true; }
+    renderer.setViewport(x, y, ww, hh); renderer.setScissor(x, y, ww, hh); const fog = scene.fog; scene.fog = null; mist.visible = false; plane.visible = false; renderer.render(scene, top); scene.fog = fog; plane.visible = true; }
   $('tag3d').style.display = P.p ? 'block' : 'none'; const tm = $('tagmap'); tm.style.display = P.m ? 'block' : 'none'; if (P.m) { tm.style.left = (P.m[0] + 10) + 'px'; tm.style.top = (h - P.m[1] - P.m[3] + 10) + 'px'; } $('camseg').style.display = P.p ? 'block' : 'none'; if (P.p) $('camseg').style.right = (w - P.p[0] - P.p[2] + 10) + 'px';
   drawStrip();
   if (t - lastDom > 100) { lastDom = t; $('clock').innerHTML = `${clock(now)} <small>/ ${clock(D.total_s)}</small>`;
@@ -220,5 +307,5 @@ function frame(t) {
     D.events.forEach((e, i) => { toasts[i].style.display = now >= e.t && now < e.t + 14 * Math.max(1, speed / 5) ? 'block' : 'none'; }); }
   requestAnimationFrame(frame);
 }
-{ const s = at(0), h = Math.atan2(-s.dz, s.dx); heading = h; camera.position.set(s.x - 150 * K * Math.cos(h), HEIGHT + 55 * K, s.z + 150 * K * Math.sin(h)); controls.target.set(s.x, HEIGHT, s.z); }
+{ const s = at(0), h = Math.atan2(-s.dz, s.dx); heading = h; const C = PL ? 0.22 : K; camera.position.set(s.x - 150 * C * Math.cos(h), HEIGHT + 55 * C, s.z + 150 * C * Math.sin(h)); controls.target.set(s.x, HEIGHT, s.z); }
 size(); setMode(view.clientWidth < 620 ? '3d' : 'split'); setLayer(FLOW_ONLY ? 'flow' : 'dose'); press('cam', 'chase'); press('speed', '5'); paintPlay(); $('veil').remove(); app.classList.add('ready'); requestAnimationFrame(frame);
