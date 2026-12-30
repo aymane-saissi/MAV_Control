@@ -36,7 +36,7 @@ def grab():
 def frame(lines, foot=True):
     im = grab(); g = ImageDraw.Draw(im, 'RGBA'); hgt = 22 + 27 * len(lines); g.rounded_rectangle((18, 18, 18 + max(g.textlength(t, font=F(19, k == 0)) for k, t in enumerate(lines)) + 28, 18 + hgt), 8, fill=(13, 16, 20, 205))
     for k, t in enumerate(lines): g.text((32, 28 + 27 * k), t, font=F(19, k == 0), fill=AMBER if k == 0 else INK)
-    if foot: t = 'Footprints © OpenStreetMap contributors · heights not tagged are guessed · flat roofs, flat ground · a planning exercise, not a permitted flight'; g.rectangle((0, H - 34, W, H), fill=(13, 16, 20, 215)); g.text((18, H - 28), t, font=F(15), fill=SOFT)
+    if foot: t = 'Footprints © OpenStreetMap contributors · heights not tagged are guessed · windows, colours and roofs drawn by rule · flat ground · a planning exercise, not a permitted flight'; g.rectangle((0, H - 34, W, H), fill=(13, 16, 20, 215)); g.text((18, H - 28), t, font=F(15), fill=SOFT)
     ff.stdin.write(im.tobytes())
 
 
