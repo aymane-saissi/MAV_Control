@@ -422,6 +422,16 @@ Next
     roofs: an easier test than it looks.
     Report: water_release/chap44_report.md.
 
+45 The farm world of the site's replay, in detail (done)
+    Crop rows worked out for every pixel, wheelings, headlands, hedges,
+    trees of several kinds, woods, a stream, a road, two farms, hills:
+    all invented and said to be, since a customer's field is never
+    looked up. Five marks, three met. Not met: a bar for how much of
+    the far view the map fills, set by guess (it is seen); and speed
+    with shadows on without a graphics card, 8.3 frames a second
+    against 9 (about 9 after a repair).
+    Report: water_release/chap45_report.md.
+
 44b Chapters 13 to 17 in real cities (proposed)
     The truck on the real street network, landings on real open
     ground, the camera's line of sight against real footprints. Central

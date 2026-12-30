@@ -215,3 +215,8 @@ def test_43_the_plume_is_the_models_own_seven_of_seven():
 def test_44_real_cities_seven_of_seven_fifteen_tours_clean():
     r = J('chap44_results.json'); assert all(r['pass'].values()) and len(r['pass']) == 7 and r['C5']['flown_clean'] == r['C5']['tours'] == 15 and r['C5']['least_clearance_m'] >= 5
     assert all(r['C2'][k]['planner_lower_than_footprint'] == 0 for k in ('paris_la_defense', 'london_city', 'tokyo_shinjuku')) and 'not met' in r['C7']['first_run']
+
+
+def test_45_farm_world_three_of_five():
+    r = J('chap45_results.json'); assert r['pass'] == dict(D1_nothing_fetched=True, D2_the_map_is_seen=False, D3_the_spray_is_still_the_models=True, D4_not_slower_than_it_can_bear=False, D5_says_what_it_is=True)
+    assert min(r['D2']['share_of_the_3d_view_that_changes_when_the_map_is_switched_off'].values()) > 0.02 and not r['D1']['to_other_addresses'] and 'added_afterwards_no_mark' in r

@@ -1,0 +1,85 @@
+{
+ "plan": {
+  "title": "Chapter 45: the farm world of the site's replay, in detail",
+  "written": "before the code. Measured beforehand: the replay as it stands runs at about 13 frames a second in a browser without a graphics card (1280 by 720, split view, shadows on). Nothing else has been run.",
+  "why": "Chapter 43 made the spray true and rebuilt the scenery, but the scenery is plain: flat textures, lollipop trees, grey boxes for barns. Chapter 44 showed how much detail drawn by rule adds. The site is what customers see. One thing differs from chapter 44: the cities are real footprints, fetched once. A customer's field must not be looked up anywhere, so the farm stays invented, and keeps saying so.",
+  "what_is_built": {
+   "fields": "crop rows drawn for every pixel, fading with distance instead of shimmering; wheelings; uneven growth; a headland; several crops, stubble and ploughed soil, each its own pattern.",
+   "what_stands_on_them": "trees with trunks and lumpy crowns of more than one kind; hedges of uneven height; two or three small woods; a stream with trees along it; tracks with ruts and verges; a road with poles and wires; a farmyard with a house, barns with doors, windows and pitched roofs, silos; a second farm in the distance; hills on the horizon; a sky with more cloud.",
+   "what_stays": "the track, the dose map, the drops (chapter 43), the caption that says the surroundings are invented. Nothing is fetched from anywhere."
+  },
+  "pass_marks": {
+   "D1_nothing_fetched": "in a browser, every request the workspace makes while it loads and plays goes to the site's own address.",
+   "D2_the_map_is_seen": "the missing test of chapter 43. From three views (behind the aircraft, from the side, from 300 m up and far off) at a moment when lanes are painted, switching the dose map off changes at least 2 % of the pixels of the 3D view in each, and at least 8 % from the high view.",
+   "D3_the_spray_is_still_the_models": "pilot/check_43.py run again: its seven marks met.",
+   "D4_not_slower_than_it_can_bear": "in a browser without a graphics card, same measure as beforehand: at least 9 frames a second with shadows on (it is 13 now); and with the automatic lightening that such a machine gets, at least 13.",
+   "D5_says_what_it_is": "the caption still says the surroundings are invented, in the full review and in the recorder-only review; the site's tests pass; no script error in either."
+  },
+  "judged_by_eye_not_by_mark": "whether it looks good. Stills from the same three views before and after are given.",
+  "not_done_here": "real surroundings of a customer's field (it would send the field's location out); terrain under the field (the ground under the job stays flat, as the spray model assumes); seasons; the desktop demos.",
+  "expectation_recorded_beforehand": "D1, D3, D5 met. D2 met. D4 doubtful: detail costs frames, and the software renderer is the worst case; I expect 8 to 11 with shadows and may have to thin the trees to meet 9."
+ },
+ "D1": {
+  "requests": 6,
+  "to_other_addresses": [],
+  "ok": true
+ },
+ "D2": {
+  "share_of_the_3d_view_that_changes_when_the_map_is_switched_off": {
+   "behind": 0.4587,
+   "side": 0.4628,
+   "high": 0.0457
+  },
+  "ok": false
+ },
+ "D3": {
+  "chapter_43_marks": {
+   "V1_the_same_model": true,
+   "V2_drawn_where_computed": true,
+   "V3_lands_where_the_map_says": true,
+   "V4_follows_the_conditions": true,
+   "V5_follows_the_flow": true,
+   "V6_the_right_side": true,
+   "V7_what_it_costs": true
+  },
+  "ran": true,
+  "ok": true
+ },
+ "D4": {
+  "frames_a_second": {
+   "shadows_on": 8.3,
+   "shadows_on_at_1600_by_900": 6.5,
+   "as_a_slow_machine_gets_it": 17.3
+  },
+  "before": 13,
+  "what_the_page_dropped": [
+   "shadows",
+   "three tenths of the sharpness"
+  ],
+  "ok": false
+ },
+ "D5": {
+  "caption": "Ground colours and spray drops are the spray model's, the drops for the middle of every range: wind 3.3 m/s taken across the lanes (its direction is not recorded), boom at 4.0 m, median drop 325 \u00b5m \u00b7 surroundings invented",
+  "caption_recorder_only": "Ground colours are from the recorder \u00b7 surroundings invented \u00b7 aircraft of no particular make",
+  "script_errors": [],
+  "drops_in_the_recorder_only_review": false,
+  "site_tests": "31 passed in 238.87s (0:03:58)",
+  "ok": true
+ },
+ "pass": {
+  "D1_nothing_fetched": true,
+  "D2_the_map_is_seen": false,
+  "D3_the_spray_is_still_the_models": true,
+  "D4_not_slower_than_it_can_bear": false,
+  "D5_says_what_it_is": true
+ },
+ "added_afterwards_no_mark": {
+  "frames_a_second_with_shadows_after_the_repair": [
+   9.5,
+   9.2,
+   8.5
+  ],
+  "the_repair": "the fine grain of the soil and crop is worked out only where it can be seen; one fewer layer of unevenness; simpler crowns; 1,200 trees for 1,500; hedges cast shadows but take none",
+  "high_view_share_when_every_lane_is_painted": 0.0627
+ }
+}

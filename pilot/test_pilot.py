@@ -289,8 +289,12 @@ def test_the_workspace_runs_in_a_real_browser_without_a_script_error():
     wait_for(web.app.test_client(), '/job/sample'); srv = make_server('127.0.0.1', 0, web.app, threaded=True); threading.Thread(target=srv.serve_forever, daemon=True).start()
     js = """const { chromium } = require('playwright'); (async () => { const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }); const p = await b.newPage(); const e = []; p.on('pageerror', (x) => e.push(String(x)));
       await p.goto(process.argv[2]); let ready = true; try { await p.waitForSelector('.app.ready', { timeout: 60000 }); } catch (x) { ready = false; } await p.waitForTimeout(1500);
-      console.log(JSON.stringify({ e, ready, plume: await p.evaluate(() => !!window.aerisPlume && !!window.aerisView && window.aerisView.camera.isCamera) })); await b.close(); })();"""
+      const shot = async (on) => { await p.evaluate((on) => new Promise((ok) => { const V = window.aerisView; V.free(); V.seek(V.total); V.map(on); V.camera.position.set(-260, 300, 240); V.controls.target.set(718, 0, -481); let n = 30; const f = () => (--n <= 0 ? ok() : requestAnimationFrame(f)); requestAnimationFrame(f); }), on); return (await p.screenshot()).toString('base64'); };
+      const A = await shot(true), C = await shot(false);                                   // from far off and high up, the dose map must still be in the picture (chapter 45)
+      const far = await p.evaluate(async ([a, c]) => { const load = (s) => new Promise((ok) => { const im = new Image(); im.onload = () => { const cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height; const g = cv.getContext('2d'); g.drawImage(im, 0, 0); ok(g.getImageData(0, 0, im.width, im.height).data); }; im.src = 'data:image/png;base64,' + s; });
+        const x = await load(a), y = await load(c); let n = 0; for (let k = 0; k < x.length; k += 4) if (Math.abs(x[k] - y[k]) + Math.abs(x[k + 1] - y[k + 1]) + Math.abs(x[k + 2] - y[k + 2]) > 24) n++; return n / (x.length / 4); }, [A, C]);
+      console.log(JSON.stringify({ e, ready, plume: await p.evaluate(() => !!window.aerisPlume && !!window.aerisView && window.aerisView.camera.isCamera), far })); await b.close(); })();"""
     with tempfile.NamedTemporaryFile('w', suffix='.js', delete=False) as f: f.write(js)
     try: got = __import__('json').loads(subprocess.run([node, f.name, f'http://127.0.0.1:{srv.server_port}/job/sample'], capture_output=True, text=True, timeout=150, env=dict(os.environ, NODE_PATH=root)).stdout)
     finally: os.unlink(f.name); srv.shutdown()
-    assert got == dict(e=[], ready=True, plume=True), got
+    far = got.pop('far'); assert got == dict(e=[], ready=True, plume=True), got; assert far > 0.005, far

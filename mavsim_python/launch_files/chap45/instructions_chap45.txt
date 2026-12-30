@@ -1,0 +1,40 @@
+
+What it is
+  The farm world of the site's 3D replay, in detail: crop rows worked
+  out for every pixel, wheelings, headlands, seven kinds of field,
+  hedges, trees of several kinds, woods, a stream, tracks, a road with
+  poles and wires, two farms, hills. All of it invented, and the
+  caption says so; nothing is fetched. The track, the dose map and the
+  drops are the review's own, as before.
+  (pilot/static/workspace.js)
+
+Run the demo
+  python launch_files/chap45/mavsim_chap45.py
+  Starts the site on this machine and opens the browser on the replay.
+  At the top of the file: JOB ('sample', 'windy' or 'recorder'), FULL
+  (keep the shadows and the sharpness on a slow machine), PORT. Press
+  3D, then Free, and look round with the mouse.
+
+Run the check (about 15 minutes; needs node with playwright and git)
+  python pilot/check_45.py                 (from the top of the repository)
+  python pilot/check_45.py --again         (the two figures added afterwards)
+  Plan, frozen beforehand: water_release/chap45_plan.json
+  Five marks, three met. Nothing fetched; chapter 43's seven marks
+  again; the caption says what it is. Not met: the map fills 4.6 % of
+  the far view where I had set 8 % by guess (it is seen; the number
+  was wrong); and 8.3 frames a second with shadows on, without a
+  graphics card, where I had set 9 (about 9 after a repair; 17 as a
+  slow machine gets it, lightened).
+
+Limits
+  Invented on purpose: a customer's field is never looked up. Flat
+  under the job. One season, one light. Speed measured only without a
+  graphics card.
+
+Record the video (about 20 minutes without a graphics card)
+  python launch_files/chap45/record_chap45_video.py out.mp4
+  The result is chap45_farm_world_in_detail.mp4 at the top of the
+  repository.
+
+Report
+  water_release/chap45_report.md
