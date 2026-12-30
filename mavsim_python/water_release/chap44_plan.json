@@ -1,0 +1,24 @@
+{
+ "title": "Chapter 44: real cities. The chapter 12 flight through the buildings of Paris, London and Tokyo",
+ "written": "before the code. Tried beforehand, to see that it can be done at all: one request to an OpenStreetMap mirror for the buildings of La Defense (2 km by 1.5 km) returned 2,240 footprints, 6 % with a height, 25 % with a number of floors, towers up to 259 m. Nothing else has been run.",
+ "why": "The city of chapters 12 to 17 is invented: boxes on a street grid. The planners and the flight are real; the place is not. Real building footprints are public (OpenStreetMap). Flying the same planner and the same aircraft through them is a harder and more honest test than a grid, and it is what a city looks like.",
+ "what_is_built": {
+  "the_places": "three districts of about 2.4 km by 2.4 km with tall buildings, since height is what a 3D planner is for: La Defense (Paris), the City of London with the Thames, and Nishi-Shinjuku (Tokyo).",
+  "the_data": "building footprints, with water and parks for the picture, fetched once from OpenStreetMap by tools/make_real_city.py and kept in the repository as small files with the licence and credit. At run time nothing is fetched. A building's height is its height tag; failing that its floors times 3.2 m; failing that 12 m. Which of the three each building used is kept and counted.",
+  "the_map": "message_types/msg_real_city_map.py: the same questions the invented city answers (height at a point, highest roof along a track, inside a building or not), so the chapter 12 planner (Dubins airplane RRT) and the full simulation run on it unchanged. For speed the planner reads heights from a 2 m grid made from the footprints; the footprints themselves are kept for drawing and for judging.",
+  "the_flight": "the chapter 12 tour: take off low from open ground, climb to pass over the tallest tower, come down for a low pass over open ground, fly home. Open ground is found from the map (the largest clear discs), not typed in. Flown by the 6-DOF model with sensors, the EKF, the autopilot, in wind up to 4 m/s with gusts.",
+  "the_picture": "viewers/real_city_viewer.py: every footprint extruded to its height, shaded by the sun, water and parks on the ground, the aircraft, its trail, the planned path and the trees of the RRT. A demo and a video for each city."
+ },
+ "pass_marks": {
+  "C1_what_the_map_is_made_of": "each district has at least 1,000 buildings; for each the source of its height is recorded and the three counts add up to the total; the files carry the OpenStreetMap credit and licence.",
+  "C2_planner_and_picture_agree": "at 20,000 random points per city the height the planner reads is never lower than the height of the footprint at that point (exact point-in-polygon), and is higher than it at no more than 8 % of points (the 2 m grid makes buildings slightly fatter, never thinner). The viewer's roofs are at the same heights as the map's.",
+  "C3_the_plan_is_clear": "for the first seed in each city, the planned path, sampled every 3 m and judged against the footprints themselves, is nowhere inside a building and nowhere closer than 10 m to one, sideways or above, except within 150 m of take-off and of the low pass, where open ground is flown low on purpose.",
+  "C4_the_flight_is_clear": "the same three tours flown by the full simulation finish without touching a building or the ground, judged against the footprints; the least clearance is 5 m or more; 95 % of the flight is within 20 m of the plan.",
+  "C5_not_one_lucky_seed": "five seeds per city: at least 13 of the 15 tours are planned and flown to the end without touching anything.",
+  "C6_nothing_else_changed": "the invented city's tour for seed 8 has the same waypoints as before; the project's tests pass.",
+  "C7_nothing_fetched_at_run_time": "the map, planner, mission and viewer modules contain no network call, and a tour runs with the network switched off; the fetch script sends a bounding box and nothing else."
+ },
+ "judged_by_eye_not_by_mark": "whether the cities look impressive. Stills and videos are given.",
+ "not_done_here": "chapters 13 to 17 in real cities (the truck needs a real street network, the landings real open ground: proposed next); terrain (the ground is flat); roof shapes (flat roofs; the Eiffel Tower, a few km away, would be a box); textures or imagery; whether a flight like this is permitted (it is not, anywhere near these places: this is a planning exercise on real geometry).",
+ "expectation_recorded_beforehand": "C1 met. C2 met, though the 8 % may be tight in dense Paris blocks. C3 met. C4 doubtful: the turn radius is about 165 m and the towers stand 100 to 200 m apart, so the planner must go over or round whole clusters; flying may clip the 5 m margin in gusts. C5 the most doubtful: I expect 11 to 14 of 15, with failures to find a path in Tokyo. C6, C7 met."
+}
