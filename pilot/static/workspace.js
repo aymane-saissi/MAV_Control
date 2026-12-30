@@ -135,7 +135,7 @@ function patch(x0, z0, x1, z1, kind, turn, rows) {                            //
   const a = MOTTLE.clone(); a.needsUpdate = true; a.repeat.set(w / (330 * Math.max(K, 0.4)), h / (330 * Math.max(K, 0.4))); a.offset.set(rnd(), rnd());
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshLambertMaterial({ map: t, aoMap: a, aoMapIntensity: 1.0 })); m.rotation.x = -Math.PI / 2; m.position.set((x0 + x1) / 2, -0.35, (z0 + z1) / 2); m.receiveShadow = true; land.add(m); return m;
 }
-const base = new THREE.Mesh(new THREE.PlaneGeometry(40000, 40000), new THREE.MeshLambertMaterial({ color: 0x86a45c })); base.rotation.x = -Math.PI / 2; base.position.set(W / 2, -0.6, -H / 2); land.add(base);
+const base = new THREE.Mesh(new THREE.PlaneGeometry(18000, 18000, 24, 24), new THREE.MeshLambertMaterial({ color: 0x86a45c })); base.rotation.x = -Math.PI / 2; base.position.set(W / 2, -4, -H / 2); land.add(base);   // only seen beyond the fields; well below them and in small pieces, so that it is never drawn over them
 // the field that was sprayed, with a headland round it; its crop rows run along the lanes
 const FX0 = -70 * K, FX1 = W + 70 * K, FZ0 = -H - 55 * K, FZ1 = 55 * K; patch(FX0, FZ0, FX1, FZ1, 0, false, 48 * K);
 { // the neighbours: fields of uneven size on every side, tracks between some of them, hedges and trees on their edges, one farmyard

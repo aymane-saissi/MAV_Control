@@ -28,7 +28,7 @@ Run the check (about 6 minutes; needs node with playwright and git)
   fast model's pattern is; further sideways in more wind and longer in
   the air from a higher boom; 28 % of the drops at 30 % flow and none
   with no flow; the same side flown out and back, east for a wind from
-  the west; 4 s longer per review.
+  the west; 1 to 4 s longer per review.
 
 Limits
   The drops are for one set of conditions, the middle of every range,

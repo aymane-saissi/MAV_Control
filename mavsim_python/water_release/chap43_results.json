@@ -140,9 +140,9 @@
  },
  "V7": {
   "review_s": {
-   "before": 5.117140531539917,
-   "now": 9.000312328338623,
-   "longer_by": 3.883171796798706
+   "before": 5.115623950958252,
+   "now": 6.20761775970459,
+   "longer_by": 1.091993808746338
   },
   "plume_kB": 265,
   "script_errors": {
@@ -153,7 +153,7 @@
   },
   "caption": "Ground colours and spray drops are the spray model's, the drops for the middle of every range: wind 3.3 m/s taken across the lanes (its direction is not recorded), boom at 4.0 m, median drop 325 \u00b5m \u00b7 surroundings invented",
   "caption_recorder_only": "Ground colours are from the recorder \u00b7 surroundings invented \u00b7 aircraft of no particular make",
-  "site_tests": "30 passed in 164.82s (0:02:44)",
+  "site_tests": "31 passed in 165.19s (0:02:45)",
   "numbers_of_the_review_unchanged": true,
   "ok": true
  },

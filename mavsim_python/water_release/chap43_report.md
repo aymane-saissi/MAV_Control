@@ -47,7 +47,7 @@ released from.
 | V4 further sideways in more wind; longer in the air from a higher boom | at 3 s: 3.8, 10.3, 18.5 m at 1, 3.25, 6 m/s; half the volume down by 1.0 s from 2 m and 3.1 s from 6 m | met |
 | V5 at 30 % flow, 20 to 40 % of the drops; none on a run with no flow; none in a recorder-only review | 28 % of the drops where the recorder reports 30 %; 0 on the dead run (19248 counted the same way on the next); no plume in the recorder-only result or page | met |
 | V6 the same side flown out and back; wind from the west drifts east | 14.3 m and 12.5 m to the same side; 14.3 m east, 0.5 m north | met |
-| V7 no more than 15 s longer; no script errors; tests pass; the caption says what is invented and what the plume is drawn for | 3.9 s longer (5.1 to 9.0 s); no errors in four pages; 30 passed | met |
+| V7 no more than 15 s longer; no script errors; tests pass; the caption says what is invented and what the plume is drawn for | 1.1 s longer on the last run of the check (5.1 to 6.2 s); 1.1 and 3.9 s on the two before; no errors in four pages; 31 passed | met |
 
 The figures of the review itself (shares, map, ledger) are unchanged.
 
@@ -64,6 +64,11 @@ The figures of the review itself (shares, map, ledger) are unchanged.
   was caught when the recording failed, before anything was deployed.
   The site's tests did not run the page's script at all; one now opens
   the workspace in a real browser and fails on any script error.
+- **From far away the dose map vanished.** Found in the last scene of
+  the video: a 40 km ground plane put under the fields was drawn over
+  them from some directions, hiding the crop and the map. It is now
+  smaller, in pieces, and 4 m below the fields. No mark covers this; it
+  was seen, not measured, and the tests do not look at pixels.
 - **The first scenery was thirteen times slower** than the old one in a
   browser without a graphics card (4 frames a second against 52),
   almost all of it trees. They are now simpler and only near the field;
@@ -74,7 +79,7 @@ The figures of the review itself (shares, map, ledger) are unchanged.
 ## Expectations, recorded beforehand
 
 V1, V2, V4, V5, V7 expected met: they were (V7 expected "about 10 s
-longer"; it is 4 s). V3 I called doubtful, expecting the width to
+longer"; it is 1 to 4 s). V3 I called doubtful, expecting the width to
 miss with so few drops: it passed, +8 %. V6 I expected met but said
 the sign conventions were where I was most likely to slip: no slip.
 
