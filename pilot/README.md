@@ -11,7 +11,9 @@ It says on every page that it is a simulation and not a measurement.
 The site opens on a main page that says what Aeris does and what to trust,
 with the figures of the sample job. From there a visitor goes to the
 workspace, already loaded with that made-up sample job: a 3D
-replay of the flight beside a map from above, a timeline of the flow asked
+replay of the flight beside a map from above (the drops behind the
+aircraft are the spray model's own, chapter 43; the farmland round the
+field is made up in code and says so), a timeline of the flow asked
 for and reported, a list of findings on the left (click one and the view
 goes there), and instruments on the right. "Open log" takes a visitor's
 own file. The same findings are available as a page to read or print

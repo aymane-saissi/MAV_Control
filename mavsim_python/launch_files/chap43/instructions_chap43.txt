@@ -1,0 +1,46 @@
+
+What it is
+  The spray drawn behind the aircraft in the site's 3D replay is now
+  the spray model's own: drops out of one run of the model at the
+  middle of every input's range, drawn where the model put them, in
+  proportion to the flow the recorder reported. Before, it was a
+  decoration. The scenery is rebuilt as farmland, in code: crop rows,
+  other fields, hedges, trees, tracks, a farmyard, sky, sun, shadows
+  and a detailed aircraft. Nothing is fetched; nothing is the real
+  place, and the caption says so.
+  (pilot/engine.py: spray_model, plume_paths, plume;
+   pilot/static/workspace.js)
+
+Run the demo
+  python launch_files/chap43/mavsim_chap43.py
+  Starts the site on this machine and opens the browser on the 3D
+  replay. At the top of the file: JOB ('sample', 'windy', 'calm' or
+  'recorder'), FULL (keep the shadows on a slow machine), PORT. Press
+  3D, then Follow or Free; 1x shows the drops at their true speed.
+  With 'recorder' no drops are drawn: no spray model is run for a job
+  it does not cover.
+
+Run the check (about 6 minutes; needs node with playwright and git)
+  python pilot/check_43.py                 (from the top of the repository)
+  Plan, frozen beforehand: water_release/chap43_plan.json
+  Seven marks, seven met. The call is the training code's call; drops
+  on screen are within 8 mm of the model's paths; they land where the
+  fast model's pattern is; further sideways in more wind and longer in
+  the air from a higher boom; 28 % of the drops at 30 % flow and none
+  with no flow; the same side flown out and back, east for a wind from
+  the west; 4 s longer per review.
+
+Limits
+  The drops are for one set of conditions, the middle of every range,
+  and for a wind across the lanes where its direction is not recorded.
+  The dose map covers the ranges; the drops do not. Steady conditions
+  along the whole track. The scenery is invented. Not measured on a
+  machine with a graphics card.
+
+Record the video (about 15 minutes without a graphics card)
+  python launch_files/chap43/record_chap43_video.py out.mp4
+  The result is chap43_spray_drops_and_farm_world.mp4 at the top of
+  the repository.
+
+Report
+  water_release/chap43_report.md

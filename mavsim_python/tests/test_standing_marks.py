@@ -204,3 +204,9 @@ def test_39_two_new_detectors_one_of_seven():
     r = J('chap39_results.json'); want = dict.fromkeys(r['pass'], False); want['D4_the_recorded_jobs'] = True; assert r['pass'] == want and len(want) == 7
     a = r['checks']['D1_found_of_those_in_the_record_at_1s']; assert a['rules'] < a['learned'] < a['present'] and r['checks']['D2_false_alarms']['learned']['1|sampled'] > 0.1 > r['checks']['D2_false_alarms']['present']['1|sampled']
     assert set(r['added_afterwards_no_mark']['why']['1|sampled']['rules_false_alarms_by_first_measure']) <= {'start', 'end'}
+
+
+def test_43_the_plume_is_the_models_own_seven_of_seven():
+    r = J('chap43_results.json'); assert all(r['pass'].values()) and len(r['pass']) == 7
+    assert r['V1']['difference'] < 1e-12 and r['V2']['furthest_apart_m'] < 0.1 and r['V2']['drops_compared'] >= 200 and 0.2 <= r['V5']['ratio'] <= 0.4 and r['V5']['run_with_no_flow']['drops'] == 0
+    assert r['V6']['wind_from_the_west']['drift_east_m'] > 0 and r['V7']['numbers_of_the_review_unchanged']

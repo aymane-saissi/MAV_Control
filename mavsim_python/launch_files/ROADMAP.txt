@@ -402,6 +402,16 @@ Next
     the room for a better detector. Nothing in the check was changed.
     Report: water_release/chap42_report.md.
 
+43 The spray in the replay is the spray model's own (done)
+    The mist behind the aircraft in the site's 3D replay was a
+    decoration. It is now drops out of one run of the spray model at
+    the middle of every range, drawn where the model put them and in
+    proportion to the flow reported; none in a recorder-only review.
+    The scenery is rebuilt in code as farmland and still says it is
+    invented. Seven marks, seven met. The drops are for one set of
+    conditions; the dose map still covers the ranges.
+    Report: water_release/chap43_report.md.
+
 39 A better detector, hand-written and learned (done: neither is better)
     Seven new measures of a spray run; rules on them, and a logistic
     regression that names what moved it; both against the present check
