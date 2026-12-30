@@ -74,6 +74,9 @@ and the Map pane, show the map exactly.
   second keeps the drawn world of chapter 45 and runs at 21. Forced
   onto such a machine, the scanned world runs at 4.8 frames a second.
   R6 is met by not showing it there.
+- **Added afterwards:** the owner of the site opened the live replay on
+  a computer with a graphics card and reports that it loads and looks
+  right. That is one machine and one browser, seen by eye, not measured.
 - **I could not run it on a real graphics card.** Every picture here is
   from a software renderer. The shaders compile and draw there; a real
   card's compiler may differ. If a card refuses a shader, the page opens
