@@ -78,7 +78,8 @@ it was 8.3, then about 9 after thinning.
 - **One season, one light.** Crops as in early summer, a mid-morning
   sun, no weather.
 - **Speed measured only without a graphics card**, the worst case.
-- The yard trees were added after the video was recorded; the video
-  shows the farms without them.
+- The trees round the farmyards were added after the video was
+  recorded and after the check was run; the video shows the farms
+  without them.
 - Not done: real surroundings (they would need the field's location to
   leave the site), the desktop demos.
