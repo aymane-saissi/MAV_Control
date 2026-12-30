@@ -232,7 +232,7 @@ const fieldMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
   fragmentShader: `uniform sampler2D map; uniform sampler2D laid; uniform float now; varying vec2 vUv;
     void main(){ vec4 c = texture2D(map, vUv); vec4 l = texture2D(laid, vUv); float when = (l.r * 255.0 * 256.0 + l.g * 255.0) / 65535.0;
-      if (c.a < 0.05 || when > now) discard; gl_FragColor = vec4(c.rgb, c.a);
+      if (c.a < 0.05 || when > now) discard; gl_FragColor = vec4(c.rgb, 1.0);                    // opaque: the colour on screen is the map's own, whatever ground lies under it (chapter 46; it was 8 % see-through before)
       #include <colorspace_fragment>
     }` });
 const field = new THREE.Mesh(fieldGeo, fieldMat); field.position.y = 0.2; scene.add(field);

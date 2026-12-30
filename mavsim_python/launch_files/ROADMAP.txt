@@ -432,6 +432,21 @@ Next
     against 9 (about 9 after a repair).
     Report: water_release/chap45_report.md.
 
+46 A replay world made of real things (done)
+    Scanned ground and building materials, a photographed sky that
+    lights the scene, and real trees, shrubs and crop plants
+    photographed from six sides and drawn on cards, all CC0 and stored
+    with the site. Seven marks, seven met; the check of the map's
+    colours found that the map had always been 8 % see-through, and it
+    is now opaque. A machine without a graphics card keeps the drawn
+    world of chapter 45. Not run on a real graphics card.
+    Report: water_release/chap46_report.md.
+
+46b Models for the farm (waiting for a decision)
+    Barns, a farmhouse, a tractor, animals, farm trees: none was found
+    under a free licence. Bought or commissioned models could be added
+    to the same world. Grass as blades; softer, longer shadows.
+
 44b Chapters 13 to 17 in real cities (proposed)
     The truck on the real street network, landings on real open
     ground, the camera's line of sight against real footprints. Central

@@ -298,3 +298,14 @@ def test_the_workspace_runs_in_a_real_browser_without_a_script_error():
     try: got = __import__('json').loads(subprocess.run([node, f.name, f'http://127.0.0.1:{srv.server_port}/job/sample'], capture_output=True, text=True, timeout=150, env=dict(os.environ, NODE_PATH=root)).stdout)
     finally: os.unlink(f.name); srv.shutdown()
     far = got.pop('far'); assert got == dict(e=[], ready=True, plume=True), got; assert far > 0.005, far
+
+
+def test_the_scanned_world_is_stored_with_the_site_listed_and_free_and_the_map_is_opaque():
+    """chapter 46: nothing the replay's world is made of is fetched from elsewhere; every file is listed with its source and is CC0; the dose map is drawn opaque"""
+    import json
+    world = HERE / 'static' / 'world'; meta = json.loads((world / 'world.json').read_text()); listed = (world / 'ASSETS.md').read_text(); files = [p.name for p in world.iterdir() if p.suffix in ('.jpg', '.webp', '.hdr')]
+    assert len(files) >= 20 and all(f in listed for f in files) and all(l.rstrip().endswith('| CC0 |') for l in listed.split('\n') if l.startswith('| ['))
+    assert all((world / f'{k}_{m}.jpg').exists() for k, v in meta['materials'].items() for m in v['maps']) and all((world / f'card_{k}.webp').exists() for k in meta['cards'])
+    assert sum(p.stat().st_size for p in world.iterdir()) < 25e6
+    js = (HERE / 'static' / 'workspace.js').read_text(); assert 'gl_FragColor = vec4(c.rgb, 1.0);' in js and 'http://' not in js and 'https://' not in js and "new URL('./world/', import.meta.url)" in js
+    c = web.app.test_client(); assert c.get('/static/world/world.json').status_code == 200 and 'RGBELoader' in c.get('/job/sample').data.decode()

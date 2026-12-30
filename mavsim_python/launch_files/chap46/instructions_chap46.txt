@@ -1,0 +1,47 @@
+
+What it is
+  The world round a replayed job, made of real things instead of drawn
+  by rule: scanned ground and building materials, a photographed sky
+  that also lights the scene, and real trees, shrubs and crop plants
+  photographed from six sides and drawn on crossed cards. All CC0 from
+  Poly Haven, stored in pilot/static/world (9.7 MB, listed in
+  ASSETS.md). Nothing is fetched. The place is still invented and the
+  caption says so. The track, the drops and the review's figures are
+  untouched; the dose map is now opaque (it was 8 % see-through).
+  (pilot/static/workspace.js: realWorld)
+
+Run the demo
+  python launch_files/chap46/mavsim_chap46.py
+  At the top of the file: JOB ('sample', 'windy' or 'recorder'), WORLD
+  ('real', 'auto' or 'drawn'), PORT. Press 3D, then Free, and look
+  round with the mouse. Fly low beside the aircraft to see the plants.
+
+Run the check (about 25 minutes; needs node with playwright and git)
+  python pilot/check_46.py                 (from the top of the repository)
+  Plan, frozen beforehand: water_release/chap46_plan.json
+  Seven marks, seven met: nothing from elsewhere and every asset CC0;
+  the map's colours on screen within 1 of 255 of its own picture;
+  the map seen from every view; chapter 43's seven marks again;
+  9.7 MB stored and no later to be ready; a machine without a
+  graphics card keeps the drawn world at 21 frames a second (the
+  scanned world would run at 4.8 there); the caption says what it is.
+
+Fetch or photograph the assets again (needs the network)
+  python pilot/tools/fetch_world_assets.py       sky and materials
+  python pilot/tools/bake_cards.py [name ...]    plants: tree tree2 fir bush crop weed
+  What is sent: the names of the assets, and a generic client name.
+
+Limits
+  Not run on a real graphics card: every picture is from a software
+  renderer. Buildings are simple shapes in scanned cladding; no
+  animals or vehicles; trees are the free ones there were, not farm
+  trees; cards are flat seen from above. Add ?plain to an address to
+  refuse the scanned world, ?full to insist on it.
+
+Record the video (about 40 minutes without a graphics card)
+  python launch_files/chap46/record_chap46_video.py out.mp4
+  The result is chap46_world_of_real_things.mp4 at the top of the
+  repository.
+
+Report
+  water_release/chap46_report.md

@@ -220,3 +220,8 @@ def test_44_real_cities_seven_of_seven_fifteen_tours_clean():
 def test_45_farm_world_three_of_five():
     r = J('chap45_results.json'); assert r['pass'] == dict(D1_nothing_fetched=True, D2_the_map_is_seen=False, D3_the_spray_is_still_the_models=True, D4_not_slower_than_it_can_bear=False, D5_says_what_it_is=True)
     assert min(r['D2']['share_of_the_3d_view_that_changes_when_the_map_is_switched_off'].values()) > 0.02 and not r['D1']['to_other_addresses'] and 'added_afterwards_no_mark' in r
+
+
+def test_46_world_of_real_things_seven_of_seven():
+    r = J('chap46_results.json'); assert all(r['pass'].values()) and len(r['pass']) == 7 and r['R2']['worst_difference_of_255'] <= 6 and not r['R1']['to_other_addresses'] and not r['R1']['not_cc0']
+    assert r['R6']['world_a_slow_machine_gets'] == 'drawn' and r['R6']['frames_a_second']['the_full_picture_reported_not_marked'] < 10      # met by not showing the scanned world there: kept on record

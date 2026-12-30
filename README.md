@@ -128,6 +128,7 @@ top of the repository (`chapNN_*.mp4`).
 | The spray in the replay is the model's own (43) | the mist drawn behind the aircraft on the site was a decoration; it is now drops out of a run of the spray model, within 8 mm of its paths, in proportion to the flow reported, in a farm world built in code. Seven of seven marks; the drops are for one set of conditions and the scenery is invented |
 | The chapter 12 flight through real cities (44) | the same planner and full simulation in the real building footprints of La Défense, the City of London and Nishi-Shinjuku (5,670, 7,324 and 15,156 buildings, © OpenStreetMap contributors): 15 of 15 tours flown clean, never nearer than 16 m to a building. Seven of seven marks; untagged heights are guessed, facades are drawn by rule, winds were light |
 | The farm world of the replay in detail (45) | crop rows per pixel, hedges, trees, woods, a stream, a road, two farms and hills round the replayed job, all invented and labelled so because a customer's field is never looked up. Three of five marks: one bar set by guess, and 8.3 frames a second with shadows on without a graphics card against the 9 set (about 9 after a repair) |
+| A replay world made of real things (46) | scanned ground and cladding, a photographed sky that lights the scene and real plants photographed from six sides, all CC0 and stored with the site. Seven of seven marks; the map, found to have been 8 % see-through, is now opaque. A machine without a graphics card keeps the drawn world; not run on a real graphics card |
 | A better flow detector, hand-written and learned (39) | neither beat the present check: one of seven marks. New level, slope and spread measures help; two timing measures do not. Learning added 4 points to hand rules on the same measures |
 | How much of a field map can be trusted cell by cell (36-R) | 3 % from track and flow alone; 40 % with everything recorded; 79 % if the model had no sideways error |
 
@@ -169,3 +170,8 @@ The city districts in `mavsim_python/worlds/` (chapter 44) are derived from
 **OpenStreetMap**: © OpenStreetMap contributors, made available under the
 Open Database Licence (ODbL), https://www.openstreetmap.org/copyright. Those
 files are under that licence, not the GPL.
+
+The sky, materials and plant pictures in `pilot/static/world/` (chapter 46)
+are from **Poly Haven** (https://polyhaven.com) and are CC0; each is listed
+in `pilot/static/world/ASSETS.md`. three.js and its loaders in
+`pilot/static/vendor/` and `pilot/tools/` are MIT-licensed.
