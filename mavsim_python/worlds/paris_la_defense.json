@@ -1,0 +1,51 @@
+{
+ "key": "paris_la_defense",
+ "name": "La Défense, Paris",
+ "credit": "© OpenStreetMap contributors. Open Database Licence (ODbL), https://www.openstreetmap.org/copyright",
+ "fetched": "2026-12-30",
+ "centre_lat_lon": [
+  48.8915,
+  2.24
+ ],
+ "side_m": 2400.0,
+ "buildings": 5670,
+ "outlines_replaced_by_their_parts": 50,
+ "height_from": {
+  "height_tag": 207,
+  "floors_times_3_2_m": 1175,
+  "default_12_m": 4288
+ },
+ "ground_share": {
+  "water": 0.048,
+  "green": 0.115,
+  "roads": 0.179,
+  "railway": 0.008
+ },
+ "tallest": [
+  [
+   259.0,
+   ""
+  ],
+  [
+   250.0,
+   ""
+  ],
+  [
+   244.0,
+   ""
+  ],
+  [
+   241.0,
+   "Tour The Link"
+  ],
+  [
+   240.0,
+   ""
+  ],
+  [
+   234.0,
+   ""
+  ]
+ ],
+ "rule": "height tag; else floors x 3.2 m; else 12 m. Parts replace outlines. Courtyards filled. Flat roofs. Flat ground."
+}

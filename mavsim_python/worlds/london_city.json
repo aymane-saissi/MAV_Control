@@ -1,0 +1,51 @@
+{
+ "key": "london_city",
+ "name": "City of London",
+ "credit": "© OpenStreetMap contributors. Open Database Licence (ODbL), https://www.openstreetmap.org/copyright",
+ "fetched": "2026-12-30",
+ "centre_lat_lon": [
+  51.512,
+  -0.085
+ ],
+ "side_m": 2400.0,
+ "buildings": 7324,
+ "outlines_replaced_by_their_parts": 513,
+ "height_from": {
+  "height_tag": 1867,
+  "floors_times_3_2_m": 2943,
+  "default_12_m": 2514
+ },
+ "ground_share": {
+  "water": 0.117,
+  "green": 0.049,
+  "roads": 0.173,
+  "railway": 0.017
+ },
+ "tallest": [
+  [
+   310.0,
+   ""
+  ],
+  [
+   310.0,
+   ""
+  ],
+  [
+   310.0,
+   ""
+  ],
+  [
+   290.0,
+   ""
+  ],
+  [
+   278.0,
+   ""
+  ],
+  [
+   260.0,
+   ""
+  ]
+ ],
+ "rule": "height tag; else floors x 3.2 m; else 12 m. Parts replace outlines. Courtyards filled. Flat roofs. Flat ground."
+}

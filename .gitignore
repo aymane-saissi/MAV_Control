@@ -131,3 +131,4 @@ dmypy.json
 
 # flight datasets (chapter 18): fetched with mavsim_python/tools/fetch_idfds.py
 data/
+mavsim_python/worlds/cache/

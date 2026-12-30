@@ -1,0 +1,51 @@
+{
+ "key": "tokyo_shinjuku",
+ "name": "Nishi-Shinjuku, Tokyo",
+ "credit": "© OpenStreetMap contributors. Open Database Licence (ODbL), https://www.openstreetmap.org/copyright",
+ "fetched": "2026-12-30",
+ "centre_lat_lon": [
+  35.6895,
+  139.6935
+ ],
+ "side_m": 2400.0,
+ "buildings": 15156,
+ "outlines_replaced_by_their_parts": 635,
+ "height_from": {
+  "height_tag": 6631,
+  "floors_times_3_2_m": 437,
+  "default_12_m": 8088
+ },
+ "ground_share": {
+  "water": 0.003,
+  "green": 0.046,
+  "roads": 0.224,
+  "railway": 0.016
+ },
+ "tallest": [
+  [
+   243.0,
+   ""
+  ],
+  [
+   243.0,
+   ""
+  ],
+  [
+   242.0,
+   ""
+  ],
+  [
+   242.0,
+   ""
+  ],
+  [
+   242.0,
+   ""
+  ],
+  [
+   242.0,
+   ""
+  ]
+ ],
+ "rule": "height tag; else floors x 3.2 m; else 12 m. Parts replace outlines. Courtyards filled. Flat roofs. Flat ground."
+}

@@ -49,7 +49,7 @@ class _Aircraft:
 
 
 class TourMission3D:
-    def __init__(self, city, seed=0, Ts=0.01, wind_ne=None, radius_factor=1.2, gamma_max=np.radians(8.0)):
+    def __init__(self, city, seed=0, Ts=0.01, wind_ne=None, radius_factor=1.2, gamma_max=np.radians(8.0), planner_cls=TourPlanner3D):
         self.city = city
         self.Ts = Ts
         self.t = 0.0
@@ -57,7 +57,7 @@ class TourMission3D:
         # plan with a turn radius a little above the minimum, so the bank angle
         # has headroom for wind and for reversing from one turn into the next
         self.radius = radius_factor * PLAN.R_min
-        self.planner = TourPlanner3D(city, self.radius, gamma_max=gamma_max)
+        self.planner = planner_cls(city, self.radius, gamma_max=gamma_max)
         self.waypoints = self.planner.plan(seed=seed)
         g0 = self.planner.goals[0]
         a = _Aircraft(Ts, g0['ned'], g0['chi'])
