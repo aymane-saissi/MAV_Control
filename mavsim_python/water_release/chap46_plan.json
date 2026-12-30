@@ -1,0 +1,25 @@
+{
+ "title": "Chapter 46: a world made of real things. Scanned materials, a photographed sky and real plants in the site's replay",
+ "written": "before the code. Tried beforehand, to see that it can be done at all: a free-licence library (Poly Haven, CC0) answers from here and has photographed skies, scanned ground and building materials, and real trees, shrubs, weeds and grass as 3D models; it has no barns, houses, fences, tractors or crops. Its trees are 1.7 to 17 million triangles, made for rendering offline. Nothing else has been run.",
+ "why": "Chapters 43 and 45 drew the farm by rule: shapes and colours worked out in code. The owner of the site has said three times that this is not the realism wanted, and is right: nothing made that way looks like a photograph. What looks real is made from real things. This chapter changes the ingredients.",
+ "what_is_built": {
+  "light_and_sky": "a photographed sky all round, which also lights the scene (image-based lighting), with the sun placed where it is in the photograph; filmic tone mapping for the scenery.",
+  "materials": "scanned ground (crop soil, grass, gravel, a worn track), scanned timber, roofing, sheet metal and brick on the buildings and fences, each with its colour, its relief and its roughness.",
+  "plants": "real models of a tree, shrubs, weeds and grass photographed once from several sides in a headless browser (tools in pilot/tools), and drawn in the scene as crossed cards carrying those photographs: trees and hedges, grass at the field edges, and plants standing in the crop rows near the aircraft.",
+  "built_in_code_but_clad_in_scans": "barns, a house with a porch, sheds, silos, board fences, gates: the library has none of these.",
+  "the_spray": "the same drops at the same places (chapter 43), drawn as soft overlapping puffs so that they read as mist.",
+  "what_stays": "the track, the dose map and its colours, the drops' positions, the caption that says the surroundings are invented. Every file is stored in the repository with its licence; nothing is fetched from elsewhere when the site is used, and a customer's field is never looked up."
+ },
+ "pass_marks": {
+  "R1_nothing_from_elsewhere": "in a browser every request goes to the site's own address; every stored asset is listed with its source and licence, and every licence is CC0.",
+  "R2_the_colours_of_the_data_are_untouched": "the new light and tone mapping must not change what the map says. At 200 points of the dose map seen straight from above in the map pane, the colour on screen equals the colour in the map's own picture within 6 of 255 in each channel.",
+  "R3_the_map_is_seen": "switching the dose map off changes at least 2 % of the 3D view from behind and from the side, and at least 3 % from 300 m up (the bar of chapter 45, set this time from its measurement).",
+  "R4_the_spray_is_still_the_models": "pilot/check_43.py again: seven marks met.",
+  "R5_what_it_weighs": "the stored assets the page loads come to no more than 25 MB; the workspace is ready to use (findings listed, replay running) no more than 2 s later than before on this machine, the scenery arriving after.",
+  "R6_a_slow_machine_still_gets_a_replay": "in a browser without a graphics card the page, lightened as such a machine gets it, runs at 10 frames a second or more. The full picture's speed there is reported, not marked.",
+  "R7_says_what_it_is": "the caption still says the surroundings are invented, in both kinds of review; the site's tests pass; no script error."
+ },
+ "judged_by_eye_not_by_mark": "whether it is the realism wanted. Stills from the same views as chapter 45 are given, before and after. It will not equal a picture rendered offline for minutes, or a generated one: this is redrawn many times a second in a browser.",
+ "not_done_here": "models of animals, vehicles or particular buildings (none under a free licence in the library; buying or commissioning them is the owner's decision); real surroundings of a customer's field; terrain; the city viewer and the desktop demos.",
+ "expectation_recorded_beforehand": "R1, R3, R4, R7 met. R2 met if the map is kept out of the tone mapping, which I intend; a slip there is likely enough to deserve the mark. R5 doubtful: scans are heavy, and 25 MB may force 1k textures. R6 doubtful: I expect 8 to 12."
+}
