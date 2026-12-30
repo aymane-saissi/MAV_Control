@@ -278,3 +278,19 @@ def test_the_spray_in_the_replay_is_the_spray_models_own_and_nothing_is_drawn_at
     assert 'plume' not in engine.run(engine.read_log(CF.slowed()), 15.9)['replay']
     js = (HERE / 'static' / 'workspace.js').read_text(); assert 'Math.random' not in js and 'window.aerisPlume' in js and 'surroundings invented' in js
     known = engine.run(engine.read_log(SAMPLE), 15.9, known={'wind_speed_m_s': (5.0, 5.0)})['replay']['plume']; assert abs(known['drawn_for']['wind_m_s'] - 5.0) < 1e-9
+
+
+def test_the_workspace_runs_in_a_real_browser_without_a_script_error():
+    """the page's script is not otherwise run by these tests; skipped where there is no node with playwright"""
+    import shutil, subprocess, tempfile, threading
+    from werkzeug.serving import make_server
+    node = shutil.which('node'); root = subprocess.run(['npm', 'root', '-g'], capture_output=True, text=True).stdout.strip() if shutil.which('npm') else ''
+    if not node or not os.path.isdir(os.path.join(root, 'playwright')): pytest.skip('no node with playwright')
+    wait_for(web.app.test_client(), '/job/sample'); srv = make_server('127.0.0.1', 0, web.app, threaded=True); threading.Thread(target=srv.serve_forever, daemon=True).start()
+    js = """const { chromium } = require('playwright'); (async () => { const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }); const p = await b.newPage(); const e = []; p.on('pageerror', (x) => e.push(String(x)));
+      await p.goto(process.argv[2]); let ready = true; try { await p.waitForSelector('.app.ready', { timeout: 60000 }); } catch (x) { ready = false; } await p.waitForTimeout(1500);
+      console.log(JSON.stringify({ e, ready, plume: await p.evaluate(() => !!window.aerisPlume && !!window.aerisView && window.aerisView.camera.isCamera) })); await b.close(); })();"""
+    with tempfile.NamedTemporaryFile('w', suffix='.js', delete=False) as f: f.write(js)
+    try: got = __import__('json').loads(subprocess.run([node, f.name, f'http://127.0.0.1:{srv.server_port}/job/sample'], capture_output=True, text=True, timeout=150, env=dict(os.environ, NODE_PATH=root)).stdout)
+    finally: os.unlink(f.name); srv.shutdown()
+    assert got == dict(e=[], ready=True, plume=True), got

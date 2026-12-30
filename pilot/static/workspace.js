@@ -222,7 +222,7 @@ function drop(i, when) {
   return { landed: false, tau, age, j, way, ahead, across, up, x: s.x + ahead * fx, y: up, z: s.z + ahead * fz - across * PL.side, um: PL.runs[PL.ways[way]].diameter_um[j] };
 }
 window.aerisPlume = PL ? { n: NP, drop, age: AGE, plume: PL } : null;
-window.aerisView = { seek: (t) => { now = Math.max(0, Math.min(D.total_s, t)); playing = false; paintPlay(); }, at: (t) => at(t), camera, controls, free: () => { flight = null; setCam('orbit'); }, follow: () => { flight = null; setCam('chase'); } };   // for the checks and the video recorder
+window.aerisView = { seek: (t) => { now = Math.max(0, Math.min(D.total_s, t)); playing = false; paintPlay(); }, at: (t) => at(t), get camera() { return camera; }, get controls() { return controls; }, free: () => { flight = null; setCam('orbit'); }, follow: () => { flight = null; setCam('chase'); } };   // for the checks and the video recorder
 if (PL) { const f = PL.drawn_for; document.querySelector('.view .note').textContent = `Ground colours and spray drops are the spray model's, the drops for the middle of every range: wind ${f.wind_m_s.toFixed(1)} m/s ${f.wind_direction_known ? 'from the direction given' : 'taken across the lanes (its direction is not recorded)'}, boom at ${f.height_m.toFixed(1)} m, median drop ${f.median_drop_um.toFixed(0)} µm · surroundings invented`; }
 // in the map pane the aircraft is a marker big enough to see
 const blip = new THREE.Mesh(new THREE.ConeGeometry(14 * K, 40 * K, 3), new THREE.MeshBasicMaterial({ color: 0xffffff, depthTest: false })); blip.renderOrder = 6; blip.layers.set(1); scene.add(blip); top.layers.enable(1);
