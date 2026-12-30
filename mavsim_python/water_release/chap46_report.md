@@ -104,6 +104,8 @@ and the Map pane, show the map exactly.
 - **The first try at combining crop and map** laid the map over the
   plants like a sheet. It hid the crop and looked like a board. The
   plants are tinted instead.
+- **The yard came out glossy and purple**, as if wet. It is dry earth
+  now. The video was recorded before this and still shows it.
 - A stray comment cut a line in half and stopped the page loading; the
   browser test caught it at once.
 
