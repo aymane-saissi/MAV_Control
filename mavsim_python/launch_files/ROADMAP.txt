@@ -412,6 +412,22 @@ Next
     conditions; the dose map still covers the ranges.
     Report: water_release/chap43_report.md.
 
+44 The chapter 12 flight through real cities (done)
+    The planner and full simulation of chapter 12 in the real building
+    footprints (OpenStreetMap) of La Defense, the City of London and
+    Nishi-Shinjuku, 2.4 km on a side each. Seven marks, seven met (one
+    after the check was repaired); 15 of 15 tours flown clean. Outlines
+    and tagged heights are real; untagged heights are guessed; windows,
+    colours and roofs are drawn by rule. The tours fly mostly above the
+    roofs: an easier test than it looks.
+    Report: water_release/chap44_report.md.
+
+44b Chapters 13 to 17 in real cities (proposed)
+    The truck on the real street network, landings on real open
+    ground, the camera's line of sight against real footprints. Central
+    districts with landmarks (the Eiffel Tower, Tokyo Tower) as well as
+    tower clusters. A stronger and building-aware wind.
+
 39 A better detector, hand-written and learned (done: neither is better)
     Seven new measures of a spray run; rules on them, and a logistic
     regression that names what moved it; both against the present check

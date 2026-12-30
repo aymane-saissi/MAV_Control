@@ -1,0 +1,49 @@
+
+What it is
+  The chapter 12 tour (Dubins airplane RRT, full 6-DOF simulation with
+  sensors, EKF, autopilot, wind and gusts) flown through the real
+  building footprints of three districts, each 2.4 km on a side:
+  La Defense (Paris), the City of London, Nishi-Shinjuku (Tokyo).
+  Footprints, water, parks, roads and railways are from OpenStreetMap,
+  fetched once and kept in worlds/. Nothing is fetched at run time.
+  (message_types/msg_real_city_map.py, planners/real_city_tour.py,
+   viewers/real_city_viewer.py)
+  (c) OpenStreetMap contributors, Open Database Licence.
+
+Run the demo
+  python launch_files/chap44/mavsim_chap44.py
+  At the top of the file: CITY ('paris_la_defense', 'london_city' or
+  'tokyo_shinjuku'), SEED, WIND_NE, SHOW_TREES, AUTO_CAMERA,
+  REAL_TIME_FACTOR. Cyan is the planned path, yellow the planner's
+  tree, rings on poles the goals. With AUTO_CAMERA off, move the view
+  with the mouse.
+
+Run the check (about 20 minutes on 4 cores; needs git)
+  xvfb-run -a python tools/test_real_city.py
+  Plan, frozen beforehand: water_release/chap44_plan.json
+  Seven marks, seven met (six on the first run; the seventh failed
+  through the check and was rerun: python tools/test_real_city.py --c7).
+  15 of 15 tours over five seeds and three cities flown clean, never
+  nearer than 16 m to a building, 95 % of each flight within
+  5 m of its plan.
+
+What is real and what is not
+  Real: the outlines, and the heights that are tagged. Guessed: the
+  height of a building with no tag (floors x 3.2 m, else 12 m). Drawn
+  by rule, not from the place: windows, colours, small roofs, roof
+  plant, trees inside real park outlines. Flat ground. Shadows on the
+  ground only. This is not photogrammetry.
+  A planning exercise on real geometry: not a permitted flight.
+
+Fetch the data again, or another district (needs the network)
+  python tools/make_real_city.py [paris_la_defense london_city tokyo_shinjuku]
+  Sends a bounding box to a public OpenStreetMap mirror and nothing
+  else. Add a district in CITIES at the top of that file.
+
+Record the videos (about 15 minutes each without a graphics card)
+  xvfb-run -a python launch_files/chap44/record_chap44_video.py london_city out.mp4
+  The results are chap44_paris_la_defense.mp4, chap44_london_city.mp4
+  and chap44_tokyo_shinjuku.mp4 at the top of the repository.
+
+Report
+  water_release/chap44_report.md

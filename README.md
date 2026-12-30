@@ -126,6 +126,7 @@ top of the repository (`chapNN_*.mp4`).
 | Six failures of the site found by review (41-R) | all fixed, eight of eight marks; and one chapter 38-R result withdrawn as an artefact of its benchmark |
 | What a recorder can show (42) | a recorder that samples loses a stop shorter than its interval with chance 1 − length / interval, one that averages never does; at one reading a second a 10 % loss is always in the readings and listed 80 % of the time. Four of seven marks; recorder and jobs are models |
 | The spray in the replay is the model's own (43) | the mist drawn behind the aircraft on the site was a decoration; it is now drops out of a run of the spray model, within 8 mm of its paths, in proportion to the flow reported, in a farm world built in code. Seven of seven marks; the drops are for one set of conditions and the scenery is invented |
+| The chapter 12 flight through real cities (44) | the same planner and full simulation in the real building footprints of La Défense, the City of London and Nishi-Shinjuku (5,670, 7,324 and 15,156 buildings, © OpenStreetMap contributors): 15 of 15 tours flown clean, never nearer than 16 m to a building. Seven of seven marks; untagged heights are guessed, facades are drawn by rule, winds were light |
 | A better flow detector, hand-written and learned (39) | neither beat the present check: one of seven marks. New level, slope and spread measures help; two timing measures do not. Learning added 4 points to hand rules on the same measures |
 | How much of a field map can be trusted cell by cell (36-R) | 3 % from track and flow alone; 40 % with everything recorded; 79 % if the model had no sideways error |
 
@@ -162,3 +163,8 @@ Licensed under the **GNU General Public License v3** (see `LICENSE`), as
 the original is.
 
 Published data belong to their authors and are cited where they are used.
+
+The city districts in `mavsim_python/worlds/` (chapter 44) are derived from
+**OpenStreetMap**: © OpenStreetMap contributors, made available under the
+Open Database Licence (ODbL), https://www.openstreetmap.org/copyright. Those
+files are under that licence, not the GPL.

@@ -210,3 +210,8 @@ def test_43_the_plume_is_the_models_own_seven_of_seven():
     r = J('chap43_results.json'); assert all(r['pass'].values()) and len(r['pass']) == 7
     assert r['V1']['difference'] < 1e-12 and r['V2']['furthest_apart_m'] < 0.1 and r['V2']['drops_compared'] >= 200 and 0.2 <= r['V5']['ratio'] <= 0.4 and r['V5']['run_with_no_flow']['drops'] == 0
     assert r['V6']['wind_from_the_west']['drift_east_m'] > 0 and r['V7']['numbers_of_the_review_unchanged']
+
+
+def test_44_real_cities_seven_of_seven_fifteen_tours_clean():
+    r = J('chap44_results.json'); assert all(r['pass'].values()) and len(r['pass']) == 7 and r['C5']['flown_clean'] == r['C5']['tours'] == 15 and r['C5']['least_clearance_m'] >= 5
+    assert all(r['C2'][k]['planner_lower_than_footprint'] == 0 for k in ('paris_la_defense', 'london_city', 'tokyo_shinjuku')) and 'not met' in r['C7']['first_run']

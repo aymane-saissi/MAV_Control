@@ -1,0 +1,1212 @@
+{
+ "plan": {
+  "title": "Chapter 44: real cities. The chapter 12 flight through the buildings of Paris, London and Tokyo",
+  "written": "before the code. Tried beforehand, to see that it can be done at all: one request to an OpenStreetMap mirror for the buildings of La Defense (2 km by 1.5 km) returned 2,240 footprints, 6 % with a height, 25 % with a number of floors, towers up to 259 m. Nothing else has been run.",
+  "why": "The city of chapters 12 to 17 is invented: boxes on a street grid. The planners and the flight are real; the place is not. Real building footprints are public (OpenStreetMap). Flying the same planner and the same aircraft through them is a harder and more honest test than a grid, and it is what a city looks like.",
+  "what_is_built": {
+   "the_places": "three districts of about 2.4 km by 2.4 km with tall buildings, since height is what a 3D planner is for: La Defense (Paris), the City of London with the Thames, and Nishi-Shinjuku (Tokyo).",
+   "the_data": "building footprints, with water and parks for the picture, fetched once from OpenStreetMap by tools/make_real_city.py and kept in the repository as small files with the licence and credit. At run time nothing is fetched. A building's height is its height tag; failing that its floors times 3.2 m; failing that 12 m. Which of the three each building used is kept and counted.",
+   "the_map": "message_types/msg_real_city_map.py: the same questions the invented city answers (height at a point, highest roof along a track, inside a building or not), so the chapter 12 planner (Dubins airplane RRT) and the full simulation run on it unchanged. For speed the planner reads heights from a 2 m grid made from the footprints; the footprints themselves are kept for drawing and for judging.",
+   "the_flight": "the chapter 12 tour: take off low from open ground, climb to pass over the tallest tower, come down for a low pass over open ground, fly home. Open ground is found from the map (the largest clear discs), not typed in. Flown by the 6-DOF model with sensors, the EKF, the autopilot, in wind up to 4 m/s with gusts.",
+   "the_picture": "viewers/real_city_viewer.py: every footprint extruded to its height, shaded by the sun, water and parks on the ground, the aircraft, its trail, the planned path and the trees of the RRT. A demo and a video for each city."
+  },
+  "pass_marks": {
+   "C1_what_the_map_is_made_of": "each district has at least 1,000 buildings; for each the source of its height is recorded and the three counts add up to the total; the files carry the OpenStreetMap credit and licence.",
+   "C2_planner_and_picture_agree": "at 20,000 random points per city the height the planner reads is never lower than the height of the footprint at that point (exact point-in-polygon), and is higher than it at no more than 8 % of points (the 2 m grid makes buildings slightly fatter, never thinner). The viewer's roofs are at the same heights as the map's.",
+   "C3_the_plan_is_clear": "for the first seed in each city, the planned path, sampled every 3 m and judged against the footprints themselves, is nowhere inside a building and nowhere closer than 10 m to one, sideways or above, except within 150 m of take-off and of the low pass, where open ground is flown low on purpose.",
+   "C4_the_flight_is_clear": "the same three tours flown by the full simulation finish without touching a building or the ground, judged against the footprints; the least clearance is 5 m or more; 95 % of the flight is within 20 m of the plan.",
+   "C5_not_one_lucky_seed": "five seeds per city: at least 13 of the 15 tours are planned and flown to the end without touching anything.",
+   "C6_nothing_else_changed": "the invented city's tour for seed 8 has the same waypoints as before; the project's tests pass.",
+   "C7_nothing_fetched_at_run_time": "the map, planner, mission and viewer modules contain no network call, and a tour runs with the network switched off; the fetch script sends a bounding box and nothing else."
+  },
+  "judged_by_eye_not_by_mark": "whether the cities look impressive. Stills and videos are given.",
+  "not_done_here": "chapters 13 to 17 in real cities (the truck needs a real street network, the landings real open ground: proposed next); terrain (the ground is flat); roof shapes (flat roofs; the Eiffel Tower, a few km away, would be a box); textures or imagery; whether a flight like this is permitted (it is not, anywhere near these places: this is a planning exercise on real geometry).",
+  "expectation_recorded_beforehand": "C1 met. C2 met, though the 8 % may be tight in dense Paris blocks. C3 met. C4 doubtful: the turn radius is about 165 m and the towers stand 100 to 200 m apart, so the planner must go over or round whole clusters; flying may clip the 5 m margin in gusts. C5 the most doubtful: I expect 11 to 14 of 15, with failures to find a path in Tokyo. C6, C7 met."
+ },
+ "flights": [
+  {
+   "city": "paris_la_defense",
+   "seed": 0,
+   "planned": true,
+   "low_site_tried": 2,
+   "plan": {
+    "length_m": 8883,
+    "points": 2961,
+    "inside_a_building": 0,
+    "least_clearance_m": 20.0,
+    "least_clearance_away_from_the_low_ends_m": 20.0,
+    "highest_m": 284,
+    "lowest_m": 35,
+    "goals": [
+     {
+      "label": "open ground (start)",
+      "north": 2354,
+      "east": 520,
+      "height": 51
+     },
+     {
+      "label": "tallest tower",
+      "north": 733,
+      "east": 1778,
+      "height": 266
+     },
+     {
+      "label": "open ground (low pass)",
+      "north": 434,
+      "east": 2078,
+      "height": 35
+     },
+     {
+      "label": "home",
+      "north": 2354,
+      "east": 520,
+      "height": 71
+     }
+    ]
+   },
+   "finished": true,
+   "touched": false,
+   "flight": {
+    "seconds": 367.3,
+    "wind_m_s": 1.1,
+    "least_clearance_m": 19.1,
+    "from_the_plan_95_m": 3.0,
+    "from_the_plan_most_m": 4.8,
+    "events": [
+     "take-off from the open ground (start)",
+     "reached the tallest tower at 264 m",
+     "reached the open ground (low pass) at 34 m",
+     "reached the home at 69 m",
+     "tour complete"
+    ]
+   }
+  },
+  {
+   "city": "london_city",
+   "seed": 0,
+   "planned": true,
+   "low_site_tried": 1,
+   "plan": {
+    "length_m": 11244,
+    "points": 3748,
+    "inside_a_building": 0,
+    "least_clearance_m": 20.5,
+    "least_clearance_away_from_the_low_ends_m": 20.5,
+    "highest_m": 335,
+    "lowest_m": 35,
+    "goals": [
+     {
+      "label": "open ground (start)",
+      "north": 2354,
+      "east": 2232,
+      "height": 41
+     },
+     {
+      "label": "tallest tower",
+      "north": 381,
+      "east": 1083,
+      "height": 335
+     },
+     {
+      "label": "open ground (low pass)",
+      "north": 748,
+      "east": 1008,
+      "height": 35
+     },
+     {
+      "label": "home",
+      "north": 2354,
+      "east": 2232,
+      "height": 61
+     }
+    ]
+   },
+   "finished": true,
+   "touched": false,
+   "flight": {
+    "seconds": 460.8,
+    "wind_m_s": 1.1,
+    "least_clearance_m": 22.4,
+    "from_the_plan_95_m": 3.7,
+    "from_the_plan_most_m": 7.7,
+    "events": [
+     "take-off from the open ground (start)",
+     "reached the tallest tower at 336 m",
+     "reached the open ground (low pass) at 37 m",
+     "reached the home at 62 m",
+     "tour complete"
+    ]
+   }
+  },
+  {
+   "city": "tokyo_shinjuku",
+   "seed": 0,
+   "planned": true,
+   "low_site_tried": 3,
+   "plan": {
+    "length_m": 8640,
+    "points": 2880,
+    "inside_a_building": 0,
+    "least_clearance_m": 17.7,
+    "least_clearance_away_from_the_low_ends_m": 17.7,
+    "highest_m": 268,
+    "lowest_m": 35,
+    "goals": [
+     {
+      "label": "open ground (start)",
+      "north": 46,
+      "east": 1766,
+      "height": 54
+     },
+     {
+      "label": "tallest tower",
+      "north": 1231,
+      "east": 1032,
+      "height": 268
+     },
+     {
+      "label": "open ground (low pass)",
+      "north": 996,
+      "east": 864,
+      "height": 35
+     },
+     {
+      "label": "home",
+      "north": 46,
+      "east": 1766,
+      "height": 74
+     }
+    ]
+   },
+   "finished": true,
+   "touched": false,
+   "flight": {
+    "seconds": 356.9,
+    "wind_m_s": 1.1,
+    "least_clearance_m": 16.6,
+    "from_the_plan_95_m": 2.9,
+    "from_the_plan_most_m": 4.5,
+    "events": [
+     "take-off from the open ground (start)",
+     "reached the tallest tower at 266 m",
+     "reached the open ground (low pass) at 35 m",
+     "reached the home at 74 m",
+     "tour complete"
+    ]
+   }
+  },
+  {
+   "city": "paris_la_defense",
+   "seed": 1,
+   "planned": true,
+   "low_site_tried": 2,
+   "plan": {
+    "length_m": 11508,
+    "points": 3836,
+    "inside_a_building": 0,
+    "least_clearance_m": 22.6,
+    "least_clearance_away_from_the_low_ends_m": 22.6,
+    "highest_m": 266,
+    "lowest_m": 35,
+    "goals": [
+     {
+      "label": "open ground (start)",
+      "north": 2354,
+      "east": 520,
+      "height": 51
+     },
+     {
+      "label": "tallest tower",
+      "north": 733,
+      "east": 1778,
+      "height": 266
+     },
+     {
+      "label": "open ground (low pass)",
+      "north": 434,
+      "east": 2078,
+      "height": 35
+     },
+     {
+      "label": "home",
+      "north": 2354,
+      "east": 520,
+      "height": 71
+     }
+    ]
+   },
+   "finished": true,
+   "touched": false,
+   "flight": {
+    "seconds": 486.5,
+    "wind_m_s": 3.8,
+    "least_clearance_m": 23.7,
+    "from_the_plan_95_m": 4.8,
+    "from_the_plan_most_m": 30.6,
+    "events": [
+     "take-off from the open ground (start)",
+     "reached the tallest tower at 267 m",
+     "reached the open ground (low pass) at 34 m",
+     "reached the home at 72 m",
+     "tour complete"
+    ]
+   }
+  },
+  {
+   "city": "london_city",
+   "seed": 1,
+   "planned": true,
+   "low_site_tried": 1,
+   "plan": {
+    "length_m": 11190,
+    "points": 3730,
+    "inside_a_building": 0,
+    "least_clearance_m": 21.5,
+    "least_clearance_away_from_the_low_ends_m": 21.5,
+    "highest_m": 335,
+    "lowest_m": 35,
+    "goals": [
+     {
+      "label": "open ground (start)",
+      "north": 2354,
+      "east": 2232,
+      "height": 41
+     },
+     {
+      "label": "tallest tower",
+      "north": 381,
+      "east": 1083,
+      "height": 335
+     },
+     {
+      "label": "open ground (low pass)",
+      "north": 748,
+      "east": 1008,
+      "height": 35
+     },
+     {
+      "label": "home",
+      "north": 2354,
+      "east": 2232,
+      "height": 61
+     }
+    ]
+   },
+   "finished": true,
+   "touched": false,
+   "flight": {
+    "seconds": 468.6,
+    "wind_m_s": 3.8,
+    "least_clearance_m": 20.9,
+    "from_the_plan_95_m": 3.4,
+    "from_the_plan_most_m": 12.3,
+    "events": [
+     "take-off from the open ground (start)",
+     "reached the tallest tower at 336 m",
+     "reached the open ground (low pass) at 35 m",
+     "reached the home at 61 m",
+     "tour complete"
+    ]
+   }
+  },
+  {
+   "city": "tokyo_shinjuku",
+   "seed": 1,
+   "planned": true,
+   "low_site_tried": 3,
+   "plan": {
+    "length_m": 8730,
+    "points": 2910,
+    "inside_a_building": 0,
+    "least_clearance_m": 22.4,
+    "least_clearance_away_from_the_low_ends_m": 22.4,
+    "highest_m": 268,
+    "lowest_m": 35,
+    "goals": [
+     {
+      "label": "open ground (start)",
+      "north": 46,
+      "east": 1766,
+      "height": 54
+     },
+     {
+      "label": "tallest tower",
+      "north": 1231,
+      "east": 1032,
+      "height": 268
+     },
+     {
+      "label": "open ground (low pass)",
+      "north": 996,
+      "east": 864,
+      "height": 35
+     },
+     {
+      "label": "home",
+      "north": 46,
+      "east": 1766,
+      "height": 74
+     }
+    ]
+   },
+   "finished": true,
+   "touched": false,
+   "flight": {
+    "seconds": 367.1,
+    "wind_m_s": 3.8,
+    "least_clearance_m": 22.7,
+    "from_the_plan_95_m": 5.2,
+    "from_the_plan_most_m": 14.1,
+    "events": [
+     "take-off from the open ground (start)",
+     "reached the tallest tower at 268 m",
+     "reached the open ground (low pass) at 35 m",
+     "reached the home at 74 m",
+     "tour complete"
+    ]
+   }
+  },
+  {
+   "city": "paris_la_defense",
+   "seed": 2,
+   "planned": true,
+   "low_site_tried": 2,
+   "plan": {
+    "length_m": 9822,
+    "points": 3274,
+    "inside_a_building": 0,
+    "least_clearance_m": 19.7,
+    "least_clearance_away_from_the_low_ends_m": 19.7,
+    "highest_m": 266,
+    "lowest_m": 35,
+    "goals": [
+     {
+      "label": "open ground (start)",
+      "north": 2354,
+      "east": 520,
+      "height": 51
+     },
+     {
+      "label": "tallest tower",
+      "north": 733,
+      "east": 1778,
+      "height": 266
+     },
+     {
+      "label": "open ground (low pass)",
+      "north": 434,
+      "east": 2078,
+      "height": 35
+     },
+     {
+      "label": "home",
+      "north": 2354,
+      "east": 520,
+      "height": 71
+     }
+    ]
+   },
+   "finished": true,
+   "touched": false,
+   "flight": {
+    "seconds": 408.9,
+    "wind_m_s": 1.2,
+    "least_clearance_m": 23.0,
+    "from_the_plan_95_m": 2.7,
+    "from_the_plan_most_m": 4.2,
+    "events": [
+     "take-off from the open ground (start)",
+     "reached the tallest tower at 265 m",
+     "reached the open ground (low pass) at 35 m",
+     "reached the home at 72 m",
+     "tour complete"
+    ]
+   }
+  },
+  {
+   "city": "london_city",
+   "seed": 2,
+   "planned": true,
+   "low_site_tried": 1,
+   "plan": {
+    "length_m": 9561,
+    "points": 3187,
+    "inside_a_building": 0,
+    "least_clearance_m": 21.2,
+    "least_clearance_away_from_the_low_ends_m": 21.2,
+    "highest_m": 335,
+    "lowest_m": 35,
+    "goals": [
+     {
+      "label": "open ground (start)",
+      "north": 2354,
+      "east": 2232,
+      "height": 41
+     },
+     {
+      "label": "tallest tower",
+      "north": 381,
+      "east": 1083,
+      "height": 335
+     },
+     {
+      "label": "open ground (low pass)",
+      "north": 748,
+      "east": 1008,
+      "height": 35
+     },
+     {
+      "label": "home",
+      "north": 2354,
+      "east": 2232,
+      "height": 61
+     }
+    ]
+   },
+   "finished": true,
+   "touched": false,
+   "flight": {
+    "seconds": 397.0,
+    "wind_m_s": 1.2,
+    "least_clearance_m": 21.3,
+    "from_the_plan_95_m": 2.5,
+    "from_the_plan_most_m": 3.9,
+    "events": [
+     "take-off from the open ground (start)",
+     "reached the tallest tower at 335 m",
+     "reached the open ground (low pass) at 34 m",
+     "reached the home at 62 m",
+     "tour complete"
+    ]
+   }
+  },
+  {
+   "city": "tokyo_shinjuku",
+   "seed": 2,
+   "planned": true,
+   "low_site_tried": 3,
+   "plan": {
+    "length_m": 11370,
+    "points": 3790,
+    "inside_a_building": 0,
+    "least_clearance_m": 17.4,
+    "least_clearance_away_from_the_low_ends_m": 17.4,
+    "highest_m": 268,
+    "lowest_m": 35,
+    "goals": [
+     {
+      "label": "open ground (start)",
+      "north": 46,
+      "east": 1766,
+      "height": 54
+     },
+     {
+      "label": "tallest tower",
+      "north": 1231,
+      "east": 1032,
+      "height": 268
+     },
+     {
+      "label": "open ground (low pass)",
+      "north": 996,
+      "east": 864,
+      "height": 35
+     },
+     {
+      "label": "home",
+      "north": 46,
+      "east": 1766,
+      "height": 74
+     }
+    ]
+   },
+   "finished": true,
+   "touched": false,
+   "flight": {
+    "seconds": 472.7,
+    "wind_m_s": 1.2,
+    "least_clearance_m": 17.2,
+    "from_the_plan_95_m": 2.9,
+    "from_the_plan_most_m": 5.1,
+    "events": [
+     "take-off from the open ground (start)",
+     "reached the tallest tower at 269 m",
+     "reached the open ground (low pass) at 36 m",
+     "reached the home at 75 m",
+     "tour complete"
+    ]
+   }
+  },
+  {
+   "city": "paris_la_defense",
+   "seed": 3,
+   "planned": true,
+   "low_site_tried": 2,
+   "plan": {
+    "length_m": 9960,
+    "points": 3320,
+    "inside_a_building": 0,
+    "least_clearance_m": 17.6,
+    "least_clearance_away_from_the_low_ends_m": 17.6,
+    "highest_m": 266,
+    "lowest_m": 35,
+    "goals": [
+     {
+      "label": "open ground (start)",
+      "north": 2354,
+      "east": 520,
+      "height": 51
+     },
+     {
+      "label": "tallest tower",
+      "north": 733,
+      "east": 1778,
+      "height": 266
+     },
+     {
+      "label": "open ground (low pass)",
+      "north": 434,
+      "east": 2078,
+      "height": 35
+     },
+     {
+      "label": "home",
+      "north": 2354,
+      "east": 520,
+      "height": 71
+     }
+    ]
+   },
+   "finished": true,
+   "touched": false,
+   "flight": {
+    "seconds": 411.5,
+    "wind_m_s": 0.9,
+    "least_clearance_m": 18.5,
+    "from_the_plan_95_m": 3.2,
+    "from_the_plan_most_m": 5.7,
+    "events": [
+     "take-off from the open ground (start)",
+     "reached the tallest tower at 267 m",
+     "reached the open ground (low pass) at 35 m",
+     "reached the home at 71 m",
+     "tour complete"
+    ]
+   }
+  },
+  {
+   "city": "london_city",
+   "seed": 3,
+   "planned": true,
+   "low_site_tried": 1,
+   "plan": {
+    "length_m": 10323,
+    "points": 3441,
+    "inside_a_building": 0,
+    "least_clearance_m": 22.2,
+    "least_clearance_away_from_the_low_ends_m": 22.2,
+    "highest_m": 335,
+    "lowest_m": 35,
+    "goals": [
+     {
+      "label": "open ground (start)",
+      "north": 2354,
+      "east": 2232,
+      "height": 41
+     },
+     {
+      "label": "tallest tower",
+      "north": 381,
+      "east": 1083,
+      "height": 335
+     },
+     {
+      "label": "open ground (low pass)",
+      "north": 748,
+      "east": 1008,
+      "height": 35
+     },
+     {
+      "label": "home",
+      "north": 2354,
+      "east": 2232,
+      "height": 61
+     }
+    ]
+   },
+   "finished": true,
+   "touched": false,
+   "flight": {
+    "seconds": 429.3,
+    "wind_m_s": 0.9,
+    "least_clearance_m": 22.1,
+    "from_the_plan_95_m": 3.1,
+    "from_the_plan_most_m": 7.0,
+    "events": [
+     "take-off from the open ground (start)",
+     "reached the tallest tower at 335 m",
+     "reached the open ground (low pass) at 33 m",
+     "reached the home at 59 m",
+     "tour complete"
+    ]
+   }
+  },
+  {
+   "city": "tokyo_shinjuku",
+   "seed": 3,
+   "planned": true,
+   "low_site_tried": 3,
+   "plan": {
+    "length_m": 8742,
+    "points": 2914,
+    "inside_a_building": 0,
+    "least_clearance_m": 20.3,
+    "least_clearance_away_from_the_low_ends_m": 20.3,
+    "highest_m": 268,
+    "lowest_m": 35,
+    "goals": [
+     {
+      "label": "open ground (start)",
+      "north": 46,
+      "east": 1766,
+      "height": 54
+     },
+     {
+      "label": "tallest tower",
+      "north": 1231,
+      "east": 1032,
+      "height": 268
+     },
+     {
+      "label": "open ground (low pass)",
+      "north": 996,
+      "east": 864,
+      "height": 35
+     },
+     {
+      "label": "home",
+      "north": 46,
+      "east": 1766,
+      "height": 74
+     }
+    ]
+   },
+   "finished": true,
+   "touched": false,
+   "flight": {
+    "seconds": 355.4,
+    "wind_m_s": 0.9,
+    "least_clearance_m": 19.9,
+    "from_the_plan_95_m": 2.7,
+    "from_the_plan_most_m": 5.0,
+    "events": [
+     "take-off from the open ground (start)",
+     "reached the tallest tower at 268 m",
+     "reached the open ground (low pass) at 34 m",
+     "reached the home at 74 m",
+     "tour complete"
+    ]
+   }
+  },
+  {
+   "city": "paris_la_defense",
+   "seed": 4,
+   "planned": true,
+   "low_site_tried": 2,
+   "plan": {
+    "length_m": 9738,
+    "points": 3246,
+    "inside_a_building": 0,
+    "least_clearance_m": 19.9,
+    "least_clearance_away_from_the_low_ends_m": 19.9,
+    "highest_m": 266,
+    "lowest_m": 35,
+    "goals": [
+     {
+      "label": "open ground (start)",
+      "north": 2354,
+      "east": 520,
+      "height": 51
+     },
+     {
+      "label": "tallest tower",
+      "north": 733,
+      "east": 1778,
+      "height": 266
+     },
+     {
+      "label": "open ground (low pass)",
+      "north": 434,
+      "east": 2078,
+      "height": 35
+     },
+     {
+      "label": "home",
+      "north": 2354,
+      "east": 520,
+      "height": 71
+     }
+    ]
+   },
+   "finished": true,
+   "touched": false,
+   "flight": {
+    "seconds": 405.0,
+    "wind_m_s": 2.0,
+    "least_clearance_m": 22.4,
+    "from_the_plan_95_m": 3.1,
+    "from_the_plan_most_m": 6.4,
+    "events": [
+     "take-off from the open ground (start)",
+     "reached the tallest tower at 267 m",
+     "reached the open ground (low pass) at 35 m",
+     "reached the home at 72 m",
+     "tour complete"
+    ]
+   }
+  },
+  {
+   "city": "london_city",
+   "seed": 4,
+   "planned": true,
+   "low_site_tried": 1,
+   "plan": {
+    "length_m": 8373,
+    "points": 2791,
+    "inside_a_building": 0,
+    "least_clearance_m": 16.8,
+    "least_clearance_away_from_the_low_ends_m": 16.8,
+    "highest_m": 335,
+    "lowest_m": 35,
+    "goals": [
+     {
+      "label": "open ground (start)",
+      "north": 2354,
+      "east": 2232,
+      "height": 41
+     },
+     {
+      "label": "tallest tower",
+      "north": 381,
+      "east": 1083,
+      "height": 335
+     },
+     {
+      "label": "open ground (low pass)",
+      "north": 748,
+      "east": 1008,
+      "height": 35
+     },
+     {
+      "label": "home",
+      "north": 2354,
+      "east": 2232,
+      "height": 61
+     }
+    ]
+   },
+   "finished": true,
+   "touched": false,
+   "flight": {
+    "seconds": 355.3,
+    "wind_m_s": 2.0,
+    "least_clearance_m": 17.9,
+    "from_the_plan_95_m": 2.7,
+    "from_the_plan_most_m": 4.3,
+    "events": [
+     "take-off from the open ground (start)",
+     "reached the tallest tower at 335 m",
+     "reached the open ground (low pass) at 35 m",
+     "reached the home at 61 m",
+     "tour complete"
+    ]
+   }
+  },
+  {
+   "city": "tokyo_shinjuku",
+   "seed": 4,
+   "planned": true,
+   "low_site_tried": 3,
+   "plan": {
+    "length_m": 7701,
+    "points": 2567,
+    "inside_a_building": 0,
+    "least_clearance_m": 16.8,
+    "least_clearance_away_from_the_low_ends_m": 16.8,
+    "highest_m": 268,
+    "lowest_m": 35,
+    "goals": [
+     {
+      "label": "open ground (start)",
+      "north": 46,
+      "east": 1766,
+      "height": 54
+     },
+     {
+      "label": "tallest tower",
+      "north": 1231,
+      "east": 1032,
+      "height": 268
+     },
+     {
+      "label": "open ground (low pass)",
+      "north": 996,
+      "east": 864,
+      "height": 35
+     },
+     {
+      "label": "home",
+      "north": 46,
+      "east": 1766,
+      "height": 74
+     }
+    ]
+   },
+   "finished": true,
+   "touched": false,
+   "flight": {
+    "seconds": 321.2,
+    "wind_m_s": 2.0,
+    "least_clearance_m": 15.9,
+    "from_the_plan_95_m": 2.8,
+    "from_the_plan_most_m": 7.5,
+    "events": [
+     "take-off from the open ground (start)",
+     "reached the tallest tower at 267 m",
+     "reached the open ground (low pass) at 34 m",
+     "reached the home at 74 m",
+     "tour complete"
+    ]
+   }
+  }
+ ],
+ "C1": {
+  "paris_la_defense": {
+   "name": "La Défense, Paris",
+   "buildings": 5670,
+   "height_from": {
+    "height_tag": 207,
+    "floors_times_3_2_m": 1175,
+    "default_12_m": 4288
+   },
+   "adds_up": true,
+   "credit": "© OpenStreetMap contributors. Open Database Licence (ODbL), https://www.openstreetmap.org/copyright",
+   "fetched": "2026-12-30",
+   "tallest_m": 259.0,
+   "over_100_m": 70,
+   "ground": {
+    "water": 0.048,
+    "green": 0.115,
+    "roads": 0.179,
+    "railway": 0.008
+   },
+   "built_share": 0.312
+  },
+  "london_city": {
+   "name": "City of London",
+   "buildings": 7324,
+   "height_from": {
+    "height_tag": 1867,
+    "floors_times_3_2_m": 2943,
+    "default_12_m": 2514
+   },
+   "adds_up": true,
+   "credit": "© OpenStreetMap contributors. Open Database Licence (ODbL), https://www.openstreetmap.org/copyright",
+   "fetched": "2026-12-30",
+   "tallest_m": 310.0,
+   "over_100_m": 266,
+   "ground": {
+    "water": 0.117,
+    "green": 0.049,
+    "roads": 0.173,
+    "railway": 0.017
+   },
+   "built_share": 0.443
+  },
+  "tokyo_shinjuku": {
+   "name": "Nishi-Shinjuku, Tokyo",
+   "buildings": 15156,
+   "height_from": {
+    "height_tag": 6631,
+    "floors_times_3_2_m": 437,
+    "default_12_m": 8088
+   },
+   "adds_up": true,
+   "credit": "© OpenStreetMap contributors. Open Database Licence (ODbL), https://www.openstreetmap.org/copyright",
+   "fetched": "2026-12-30",
+   "tallest_m": 243.0,
+   "over_100_m": 166,
+   "ground": {
+    "water": 0.003,
+    "green": 0.046,
+    "roads": 0.224,
+    "railway": 0.016
+   },
+   "built_share": 0.424
+  },
+  "ok": true
+ },
+ "C2": {
+  "paris_la_defense": {
+   "points": 20000,
+   "planner_lower_than_footprint": 0,
+   "planner_higher_share": 0.0305
+  },
+  "london_city": {
+   "points": 20000,
+   "planner_lower_than_footprint": 0,
+   "planner_higher_share": 0.0378
+  },
+  "tokyo_shinjuku": {
+   "points": 20000,
+   "planner_lower_than_footprint": 0,
+   "planner_higher_share": 0.0683
+  },
+  "viewer": {
+   "paris_la_defense": {
+    "roofs": 5670,
+    "same": true,
+    "triangles": 265231
+   },
+   "london_city": {
+    "roofs": 7324,
+    "same": true,
+    "triangles": 228187
+   },
+   "tokyo_shinjuku": {
+    "roofs": 15156,
+    "same": true,
+    "triangles": 279921
+   }
+  },
+  "ok": true
+ },
+ "C3": {
+  "tours": {
+   "paris_la_defense": {
+    "length_m": 8883,
+    "points": 2961,
+    "inside_a_building": 0,
+    "least_clearance_m": 20.0,
+    "least_clearance_away_from_the_low_ends_m": 20.0,
+    "highest_m": 284,
+    "lowest_m": 35,
+    "goals": [
+     {
+      "label": "open ground (start)",
+      "north": 2354,
+      "east": 520,
+      "height": 51
+     },
+     {
+      "label": "tallest tower",
+      "north": 733,
+      "east": 1778,
+      "height": 266
+     },
+     {
+      "label": "open ground (low pass)",
+      "north": 434,
+      "east": 2078,
+      "height": 35
+     },
+     {
+      "label": "home",
+      "north": 2354,
+      "east": 520,
+      "height": 71
+     }
+    ]
+   },
+   "london_city": {
+    "length_m": 11244,
+    "points": 3748,
+    "inside_a_building": 0,
+    "least_clearance_m": 20.5,
+    "least_clearance_away_from_the_low_ends_m": 20.5,
+    "highest_m": 335,
+    "lowest_m": 35,
+    "goals": [
+     {
+      "label": "open ground (start)",
+      "north": 2354,
+      "east": 2232,
+      "height": 41
+     },
+     {
+      "label": "tallest tower",
+      "north": 381,
+      "east": 1083,
+      "height": 335
+     },
+     {
+      "label": "open ground (low pass)",
+      "north": 748,
+      "east": 1008,
+      "height": 35
+     },
+     {
+      "label": "home",
+      "north": 2354,
+      "east": 2232,
+      "height": 61
+     }
+    ]
+   },
+   "tokyo_shinjuku": {
+    "length_m": 8640,
+    "points": 2880,
+    "inside_a_building": 0,
+    "least_clearance_m": 17.7,
+    "least_clearance_away_from_the_low_ends_m": 17.7,
+    "highest_m": 268,
+    "lowest_m": 35,
+    "goals": [
+     {
+      "label": "open ground (start)",
+      "north": 46,
+      "east": 1766,
+      "height": 54
+     },
+     {
+      "label": "tallest tower",
+      "north": 1231,
+      "east": 1032,
+      "height": 268
+     },
+     {
+      "label": "open ground (low pass)",
+      "north": 996,
+      "east": 864,
+      "height": 35
+     },
+     {
+      "label": "home",
+      "north": 46,
+      "east": 1766,
+      "height": 74
+     }
+    ]
+   }
+  },
+  "ok": true
+ },
+ "C4": {
+  "tours": {
+   "paris_la_defense": {
+    "seconds": 367.3,
+    "wind_m_s": 1.1,
+    "least_clearance_m": 19.1,
+    "from_the_plan_95_m": 3.0,
+    "from_the_plan_most_m": 4.8,
+    "events": [
+     "take-off from the open ground (start)",
+     "reached the tallest tower at 264 m",
+     "reached the open ground (low pass) at 34 m",
+     "reached the home at 69 m",
+     "tour complete"
+    ]
+   },
+   "london_city": {
+    "seconds": 460.8,
+    "wind_m_s": 1.1,
+    "least_clearance_m": 22.4,
+    "from_the_plan_95_m": 3.7,
+    "from_the_plan_most_m": 7.7,
+    "events": [
+     "take-off from the open ground (start)",
+     "reached the tallest tower at 336 m",
+     "reached the open ground (low pass) at 37 m",
+     "reached the home at 62 m",
+     "tour complete"
+    ]
+   },
+   "tokyo_shinjuku": {
+    "seconds": 356.9,
+    "wind_m_s": 1.1,
+    "least_clearance_m": 16.6,
+    "from_the_plan_95_m": 2.9,
+    "from_the_plan_most_m": 4.5,
+    "events": [
+     "take-off from the open ground (start)",
+     "reached the tallest tower at 266 m",
+     "reached the open ground (low pass) at 35 m",
+     "reached the home at 74 m",
+     "tour complete"
+    ]
+   }
+  },
+  "ok": true
+ },
+ "C5": {
+  "tours": 15,
+  "planned": 15,
+  "flown_clean": 15,
+  "by_city": {
+   "paris_la_defense": 5,
+   "london_city": 5,
+   "tokyo_shinjuku": 5
+  },
+  "least_clearance_m": 15.9,
+  "failures": [],
+  "ok": true
+ },
+ "C6": {
+  "invented_city_seed_8_waypoints_same": true,
+  "waypoints": 7,
+  "compared_with_commit": "e5d26a1",
+  "tests": "108 passed in 19.91s",
+  "ok": true
+ },
+ "C7": {
+  "network_imports_or_addresses_in_the_run_time_modules": {},
+  "tour_with_every_socket_refused": "OK 20.0 FLY",
+  "fetch_script_sends": "a bounding box in an Overpass query; the User-Agent is a generic name",
+  "first_run": "not met: the check then searched for the bare word \"requests\" and found it in the planner's own variable manager_requests_waypoints. The search now looks for imports, calls and addresses. No module was changed.",
+  "ok": true
+ },
+ "added_afterwards_no_mark": {
+  "if_the_guessed_heights_were_25_m": {
+   "paris_la_defense": {
+    "buildings_at_the_guess": 4288,
+    "share": 0.756,
+    "same_plan_if_they_stood_at_25_m": {
+     "least_clearance_m": 20.0,
+     "points_within_10_m": 0,
+     "points_inside": 0,
+     "points": 2961
+    }
+   },
+   "london_city": {
+    "buildings_at_the_guess": 2514,
+    "share": 0.343,
+    "same_plan_if_they_stood_at_25_m": {
+     "least_clearance_m": 20.5,
+     "points_within_10_m": 0,
+     "points_inside": 0,
+     "points": 3748
+    }
+   },
+   "tokyo_shinjuku": {
+    "buildings_at_the_guess": 8088,
+    "share": 0.534,
+    "same_plan_if_they_stood_at_25_m": {
+     "least_clearance_m": 17.0,
+     "points_within_10_m": 0,
+     "points_inside": 0,
+     "points": 2880
+    }
+   }
+  }
+ },
+ "minutes": 16.4,
+ "pass": {
+  "C1_what_the_map_is_made_of": true,
+  "C2_planner_and_picture_agree": true,
+  "C3_the_plan_is_clear": true,
+  "C4_the_flight_is_clear": true,
+  "C5_not_one_lucky_seed": true,
+  "C6_nothing_else_changed": true,
+  "C7_nothing_fetched_at_run_time": true
+ }
+}

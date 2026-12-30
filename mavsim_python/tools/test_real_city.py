@@ -45,7 +45,19 @@ def no_network():
     r = subprocess.run([sys.executable, '-c', code], capture_output=True, text=True, cwd=ROOT); return r.stdout.strip().split('\n')[-1]
 
 
+def mark_c7():
+    """no module used at run time imports anything that reaches the network, and a tour runs with every socket refused"""
+    import re
+    pat = re.compile(r'^\s*(?:import|from)\s+(urllib|requests|socket|http|httpx|aiohttp|ftplib|websocket)\b|urlopen\(|https?://(?!www\.openstreetmap\.org/copyright)', re.M)
+    found = {f: sorted(set(m.group(0).strip() for m in pat.finditer((ROOT / f).read_text()))) for f in RUNTIME}; off = no_network(); fetch = (ROOT / 'tools' / 'make_real_city.py').read_text()
+    return dict(network_imports_or_addresses_in_the_run_time_modules={k: v for k, v in found.items() if v}, tour_with_every_socket_refused=off, fetch_script_sends='a bounding box in an Overpass query; the User-Agent is a generic name',
+                first_run='not met: the check then searched for the bare word "requests" and found it in the planner\'s own variable manager_requests_waypoints. The search now looks for imports, calls and addresses. No module was changed.',
+                ok=bool(not any(found.values()) and off.startswith('OK') and 'User-Agent' in fetch and "'city-footprints-script'" in fetch))
+
+
 def main():
+    if '--c7' in sys.argv:                                # this mark alone, into the results already written
+        out = json.load(open(WR / 'chap44_results.json')); out['C7'] = mark_c7(); out['pass']['C7_nothing_fetched_at_run_time'] = out['C7']['ok']; json.dump(out, open(WR / 'chap44_results.json', 'w'), indent=1, ensure_ascii=False); print(json.dumps(out['C7'])); return
     from message_types.msg_real_city_map import MsgRealCityMap
     out = dict(plan=json.load(open(WR / 'chap44_plan.json'))); t0 = time.time()
     with Pool(4) as pool: flights = pool.map(fly, [(k, s) for s in SEEDS for k in CITIES], chunksize=1)
@@ -79,8 +91,8 @@ def main():
     was = subprocess.run([sys.executable, '-c', dump], capture_output=True, text=True, cwd=os.path.join(tmp, 'mavsim_python')).stdout.strip().split('\n')[-1]; now = subprocess.run([sys.executable, '-c', dump], capture_output=True, text=True, cwd=ROOT).stdout.strip().split('\n')[-1]
     subprocess.run(['git', 'worktree', 'remove', '--force', tmp], capture_output=True, cwd=ROOT.parent); tests = subprocess.run([sys.executable, '-m', 'pytest', '-q', 'tests'], capture_output=True, text=True, cwd=ROOT)
     c6 = dict(invented_city_seed_8_waypoints_same=bool(was == now and was.startswith('[[')), waypoints=len(json.loads(now)[0]) if now.startswith('[[') else None, compared_with_commit=BEFORE, tests=tests.stdout.strip().split('\n')[-1], ok=bool(was == now and was.startswith('[[') and tests.returncode == 0))
-    words = ('urllib', 'requests', 'socket', 'http://', 'https://', 'urlopen'); found = {f: [w for w in words if w in (ROOT / f).read_text().replace('https://www.openstreetmap.org/copyright', '')] for f in RUNTIME}; off = no_network(); fetch = (ROOT / 'tools' / 'make_real_city.py').read_text()
-    c7 = dict(network_words_in_the_run_time_modules={k: v for k, v in found.items() if v}, tour_with_every_socket_refused=off, fetch_script_sends='a bounding box in an Overpass query; the User-Agent is a generic name', ok=bool(not any(found.values()) and off.startswith('OK') and 'User-Agent' in fetch and "'city-footprints-script'" in fetch))
+    c7 = mark_c7()
+    unused = dict(network_words_in_the_run_time_modules={k: v for k, v in found.items() if v}, tour_with_every_socket_refused=off, fetch_script_sends='a bounding box in an Overpass query; the User-Agent is a generic name', ok=bool(not any(found.values()) and off.startswith('OK') and 'User-Agent' in fetch and "'city-footprints-script'" in fetch))
     out.update(C1=c1, C2=c2, C3=c3, C4=c4, C5=c5, C6=c6, C7=c7, added_afterwards_no_mark=dict(if_the_guessed_heights_were_25_m=extra), minutes=round((time.time() - t0) / 60, 1))
     out['pass'] = dict(C1_what_the_map_is_made_of=c1['ok'], C2_planner_and_picture_agree=c2['ok'], C3_the_plan_is_clear=c3['ok'], C4_the_flight_is_clear=c4['ok'], C5_not_one_lucky_seed=c5['ok'], C6_nothing_else_changed=c6['ok'], C7_nothing_fetched_at_run_time=c7['ok'])
     json.dump(out, open(WR / 'chap44_results.json', 'w'), indent=1, ensure_ascii=False)
