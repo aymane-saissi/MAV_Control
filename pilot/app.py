@@ -346,7 +346,7 @@ MAIN = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name=
 WORK = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Aeris · spray job review</title><meta name="description" content="Aeris: review an aerial spray job from its log. Flow faults, coverage with honest ranges, and the flight replayed in 3D.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2314181e'/%3E%3Cpath d='M5 23L16 7l11 16' fill='none' stroke='%23ffb224' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M10 19h12' stroke='%23e6eaf0' stroke-width='2.4'/%3E%3C/svg%3E">
-<script type="importmap">{"imports":{"three":"{{ url_for('static', filename='vendor/three.module.min.js') }}","three/addons/controls/OrbitControls.js":"{{ url_for('static', filename='vendor/OrbitControls.js') }}"}}</script>
+<script type="importmap">{"imports":{"three":"{{ url_for('static', filename='vendor/three.module.min.js') }}","three/addons/controls/OrbitControls.js":"{{ url_for('static', filename='vendor/OrbitControls.js') }}","three/addons/loaders/RGBELoader.js":"{{ url_for('static', filename='vendor/RGBELoader.js') }}"}}</script>
 <link rel="stylesheet" href="{{ url_for('static', filename='workspace.css') }}"></head><body>
 <div class="app" id="app" data-src="{{ url_for('data', job_id=job_id) }}" data-home="{{ url_for('job', job_id='sample') }}" data-report="{{ url_for('report', job_id=job_id, no3d=1) }}">
 <header class="bar">

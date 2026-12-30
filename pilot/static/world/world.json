@@ -1,0 +1,210 @@
+{
+ "sky": "kloofendal_48d_partly_cloudy_puresky",
+ "sun_uv": [
+  0.61962890625,
+  0.2138671875
+ ],
+ "materials": {
+  "soil": {
+   "source": "farm_soil",
+   "size_m": 1.9999992847442627,
+   "maps": [
+    "diff",
+    "nor",
+    "arm"
+   ]
+  },
+  "grass": {
+   "source": "leafy_grass",
+   "size_m": 2.0,
+   "maps": [
+    "diff",
+    "nor",
+    "arm"
+   ]
+  },
+  "gravel": {
+   "source": "gravel_road",
+   "size_m": 2.0,
+   "maps": [
+    "diff",
+    "nor",
+    "arm"
+   ]
+  },
+  "asphalt": {
+   "source": "asphalt_02",
+   "size_m": 3.000000238418579,
+   "maps": [
+    "diff",
+    "nor",
+    "arm"
+   ]
+  },
+  "planks": {
+   "source": "weathered_planks",
+   "size_m": 2.0,
+   "maps": [
+    "diff",
+    "nor",
+    "arm"
+   ]
+  },
+  "white": {
+   "source": "white_planks_clean",
+   "size_m": 1.8000000715255737,
+   "maps": [
+    "diff",
+    "nor",
+    "arm"
+   ]
+  },
+  "iron": {
+   "source": "corrugated_iron",
+   "size_m": 1.1200000047683716,
+   "maps": [
+    "diff",
+    "nor",
+    "arm"
+   ]
+  },
+  "tiles": {
+   "source": "clay_roof_tiles_02",
+   "size_m": 2.5,
+   "maps": [
+    "diff",
+    "nor",
+    "arm"
+   ]
+  }
+ },
+ "cards": {
+  "bush": {
+   "source": "shrub_04",
+   "views": 6,
+   "plants": [
+    {
+     "side_m": 0.607,
+     "height_m": 0.219,
+     "width_m": 0.584
+    }
+   ],
+   "model_triangles": 27327
+  },
+  "crop": {
+   "source": "nettle_plant",
+   "views": 6,
+   "plants": [
+    {
+     "side_m": 0.225,
+     "height_m": 0.217,
+     "width_m": 0.104
+    },
+    {
+     "side_m": 0.2,
+     "height_m": 0.193,
+     "width_m": 0.095
+    },
+    {
+     "side_m": 0.137,
+     "height_m": 0.131,
+     "width_m": 0.089
+    },
+    {
+     "side_m": 0.109,
+     "height_m": 0.105,
+     "width_m": 0.066
+    }
+   ],
+   "model_triangles": 26624
+  },
+  "weed": {
+   "source": "weed_plant_02",
+   "views": 6,
+   "plants": [
+    {
+     "side_m": 0.303,
+     "height_m": 0.072,
+     "width_m": 0.291
+    },
+    {
+     "side_m": 0.206,
+     "height_m": 0.068,
+     "width_m": 0.199
+    },
+    {
+     "side_m": 0.149,
+     "height_m": 0.055,
+     "width_m": 0.143
+    },
+    {
+     "side_m": 0.124,
+     "height_m": 0.04,
+     "width_m": 0.119
+    }
+   ],
+   "model_triangles": 9188
+  },
+  "tree": {
+   "source": "island_tree_02",
+   "views": 6,
+   "plants": [
+    {
+     "side_m": 4.376,
+     "height_m": 3.407,
+     "width_m": 4.208
+    }
+   ],
+   "model_triangles": 1072213
+  },
+  "tree2": {
+   "source": "searsia_lucida",
+   "views": 6,
+   "plants": [
+    {
+     "side_m": 2.432,
+     "height_m": 2.339,
+     "width_m": 1.966
+    },
+    {
+     "side_m": 2.074,
+     "height_m": 1.994,
+     "width_m": 1.524
+    },
+    {
+     "side_m": 1.747,
+     "height_m": 1.68,
+     "width_m": 1.509
+    },
+    {
+     "side_m": 1.481,
+     "height_m": 1.424,
+     "width_m": 1.095
+    }
+   ],
+   "model_triangles": 335957
+  },
+  "fir": {
+   "source": "fir_sapling",
+   "views": 6,
+   "plants": [
+    {
+     "side_m": 1.353,
+     "height_m": 1.301,
+     "width_m": 0.861
+    },
+    {
+     "side_m": 0.99,
+     "height_m": 0.952,
+     "width_m": 0.818
+    },
+    {
+     "side_m": 0.765,
+     "height_m": 0.736,
+     "width_m": 0.634
+    }
+   ],
+   "model_triangles": 433021
+  }
+ }
+}

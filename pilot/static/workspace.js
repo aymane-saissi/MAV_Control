@@ -2,6 +2,7 @@
 // the colours on the ground and the drops in the air are the spray model's; the surroundings are
 // invented and the aircraft is of no particular make.
 import * as THREE from 'three';
+import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 const $ = (id) => document.getElementById(id), app = $('app'), SRC = app.dataset.src;
@@ -101,8 +102,9 @@ const camera = new THREE.PerspectiveCamera(48, 2, 1, 26000), top = new THREE.Ort
 // ---- the world: farmland made up in code. Nothing here is the real place; the caption says so.
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 scene.background = new THREE.Color(0xbfd3e2); scene.fog = new THREE.Fog(0xc9d8e2, 900, 10500);
-scene.add(new THREE.HemisphereLight(0xe6f0fa, 0x6b7a4a, 1.35)); const sun = new THREE.DirectionalLight(0xfff0d8, 2.3), SUN = new THREE.Vector3(-0.52, 0.62, 0.36).normalize(); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
+const hemi = new THREE.HemisphereLight(0xe6f0fa, 0x6b7a4a, 1.35); scene.add(hemi); const sun = new THREE.DirectionalLight(0xfff0d8, 2.3), SUN = new THREE.Vector3(-0.52, 0.62, 0.36).normalize(); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
 { const c = sun.shadow.camera, r = 110 * K; c.left = -r; c.right = r; c.top = r; c.bottom = -r; c.near = 10; c.far = 1500; sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.6; } scene.add(sun); scene.add(sun.target);
+const REG = { fields: [], trees: [], sky: [], yards: [], roads: [] };                          // what chapter 46 re-dresses once the scanned materials have arrived
 let seed_ = 7; const rnd = () => (seed_ = (seed_ * 16807) % 2147483647) / 2147483647, pick = (a) => a[Math.floor(rnd() * a.length)];
 { // sky: a dome shaded from haze at the horizon to blue overhead, with the sun in it
   const sky = new THREE.Mesh(new THREE.SphereGeometry(15000, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { sunDir: { value: SUN } },
@@ -110,38 +112,39 @@ let seed_ = 7; const rnd = () => (seed_ = (seed_ * 16807) % 2147483647) / 214748
     fragmentShader: `varying vec3 d; uniform vec3 sunDir; void main(){ float h = clamp(d.y, 0.0, 1.0); vec3 c = mix(vec3(0.79, 0.85, 0.89), vec3(0.30, 0.52, 0.80), pow(h, 0.55)); float s = max(dot(normalize(d), sunDir), 0.0);
       c += vec3(1.0, 0.86, 0.62) * (0.35 * pow(s, 8.0) + 1.4 * pow(s, 900.0)); if (d.y < 0.0) c = vec3(0.79, 0.85, 0.89); gl_FragColor = vec4(c, 1.0);
       #include <colorspace_fragment>
-    }` })); sky.layers.set(2); sky.frustumCulled = false; scene.add(sky);
+    }` })); sky.layers.set(2); sky.frustumCulled = false; scene.add(sky); REG.sky.push(sky);
   const cv = document.createElement('canvas'); cv.width = cv.height = 256; const g = cv.getContext('2d');
   for (let k = 0; k < 26; k++) { const x = 60 + rnd() * 136, y = 96 + rnd() * 64, r = 26 + rnd() * 44, gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(255,255,255,0.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); }
   const ct = new THREE.CanvasTexture(cv); ct.colorSpace = THREE.SRGBColorSpace;
   for (let k = 0; k < 46; k++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: ct, transparent: true, opacity: 0.55 + 0.35 * rnd(), depthWrite: false, fog: false })), a = rnd() * Math.PI * 2, d = 1800 + rnd() * 7500, sz = 900 + rnd() * 1500;
-    sp.position.set(W / 2 + Math.cos(a) * d, 700 + rnd() * 900, -H / 2 + Math.sin(a) * d); sp.scale.set(sz, sz * 0.42, 1); sp.layers.set(2); scene.add(sp); } }
+    sp.position.set(W / 2 + Math.cos(a) * d, 700 + rnd() * 900, -H / 2 + Math.sin(a) * d); sp.scale.set(sz, sz * 0.42, 1); sp.layers.set(2); scene.add(sp); REG.sky.push(sp); } }
 camera.layers.enable(2);                                                       // sky and clouds are for the 3D view only; the map from above looks through them
 // ---- the fields: every pixel works out which row of the crop it is on (chapter 45). Kinds: 0 row crop, 1 cereal, 2 stubble, 3 ploughed, 4 grass, 5 rape in flower, 6 young crop
 const KINDS = [['#8fbd52', '#7a6548', 0.75, 0.66], ['#c9b45c', '#a8905a', 0.25, 0.92], ['#cdbb86', '#9c8a66', 0.30, 0.55], ['#6e5740', '#4f3d2c', 0.60, 0.50], ['#7fae4e', '#6c9a44', 6.0, 0.50], ['#dccb3a', '#7f9a3a', 0.5, 0.90], ['#8fb556', '#7a6248', 0.75, 0.38]];
 const FIELD_GLSL = `uniform vec3 uPlant; uniform vec3 uSoil; uniform vec4 uRow; uniform vec4 uBox; varying vec3 vW;
   float h21(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
   float vnoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y); }`;
-function fieldMaterial(kind, turn, x0, z0, x1, z1, rowScale) {
-  const [plant, soil, row, cover] = KINDS[kind], m = new THREE.MeshLambertMaterial({ color: 0xffffff });
+function fieldMaterial(kind, turn, x0, z0, x1, z1, rowScale, scan) {                 // scan: a scanned ground (chapter 46), its colour used for the soil or the sward
+  const [plant, soil, row, cover] = KINDS[kind], m = scan ? new THREE.MeshStandardMaterial({ color: 0xffffff, map: scan.map, normalMap: scan.normalMap, roughness: 1, metalness: 0, envMapIntensity: 0.55 }) : new THREE.MeshLambertMaterial({ color: 0xffffff });
   m.onBeforeCompile = (s) => {
-    s.uniforms.uPlant = { value: new THREE.Color(plant) }; s.uniforms.uSoil = { value: new THREE.Color(soil) }; s.uniforms.uRow = { value: new THREE.Vector4(row * rowScale, cover, turn ? 1 : 0, kind) }; s.uniforms.uBox = { value: new THREE.Vector4(x0, z0, x1, z1) };
+    s.uniforms.uPlant = { value: scan && scan.plant ? scan.plant.clone() : new THREE.Color(plant) }; s.uniforms.uSoil = { value: new THREE.Color(soil) }; s.uniforms.uRow = { value: new THREE.Vector4(row * rowScale, cover, turn ? 1 : 0, kind) }; s.uniforms.uBox = { value: new THREE.Vector4(x0, z0, x1, z1) };
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + FIELD_GLSL).replace('#include <map_fragment>', `
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + FIELD_GLSL)
+      .replace('#include <map_fragment>', (scan ? '#include <map_fragment>\nvec3 scanned = diffuseColor.rgb; diffuseColor.rgb = vec3(1.0);\n' : 'vec3 scanned = vec3(-1.0);\n') + `
       float edge = min(min(vW.x - uBox.x, uBox.z - vW.x), min(vW.z - uBox.y, uBox.w - vW.z)); bool head = edge < 14.0 * uRow.x / max(uRow.x, 0.75);       // the headland is worked the other way
       vec2 p = (uRow.z > 0.5) != head ? vW.zx : vW.xz; float kind = uRow.w; float a = p.y / uRow.x; float w = fwidth(a); float near = clamp(1.25 - 2.0 * w, 0.0, 1.0);
       float fr = abs(fract(a) - 0.5) * 2.0; float rowOn = smoothstep(uRow.y + 0.14, uRow.y - 0.14, fr); float grow = 0.90 + 0.30 * vnoise(vW.xz / 46.0);
-      vec3 plant = uPlant * grow; vec3 soil = uSoil; if (near > 0.02) soil *= 0.92 + 0.16 * vnoise(vW.xz / 3.0);                      // the fine grain only where it can be seen (chapter 45, repair for speed)
+      vec3 plant = uPlant * grow; vec3 soil = uSoil; if (scanned.r >= 0.0) { soil = scanned * (kind > 2.5 && kind < 3.5 ? 0.80 : (kind > 1.5 && kind < 2.5 ? 1.35 : 1.0)); if (kind > 3.5 && kind < 4.5) plant = scanned * 1.15 * grow; else plant *= 0.62 + 0.5 * scanned.g; } if (near > 0.02) soil *= 0.92 + 0.16 * vnoise(vW.xz / 3.0);                      // the fine grain only where it can be seen (chapter 45, repair for speed)
       if (kind > 3.5 && kind < 4.5) { rowOn = 1.0; plant *= 0.94 + 0.10 * step(0.5, fract(a)); }                                                         // grass: mown in stripes
       vec3 c = mix(mix(soil, plant, uRow.y), mix(soil, plant, rowOn), near); if (near > 0.02) c *= 0.94 + 0.12 * vnoise(vW.xz * 2.2) * near;
       if (kind < 2.5 || kind > 4.5) { float t = abs(mod(p.y, 24.0) - 12.0); float rut = (1.0 - smoothstep(0.16, 0.32, abs(t - 0.95))) * clamp(1.3 - 0.9 * fwidth(p.y), 0.25, 1.0); c = mix(c, uSoil * 0.86, rut * 0.8); }   // wheelings every 24 m
       c = mix(c, uSoil * 1.05, (1.0 - smoothstep(0.0, 1.6, edge)) * 0.8);                                                                               // a bare margin
       diffuseColor.rgb *= c;`);
-  }; m.customProgramCacheKey = () => 'aeris-field'; return m;
+  }; m.customProgramCacheKey = () => (scan ? 'aeris-field-scan' : 'aeris-field'); return m;
 }
 const land = new THREE.Group(); scene.add(land);
 function patch(x0, z0, x1, z1, kind, turn, rowScale) {                          // one field: its own crop, its rows running one way or the other
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0), fieldMaterial(kind, turn, x0, z0, x1, z1, rowScale || 1)); m.rotation.x = -Math.PI / 2; m.position.set((x0 + x1) / 2, -0.35, (z0 + z1) / 2); m.receiveShadow = true; land.add(m); return m;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0), fieldMaterial(kind, turn, x0, z0, x1, z1, rowScale || 1)); m.rotation.x = -Math.PI / 2; m.position.set((x0 + x1) / 2, -0.35, (z0 + z1) / 2); m.receiveShadow = true; m.userData = { kind, turn, x0, z0, x1, z1, rowScale: rowScale || 1 }; REG.fields.push(m); land.add(m); return m;
 }
 const base = new THREE.Mesh(new THREE.PlaneGeometry(18000, 18000, 24, 24), new THREE.MeshLambertMaterial({ color: 0x86a45c })); base.rotation.x = -Math.PI / 2; base.position.set(W / 2, -4, -H / 2); land.add(base);   // only seen beyond the fields; well below them and in small pieces, so that it is never drawn over them
 // the field that was sprayed, with a headland round it; its crop rows run along the lanes
@@ -171,7 +174,7 @@ const FX0 = -70 * K, FX1 = W + 70 * K, FZ0 = -H - 55 * K, FZ1 = 55 * K, KS = Mat
   for (let i = 1; i < xs.length - 1; i += 2 + Math.floor(rnd() * 2)) roads.push([xs[i], zs[0], xs[i], zs[zs.length - 1], 0]); for (let j = 1; j < zs.length - 1; j += 2 + Math.floor(rnd() * 2)) if (j !== jRoad) roads.push([xs[0], zs[j], xs[xs.length - 1], zs[j], 0]);
   roads.push([xs[0], zs[jRoad], xs[xs.length - 1], zs[jRoad], 1]);
   for (const [xa, za, xb, zb, paved] of roads) { const L = Math.hypot(xb - xa, zb - za), wd = paved ? 9 : 5, t = (paved ? roadT : trackT).clone(); t.needsUpdate = true; t.repeat.set(1, L / (paved ? 18 : 12)); const m = new THREE.Mesh(new THREE.PlaneGeometry(wd, L), new THREE.MeshLambertMaterial({ map: t }));
-    m.rotation.x = -Math.PI / 2; if (xa !== xb) m.rotation.z = Math.PI / 2; m.position.set((xa + xb) / 2, paved ? -0.16 : -0.2, (za + zb) / 2); m.receiveShadow = true; land.add(m); }
+    m.rotation.x = -Math.PI / 2; if (xa !== xb) m.rotation.z = Math.PI / 2; m.position.set((xa + xb) / 2, paved ? -0.16 : -0.2, (za + zb) / 2); m.receiveShadow = true; land.add(m); REG.roads.push([m, paved, L, wd]); }
   { const zr = zs[jRoad] + 7, poles = [], wire = []; for (let x = W / 2 - NEAR; x < W / 2 + NEAR; x += 62) poles.push(x);
     const pi = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.14, 0.2, 9, 6), new THREE.MeshLambertMaterial({ color: 0x5a4a3a }), poles.length), bi = new THREE.InstancedMesh(new THREE.BoxGeometry(0.14, 0.14, 2.4), new THREE.MeshLambertMaterial({ color: 0x4a3d30 }), poles.length);
     poles.forEach((x, k) => { P3.set(x, 4.5, zr); S3.set(1, 1, 1); pi.setMatrixAt(k, M4.compose(P3, Q, S3)); P3.set(x, 8.4, zr); bi.setMatrixAt(k, M4.compose(P3, Q, S3));
@@ -180,7 +183,7 @@ const FX0 = -70 * K, FX1 = W + 70 * K, FZ0 = -H - 55 * K, FZ1 = 55 * K, KS = Mat
   // hedges: short lengths of uneven height and width, so that no hedge is a ruler-straight box
   { const segs = []; for (const [xa, za, xb, zb] of hedges) { const L = Math.hypot(xb - xa, zb - za), fine = near((xa + xb) / 2, (za + zb) / 2), step = fine ? 7 : L; for (let d = 0; d < L; d += step) { const l = Math.min(step, L - d), m = (d + l / 2) / L; if (fine && rnd() < 0.04) continue; segs.push([xa + (xb - xa) * m, za + (zb - za) * m, l + 0.6, xa === xb, 1.6 + rnd() * 1.3, 2.0 + rnd() * 1.2]); } }
     const hi = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial({ color: 0xffffff }), segs.length);
-    segs.forEach(([x, z, l, ns, h, wd], k) => { P3.set(x, h / 2 - 0.2, z); S3.set(ns ? wd : l, h, ns ? l : wd); hi.setMatrixAt(k, M4.compose(P3, Q, S3)); hi.setColorAt(k, col.setHSL(0.27 + rnd() * 0.05, 0.48 + rnd() * 0.14, 0.10 + rnd() * 0.05)); }); hi.castShadow = true; land.add(hi); }
+    segs.forEach(([x, z, l, ns, h, wd], k) => { P3.set(x, h / 2 - 0.2, z); S3.set(ns ? wd : l, h, ns ? l : wd); hi.setMatrixAt(k, M4.compose(P3, Q, S3)); hi.setColorAt(k, col.setHSL(0.27 + rnd() * 0.05, 0.48 + rnd() * 0.14, 0.10 + rnd() * 0.05)); }); hi.castShadow = true; land.add(hi); REG.hedge = hi; REG.hedgeSegs = segs; }
   // trees: a trunk, and a crown that is three lumps for a broadleaf or a stack of cones for a conifer or a poplar; every vertex shaded by where it sits in the crown
   const merge = (parts) => { const pos = [], nor = [], colr = []; for (const [g, m, shade] of parts) { const t = g.toNonIndexed(); t.applyMatrix4(m); const p = t.attributes.position.array, n = t.attributes.normal.array; let lo = 1e9, hi = -1e9; for (let k = 1; k < p.length; k += 3) { lo = Math.min(lo, p[k]); hi = Math.max(hi, p[k]); }
       for (let k = 0; k < p.length; k += 3) { pos.push(p[k], p[k + 1], p[k + 2]); nor.push(n[k], n[k + 1], n[k + 2]); const s = shade * (0.62 + 0.38 * (p[k + 1] - lo) / Math.max(hi - lo, 1e-6)); colr.push(s, s, s); } }
@@ -191,7 +194,8 @@ const FX0 = -70 * K, FX1 = W + 70 * K, FZ0 = -H - 55 * K, FZ1 = 55 * K, KS = Mat
   const trunkG = new THREE.CylinderGeometry(0.28, 0.46, 4.2, 6, 1, true), trunkM = new THREE.MeshLambertMaterial({ color: 0x5b4632 }), leafM = new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true });
   for (const [list, crown, hue] of [[leafy, crownA, 0.27], [pointed, crownB, 0.33]]) { const ti = new THREE.InstancedMesh(trunkG, trunkM, list.length), ci = new THREE.InstancedMesh(crown, leafM, list.length);
     list.forEach(([x, z, sc], k) => { Q.setFromAxisAngle(UP, rnd() * 6.283); P3.set(x, 2.1 * sc, z); S3.set(sc, sc, sc); ti.setMatrixAt(k, M4.compose(P3, Q, S3)); P3.set(x, 0, z); S3.set(sc * (0.85 + rnd() * 0.35), sc * (0.9 + rnd() * 0.3), sc * (0.85 + rnd() * 0.35)); ci.setMatrixAt(k, M4.compose(P3, Q, S3)); ci.setColorAt(k, col.setHSL(hue + (rnd() - 0.5) * 0.08, 0.36 + rnd() * 0.22, 0.24 + rnd() * 0.14)); });
-    Q.identity(); ti.castShadow = ci.castShadow = true; land.add(ti); land.add(ci); }
+    Q.identity(); ti.castShadow = ci.castShadow = true; land.add(ti); land.add(ci); REG.trees.push(ti, ci); }
+  REG.leafy = leafy; REG.pointed = pointed;
   // a stream: a ribbon of water that wanders, in a grass strip, two fields away
   { const pts = []; let x = xs[iStream] + 40 * KS; for (let z = zs[0]; z <= zs[zs.length - 1]; z += 40) { x += (rnd() - 0.5) * 26; pts.push([x + 22 * Math.sin(z / 170), z]); }
     const pos = [], gp = []; for (let k = 0; k < pts.length - 1; k++) { const [xa, za] = pts[k], [xb, zb] = pts[k + 1]; for (const [arr, hw, y] of [[pos, 3.2, -0.12], [gp, 9, -0.22]]) arr.push(xa - hw, y, za, xa + hw, y, za, xb + hw, y, zb, xa - hw, y, za, xb + hw, y, zb, xb - hw, y, zb); }
@@ -202,17 +206,17 @@ const FX0 = -70 * K, FX1 = W + 70 * K, FZ0 = -H - 55 * K, FZ1 = 55 * K, KS = Mat
   const tinT = paint(128, 128, (g, w, h) => { g.fillStyle = '#9aa3a8'; g.fillRect(0, 0, w, h); for (let x = 0; x < w; x += 6) { g.fillStyle = 'rgba(0,0,0,0.10)'; g.fillRect(x, 0, 2, h); g.fillStyle = 'rgba(255,255,255,0.10)'; g.fillRect(x + 3, 0, 1, h); } g.fillStyle = 'rgba(120,70,40,0.10)'; for (let k = 0; k < 14; k++) g.fillRect(rnd() * w, rnd() * h, 3, 20 + rnd() * 50); });
   const doorT = paint(128, 128, (g, w, h) => { g.drawImage(tinT.image, 0, 0); g.fillStyle = '#5d3a2c'; g.fillRect(34, 40, 60, 88); g.strokeStyle = '#3c241b'; g.lineWidth = 3; g.strokeRect(34, 40, 60, 88); g.beginPath(); g.moveTo(64, 40); g.lineTo(64, 128); g.stroke(); });
   const tileT = paint(128, 128, (g, w, h) => { g.fillStyle = '#8c4a37'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 8) { g.fillStyle = 'rgba(0,0,0,0.16)'; g.fillRect(0, y, w, 2); } speckle(g, w, h, 500, 0.10); });
-  const lam = (t, rx, ry) => { const c = t.clone(); c.needsUpdate = true; c.repeat.set(rx || 1, ry || 1); return new THREE.MeshLambertMaterial({ map: c }); };
+  const TAG = new Map([[tinT, 'iron'], [doorT, 'door'], [brick, 'house'], [tileT, 'tiles']]), lam = (t, rx, ry, tag) => { const c = t.clone(); c.needsUpdate = true; c.repeat.set(rx || 1, ry || 1); const m = new THREE.MeshLambertMaterial({ map: c }); m.userData = { tag: tag || TAG.get(t), rx: rx || 1, ry: ry || 1 }; return m; };
   const farm = (cx, cz, turn) => { const yard = new THREE.Group(), put = (m, x, y, z) => { m.position.set(x, y, z); yard.add(m); return m; };
     const gable = (x, z, w, d, h, sides, ends, roof, rise) => { put(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), [sides, sides, sides, sides, ends, ends]), x, h / 2, z);
       const s = new THREE.Shape(); s.moveTo(-w / 2 - 0.5, 0); s.lineTo(w / 2 + 0.5, 0); s.lineTo(0, w * rise); s.closePath(); put(new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: d + 1.0, bevelEnabled: false }), roof), x, h, z - d / 2 - 0.5); };
-    gable(0, 0, 16, 34, 6.5, lam(tinT, 5, 1), lam(doorT), lam(tinT, 6, 2), 0.26); gable(27, 6, 12, 24, 5.2, lam(tinT, 4, 1), lam(doorT), lam(tileT, 5, 3), 0.34); gable(-22, 20, 9, 14, 5.6, lam(brick, 1, 1), lam(brick, 1, 1), lam(tileT, 4, 3), 0.42);
+    gable(0, 0, 16, 34, 6.5, lam(tinT, 5, 1, 'barn'), lam(doorT), lam(tinT, 6, 2), 0.26); gable(27, 6, 12, 24, 5.2, lam(tinT, 4, 1, 'barn'), lam(doorT), lam(tileT, 5, 3, 'iron'), 0.34); gable(-22, 20, 9, 14, 5.6, lam(brick, 1, 1), lam(brick, 1, 1), lam(tileT, 4, 3), 0.42);
     put(new THREE.Mesh(new THREE.BoxGeometry(0.9, 2.6, 0.9), lam(brick, 0.1, 0.1)), -22, 9.0, 23); gable(46, -14, 8, 18, 3.6, lam(tinT, 3, 1), lam(tinT, 1, 1), lam(tinT, 3, 2), 0.2);
     for (const [x, z, r, h] of [[15, -24, 3, 13], [22, -24, 3, 13], [30, -25, 4.2, 8]]) { put(new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 18), lam(tinT, 8, 2)), x, h / 2, z); put(new THREE.Mesh(new THREE.ConeGeometry(r + 0.2, r * 0.75, 18), lam(tinT, 6, 1)), x, h + r * 0.37, z); }
     const pad = put(new THREE.Mesh(new THREE.PlaneGeometry(110, 90), new THREE.MeshLambertMaterial({ map: paint(128, 128, (g, w, h) => { g.fillStyle = '#a79c86'; g.fillRect(0, 0, w, h); speckle(g, w, h, 1500, 0.14); }) })), 10, -0.15, 0); pad.rotation.x = -Math.PI / 2; pad.receiveShadow = true;
     const red = new THREE.MeshLambertMaterial({ color: 0xb8322a }), tyre = new THREE.MeshLambertMaterial({ color: 0x1f1f21 }); put(new THREE.Mesh(new THREE.BoxGeometry(3.4, 1.3, 1.7), red), 8, 1.5, 26); put(new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.5, 1.6), new THREE.MeshLambertMaterial({ color: 0x26313a })), 7.2, 2.7, 26);
     for (const [x, r] of [[6.9, 0.95], [9.3, 0.6]]) for (const z of [25, 27]) { const wm = put(new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.45, 14), tyre), x, r, z); wm.rotation.x = Math.PI / 2; }
-    yard.traverse((o) => { if (o.isMesh && o !== pad) { o.castShadow = true; o.receiveShadow = true; } }); yard.rotation.y = turn; yard.scale.setScalar(KS); yard.position.set(cx, 0, cz); land.add(yard); };
+    yard.traverse((o) => { if (o.isMesh && o !== pad) { o.castShadow = true; o.receiveShadow = true; } }); yard.rotation.y = turn; yard.scale.setScalar(KS); yard.position.set(cx, 0, cz); land.add(yard); REG.yards.push([yard, pad]); };
   for (const f of FARMS) farm(...f);
   // hills on the horizon: low ridges far beyond the fields, mostly haze
   { const pos = [], n = 96; const hgt = (a) => 170 + 150 * Math.sin(a * 3.0 + 1.0) * Math.sin(a * 7.0 + 0.4) + 90 * Math.sin(a * 13.0 + 2.0);
@@ -232,12 +236,12 @@ const fieldMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false
       #include <colorspace_fragment>
     }` });
 const field = new THREE.Mesh(fieldGeo, fieldMat); field.position.y = 0.2; scene.add(field);
-if (D.not_assessed) { const na = new THREE.Mesh(fieldGeo, new THREE.MeshBasicMaterial({ map: await tex(D.not_assessed, true), transparent: true, depthWrite: false })); na.position.y = 0.3; scene.add(na); }   // ground flown outside the model's speed range: grey
+if (D.not_assessed) { const na = new THREE.Mesh(fieldGeo, new THREE.MeshBasicMaterial({ toneMapped: false, map: await tex(D.not_assessed, true), transparent: true, depthWrite: false })); na.position.y = 0.3; scene.add(na); }   // ground flown outside the model's speed range: grey
 // markers for what was found: an amber ring where a flow fault is, a cyan outline along a lane gap
 const marks = new THREE.Group(); scene.add(marks);
-for (const e of D.events) { const r = new THREE.Mesh(new THREE.RingGeometry(34 * K, 40 * K, 48), new THREE.MeshBasicMaterial({ color: e.kind === 'flow fault' ? 0xffb224 : 0xff6b57, transparent: true, opacity: 0.95, side: THREE.DoubleSide, depthTest: false })); r.rotation.x = -Math.PI / 2; r.position.set(e.u, 1.2, -e.w); r.renderOrder = 5; r.userData.t = e.t; marks.add(r); }
+for (const e of D.events) { const r = new THREE.Mesh(new THREE.RingGeometry(34 * K, 40 * K, 48), new THREE.MeshBasicMaterial({ toneMapped: false, color: e.kind === 'flow fault' ? 0xffb224 : 0xff6b57, transparent: true, opacity: 0.95, side: THREE.DoubleSide, depthTest: false })); r.rotation.x = -Math.PI / 2; r.position.set(e.u, 1.2, -e.w); r.renderOrder = 5; r.userData.t = e.t; marks.add(r); }
 for (const g of D.gaps) { const w2 = Math.max(4 * K, (g.spacing_m - g.usual_m) / 2), pts = [[g.u0, -g.w - w2], [g.u1, -g.w - w2], [g.u1, -g.w + w2], [g.u0, -g.w + w2], [g.u0, -g.w - w2]].map(([x, z]) => new THREE.Vector3(x, 1.0, z));
-  const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineDashedMaterial({ color: 0x56c7e8, dashSize: 14 * K, gapSize: 9 * K, depthTest: false })); l.computeLineDistances(); l.renderOrder = 5; marks.add(l); }
+  const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineDashedMaterial({ toneMapped: false, color: 0x56c7e8, dashSize: 14 * K, gapSize: 9 * K, depthTest: false })); l.computeLineDistances(); l.renderOrder = 5; marks.add(l); }
 function aircraft(span, boom) {
   // an agricultural aeroplane of no particular make: low wing, tail wheel, hopper ahead of the cockpit, a boom under the trailing edge
   const g = new THREE.Group(), paint = new THREE.MeshStandardMaterial({ color: 0xf2c21a, roughness: 0.5, metalness: 0.1 }), trim = new THREE.MeshStandardMaterial({ color: 0x1f3f7a, roughness: 0.5 }), dark = new THREE.MeshStandardMaterial({ color: 0x22262c, roughness: 0.75 }), glass = new THREE.MeshStandardMaterial({ color: 0x1d2a35, roughness: 0.15, metalness: 0.4 }), metal = new THREE.MeshStandardMaterial({ color: 0xaab0b6, roughness: 0.4, metalness: 0.6 });
@@ -265,8 +269,8 @@ const shadow = new THREE.Group(); scene.add(shadow);                           /
 // ---- the spray: the spray model's own drops (chapter 43). Each point is a drop of the model's run, at the place the model put it at that age.
 const NP = PL ? 6000 : 0, mistPos = new Float32Array(Math.max(NP, 1) * 3), mistSize = new Float32Array(Math.max(NP, 1)), mistGeo = new THREE.BufferGeometry(); mistGeo.setAttribute('position', new THREE.BufferAttribute(mistPos, 3)); mistGeo.setAttribute('size', new THREE.BufferAttribute(mistSize, 1));
 const mist = new THREE.Points(mistGeo, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { px: { value: 1 } },
-  vertexShader: 'attribute float size; uniform float px; varying float a; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv; gl_PointSize = clamp(size * px / -mv.z, 1.0, 5.0); a = size > 0.0 ? 1.0 : 0.0; }',
-  fragmentShader: 'varying float a; void main(){ vec2 d = gl_PointCoord - 0.5; float r = dot(d, d); if (r > 0.25 || a < 0.5) discard; gl_FragColor = vec4(0.97, 0.985, 1.0, 0.5 * (1.0 - r * 3.2)); }' })); mist.frustumCulled = false; scene.add(mist);
+  vertexShader: 'attribute float size; uniform float px; varying float a; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv; gl_PointSize = clamp(size * px * 4.0 / -mv.z, 2.0, 46.0);                 /* chapter 46: each drop is drawn as a soft puff, at the same place */ a = size > 0.0 ? 1.0 : 0.0; }',
+  fragmentShader: 'varying float a; void main(){ vec2 d = gl_PointCoord - 0.5; float r = dot(d, d); if (r > 0.25 || a < 0.5) discard; gl_FragColor = vec4(0.97, 0.985, 1.0, 0.17 * exp(-r * 22.0)); }' })); mist.frustumCulled = false; scene.add(mist);
 const PATHS = [], LIFE = [], AGE = PL ? PL.times[PL.times.length - 1] : 0;
 if (PL) for (const r of PL.runs) { const bin = atob(r.paths), buf = new Uint8Array(bin.length); for (let k = 0; k < bin.length; k++) buf[k] = bin.charCodeAt(k); const P = new Int16Array(buf.buffer), nt = PL.times.length, life = new Float32Array(PL.drops); for (let j = 0; j < PL.drops; j++) { let k = nt - 1; while (k >= 0 && P[(j * nt + k) * 3 + 2] === -32768) k--; life[j] = k < 0 ? 0 : PL.times[Math.min(k + 1, nt - 1)]; } PATHS.push(P); LIFE.push(life); }
 const hash = (i, k) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
@@ -281,10 +285,10 @@ function drop(i, when) {
   return { landed: false, tau, age, j, way, ahead, across, up, x: s.x + ahead * fx, y: up, z: s.z + ahead * fz - across * PL.side, um: PL.runs[PL.ways[way]].diameter_um[j] };
 }
 window.aerisPlume = PL ? { n: NP, drop, age: AGE, plume: PL } : null;
-window.aerisView = { seek: (t) => { now = Math.max(0, Math.min(D.total_s, t)); playing = false; paintPlay(); }, at: (t) => at(t), get camera() { return camera; }, get controls() { return controls; }, free: () => { flight = null; setCam('orbit'); }, map: (on) => { field.visible = on; }, light: () => LIGHT.slice(), total: D.total_s, follow: () => { flight = null; setCam('chase'); } };   // for the checks and the video recorder
+window.aerisView = { seek: (t) => { now = Math.max(0, Math.min(D.total_s, t)); playing = false; paintPlay(); }, at: (t) => at(t), get camera() { return camera; }, get controls() { return controls; }, free: () => { flight = null; setCam('orbit'); }, map: (on) => { field.visible = on; REAL.mapOn.value = on ? 1 : 0; }, light: () => LIGHT.slice(), total: D.total_s, follow: () => { flight = null; setCam('chase'); } };   // for the checks and the video recorder
 if (PL) { const f = PL.drawn_for; document.querySelector('.view .note').textContent = `Ground colours and spray drops are the spray model's, the drops for the middle of every range: wind ${f.wind_m_s.toFixed(1)} m/s ${f.wind_direction_known ? 'from the direction given' : 'taken across the lanes (its direction is not recorded)'}, boom at ${f.height_m.toFixed(1)} m, median drop ${f.median_drop_um.toFixed(0)} µm · surroundings invented`; }
 // in the map pane the aircraft is a marker big enough to see
-const blip = new THREE.Mesh(new THREE.ConeGeometry(14 * K, 40 * K, 3), new THREE.MeshBasicMaterial({ color: 0xffffff, depthTest: false })); blip.renderOrder = 6; blip.layers.set(1); scene.add(blip); top.layers.enable(1);
+const blip = new THREE.Mesh(new THREE.ConeGeometry(14 * K, 40 * K, 3), new THREE.MeshBasicMaterial({ toneMapped: false, color: 0xffffff, depthTest: false })); blip.renderOrder = 6; blip.layers.set(1); scene.add(blip); top.layers.enable(1);
 
 function at(p) {
   let lo = 0, hi = N - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (T.p[m] <= p) lo = m; else hi = m; }
@@ -338,8 +342,9 @@ addEventListener('keydown', (e) => { if (e.target.closest('input,select,textarea
 
 // ---- every frame
 const toasts = D.events.map((e) => { const d = document.createElement('div'); d.className = 'toast'; d.innerHTML = `<b>${{ 'no flow': 'NO FLOW', 'readings missing': 'NO READINGS', 'flow fault': 'FLOW FAULT' }[e.kind]} · RUN ${e.run}</b>${e.what.join(' · ')}${e.flown_again ? ' · flown again by run ' + e.flown_again_by.join(', ') : ''}`; if (e.kind !== 'flow fault') d.classList.add('loss'); $('toasts').append(d); return d; });
-let lastDom = 0, slow = 0, frames = 0; const LIGHT = [];
+let lastDom = 0, slow = 0, frames = 0, fN = 0, fSlow = 0; const LIGHT = [];
 function frame(t) {
+  if (fN <= 80) { fN++; if (fN > 15 && (t - last) > 55) fSlow++; if (fN === 80) askForRealWorld(fSlow); }
   if (!location.search.includes('full') && frames < 600) { frames++;                                    // a machine that cannot keep about 18 frames a second is given less to draw: first no shadows, then a coarser picture
     if (frames > 30 && frames <= 150) { slow += (t - last) > 55 ? 1 : 0; if (frames === 150 && slow > 60) { sun.castShadow = false; renderer.shadowMap.enabled = false; scene.traverse((o) => { if (o.material && !Array.isArray(o.material)) o.material.needsUpdate = true; }); LIGHT.push('shadows'); slow = 0; } else if (frames === 150) frames = 600; }
     if (frames > 200 && frames <= 320) { slow += (t - last) > 55 ? 1 : 0; if (frames === 320 && slow > 60) { renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2) * 0.7); size(); LIGHT.push('three tenths of the sharpness'); } } }
@@ -350,6 +355,7 @@ function frame(t) {
   const cs = Math.cos(heading), sn = Math.sin(heading); plane.position.set(s.x, HEIGHT, s.z); plane.rotation.set(0, 0, 0); plane.rotateY(heading); plane.rotateX(bank); sun.position.set(s.x + SUN.x * 600, SUN.y * 600, s.z + SUN.z * 600); sun.target.position.set(s.x, 0, s.z);
   blip.position.set(s.x, 60, s.z); blip.rotation.set(0, 0, 0); blip.rotateY(heading); blip.rotateZ(-Math.PI / 2);
   const flowing = s.on && (s.rep === null || Number.isNaN(s.rep) || s.rep > 0.05 * (s.asked || 400));
+  if (REAL.crop) REAL.crop.origin.value.set(s.x, s.z);
   for (let i = 0; i < NP; i++) { const d = drop(i, now); if (d && !d.landed) { mistPos[3 * i] = d.x; mistPos[3 * i + 1] = d.y; mistPos[3 * i + 2] = d.z; mistSize[i] = 0.35 + d.um / 420; } else mistSize[i] = 0; }
   if (NP) { mistGeo.attributes.position.needsUpdate = true; mistGeo.attributes.size.needsUpdate = true; mist.material.uniforms.px.value = renderer.domElement.height * 0.9; }
   fieldMat.uniforms.now.value = now / D.total_s + 1e-4; marks.children.forEach((m) => { if (m.userData.t !== undefined) m.visible = now >= m.userData.t; });
@@ -370,3 +376,86 @@ function frame(t) {
 }
 { const s = at(0), h = Math.atan2(-s.dz, s.dx); heading = h; const C = PL ? 0.22 : K; camera.position.set(s.x - 150 * C * Math.cos(h), HEIGHT + 55 * C, s.z + 150 * C * Math.sin(h)); controls.target.set(s.x, HEIGHT, s.z); }
 size(); setMode(view.clientWidth < 620 ? '3d' : 'split'); setLayer(FLOW_ONLY ? 'flow' : 'dose'); press('cam', 'chase'); press('speed', '5'); paintPlay(); $('veil').remove(); app.classList.add('ready'); requestAnimationFrame(frame);
+
+// ---- chapter 46: the same world, made of real things. Scanned ground and building materials, a photographed sky that also lights the scene, and real plants
+// photographed from six sides and drawn on crossed cards. Everything is in /static/world (CC0, listed in ASSETS.md); nothing is fetched from elsewhere.
+// It arrives after the replay is ready and replaces what chapter 45 drew by rule. The track, the dose map, its colours and the drops' positions are not touched.
+const WORLD_URL = new URL('./world/', import.meta.url).href, REAL = { on: false, parts: [], mapOn: { value: 1 } };
+async function realWorld() {
+  const meta = await (await fetch(WORLD_URL + 'world.json')).json(), TL = new THREE.TextureLoader(), aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  const load = (f, colour) => new Promise((ok, no) => TL.load(WORLD_URL + f, (t) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; if (colour) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso; ok(t); }, undefined, no));
+  const MAT = {}; await Promise.all(Object.entries(meta.materials).map(async ([k, m]) => { MAT[k] = { size: m.size_m, diff: await load(k + '_diff.jpg', true), nor: await load(k + '_nor.jpg'), arm: await load(k + '_arm.jpg') }; }));
+  const CARD = {}; await Promise.all(Object.entries(meta.cards).map(async ([k, c]) => { const t = await load('card_' + k + '.webp', true); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; CARD[k] = { ...c, map: t }; }));
+  const [skyT, hdr] = await Promise.all([load('sky.jpg', true), new RGBELoader().loadAsync(WORLD_URL + 'sky_1k.hdr')]);
+  const tiled = (m, rx, ry) => { const out = {}; for (const k of ['diff', 'nor', 'arm']) { const t = m[k].clone(); t.needsUpdate = true; t.repeat.set(rx, ry); out[k] = t; } return out; };
+  const pbr = (m, rx, ry, more) => { const t = tiled(m, rx, ry); return new THREE.MeshStandardMaterial({ map: t.diff, normalMap: t.nor, roughnessMap: t.arm, metalnessMap: t.arm, roughness: 1, metalness: 1, envMapIntensity: 0.7, ...more }); };
+  // the light: the photograph's own sky all round, its sun where it is in the photograph
+  skyT.mapping = THREE.EquirectangularReflectionMapping; hdr.mapping = THREE.EquirectangularReflectionMapping; const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromEquirectangular(hdr).texture; hdr.dispose(); pm.dispose();
+  scene.background = skyT; for (const o of REG.sky) o.visible = false; const el = (0.5 - meta.sun_uv[1]) * Math.PI, az = (meta.sun_uv[0] - 0.5) * 2 * Math.PI; SUN.set(Math.cos(el) * Math.cos(az), Math.sin(el), Math.cos(el) * Math.sin(az)).normalize();
+  hemi.intensity = 0.25; sun.intensity = 2.4; sun.color.set(0xfff1dc); scene.environmentIntensity = 0.8; scene.fog.color.set(0xb9c9d6); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.72;
+  // the ground: scanned soil under the crops, scanned grass, gravel on the tracks, asphalt on the road
+  const meanColour = (t) => { const im = t.image, c = document.createElement('canvas'); c.width = 256; c.height = Math.max(1, Math.round(256 * im.height / im.width)); const g = c.getContext('2d'); g.drawImage(im, 0, 0, c.width, c.height); const d = g.getImageData(0, 0, c.width, c.height).data; let r = 0, gg = 0, b = 0, n = 0;
+    for (let k = 0; k < d.length; k += 4) if (d[k + 3] > 128) { r += d[k]; gg += d[k + 1]; b += d[k + 2]; n++; } return new THREE.Color().setRGB(r / n / 255, gg / n / 255, b / n / 255, THREE.SRGBColorSpace); };
+  const cropColour = meanColour(CARD.crop.map).multiplyScalar(1.75);                     // the field takes the colour of the real plants that stand in it, so that near and far agree
+  for (const f of REG.fields) { const u = f.userData, g = u.kind === 4 ? MAT.grass : MAT.soil, w = u.x1 - u.x0, h = u.z1 - u.z0, t = tiled(g, w / (g.size * 1.6), h / (g.size * 1.6)); f.material = fieldMaterial(u.kind, u.turn, u.x0, u.z0, u.x1, u.z1, u.rowScale, { map: t.diff, normalMap: t.nor, plant: u.kind === 0 || u.kind === 6 ? cropColour : null }); }
+  for (const [m, paved, L, wd] of REG.roads) { const g = paved ? MAT.asphalt : MAT.soil; m.material = pbr(g, wd / g.size, L / g.size, { metalness: 0, color: paved ? 0xffffff : 0xf2e2c4 }); }                 // a dirt track: the scanned soil, drier
+  // the buildings: weathered boards painted barn red, white boards, corrugated iron, clay tiles
+  for (const [yard, pad] of REG.yards) { pad.material = pbr(MAT.gravel, 110 / MAT.gravel.size / 2, 90 / MAT.gravel.size / 2, { metalness: 0, color: 0xa8a8a0 });
+    yard.traverse((o) => { if (!o.isMesh || o === pad) return; const dress = (m) => { const u = m.userData || {}; if (u.tag === 'barn') return pbr(MAT.white, u.rx * 2.2, 2.6, { color: 0xd24a36, metalness: 0 }); if (u.tag === 'door') { const k = pbr(MAT.planks, 2, 2, { metalness: 0 }); k.map = m.map; return k; } if (u.tag === 'iron') return pbr(MAT.iron, u.rx * 2.5, u.ry * 2.5); if (u.tag === 'tiles') return pbr(MAT.tiles, u.rx, u.ry, { metalness: 0 }); if (u.tag === 'house') { const k = pbr(MAT.white, 3, 3, { metalness: 0 }); k.map = m.map; return k; } return m; };
+      o.material = Array.isArray(o.material) ? o.material.map(dress) : dress(o.material); }); }
+  // cards: a real plant photographed from six sides, on three crossed sheets. An instance says where, how big, which plant of the strip, and which side faces first
+  const cardShader = (m, c, moving) => { m.onBeforeCompile = (s) => { if (moving) { s.uniforms.uOrigin = moving.origin; s.uniforms.uBox = moving.box; s.uniforms.uDose = fieldMat.uniforms.map; s.uniforms.uLaid = fieldMat.uniforms.laid; s.uniforms.uNow = fieldMat.uniforms.now; s.uniforms.uMapOn = REAL.mapOn; s.uniforms.uExtent = { value: new THREE.Vector2(W, H) }; }
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aAt; attribute vec3 aCell; attribute float aQuad;' + (moving ? ' uniform vec2 uOrigin; uniform vec4 uBox; varying vec2 vGround;' : ''))
+        .replace('#include <uv_vertex>', `#include <uv_vertex>\n vMapUv = vec2((uv.x + mod(aCell.x + aQuad, ${c.views}.0)) / ${c.views}.0, (uv.y + (${c.plants.length}.0 - 1.0 - aCell.y)) / ${c.plants.length}.0);`)
+        .replace('#include <begin_vertex>', moving ? `vec2 w = mod(aAt.xy - uOrigin + ${moving.half.toFixed(1)}, ${(2 * moving.half).toFixed(1)}) - ${moving.half.toFixed(1)} + uOrigin; float far = max(abs(w.x - uOrigin.x), abs(w.y - uOrigin.y));
+          float sc = aAt.z * smoothstep(${moving.half.toFixed(1)}, ${(moving.half - 9).toFixed(1)}, far) * step(uBox.x, w.x) * step(w.x, uBox.z) * step(uBox.y, w.y) * step(w.y, uBox.w); float ca = cos(aAt.w), sa = sin(aAt.w);
+          vec3 transformed = vec3((position.x * ca - position.z * sa) * sc + w.x, position.y * sc, (position.x * sa + position.z * ca) * sc + w.y); vGround = w;`
+          : `float ca = cos(aAt.w), sa = sin(aAt.w); vec3 transformed = vec3((position.x * ca - position.z * sa) * aAt.z + aAt.x, position.y * aAt.z + aCell.z, (position.x * sa + position.z * ca) * aAt.z + aAt.y);`);
+      if (moving && !m.isMeshDepthMaterial) s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uDose; uniform sampler2D uLaid; uniform float uNow; uniform float uMapOn; uniform vec2 uExtent; varying vec2 vGround;')
+        .replace('#include <map_fragment>', `#include <map_fragment>
+          vec2 fu = vec2(vGround.x / uExtent.x, -vGround.y / uExtent.y);                       // a plant standing on sprayed ground takes the colour the map has there
+          if (uMapOn > 0.5 && fu.x >= 0.0 && fu.x <= 1.0 && fu.y >= 0.0 && fu.y <= 1.0) { vec4 dc = texture2D(uDose, fu); vec4 dl = texture2D(uLaid, fu); float when = (dl.r * 255.0 * 256.0 + dl.g * 255.0) / 65535.0;
+            if (dc.a >= 0.05 && when <= uNow) { float lum = dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1)); diffuseColor.rgb = mix(diffuseColor.rgb, dc.rgb * (0.30 + 1.5 * lum), 0.50); } }`);
+      if (!m.isMeshDepthMaterial) s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal = normalize(vNormal); nonPerturbedNormal = normal;'); };   // a card is lit as the top of a plant whichever side is seen
+    m.customProgramCacheKey = () => 'aeris-card-' + c.source + (moving ? '-moving' : '') + (m.isMeshDepthMaterial ? '-depth' : ''); return m; };
+  const cards = (key, items, opt = {}) => {                                  // items: [x, z, scale, plant, turn, y]
+    const c = CARD[key], pos = [], uv = [], nor = [], quad = [], idx = [], sheets = opt.sheets || 3;
+    for (let q = 0; q < sheets; q++) { const a = q * Math.PI / sheets, cx = Math.cos(a) * 0.5, sz = Math.sin(a) * 0.5, b = pos.length / 3; pos.push(-cx, 0, -sz, cx, 0, sz, cx, 1, sz, -cx, 1, -sz); uv.push(0, 0, 1, 0, 1, 1, 0, 1); for (let k = 0; k < 4; k++) { nor.push(0, 1, 0); quad.push(q * c.views / (2 * sheets)); } /* the sheet at 60 degrees carries the picture taken from 60 degrees */ idx.push(b, b + 1, b + 2, b, b + 2, b + 3); }
+    const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('aQuad', new THREE.Float32BufferAttribute(quad.map((v) => Math.round(v)), 1)); g.setIndex(idx);
+    const at = new Float32Array(items.length * 4), cell = new Float32Array(items.length * 3); items.forEach(([x, z, sc, plant, turn, y], k) => { const p = c.plants[plant % c.plants.length]; at.set([x, z, sc * p.side_m, turn], k * 4); cell.set([Math.floor(hash(k, 7) * c.views), plant % c.plants.length, y || 0], k * 3); });
+    g.setAttribute('aAt', new THREE.InstancedBufferAttribute(at, 4)); g.setAttribute('aCell', new THREE.InstancedBufferAttribute(cell, 3)); g.instanceCount = items.length;
+    const m = new THREE.Mesh(g, cardShader(new THREE.MeshStandardMaterial({ map: c.map, alphaTest: 0.42, side: THREE.DoubleSide, roughness: 0.95, metalness: 0, envMapIntensity: 0.9, color: opt.tint || 0xffffff }), c, opt.moving)); m.frustumCulled = false;
+    if (opt.shadow) { m.castShadow = true; m.customDepthMaterial = cardShader(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: c.map, alphaTest: 0.42, side: THREE.DoubleSide }), c, opt.moving); }
+    m.layers.set(opt.layer === undefined ? 0 : opt.layer); land.add(m); REAL.parts.push(m); return m; };
+  // trees and hedges: the real ones in place of the lumps and boxes
+  for (const o of REG.trees) o.visible = false; let r2 = 91; const rn = () => (r2 = (r2 * 16807) % 2147483647) / 2147483647, K2 = Math.max(K, 0.5);
+  const broad = [], shrubTree = [], firs = [];
+  for (const [x, z, sc] of REG.leafy) (rn() < 0.6 ? broad : shrubTree).push([x, z, rn() < 0.6 ? sc * (2.1 + rn() * 0.9) : sc * (2.4 + rn() * 1.4), Math.floor(rn() * 4), rn() * 6.283, 0]);
+  for (const [x, z, sc] of REG.pointed) firs.push([x, z, sc * (6.0 + rn() * 2.5), Math.floor(rn() * 3), rn() * 6.283, 0]);
+  cards('tree', broad, { shadow: true }); cards('tree2', shrubTree.map(([x, z, s, p, t]) => [x, z, s * 1.3, p, t, 0]), { shadow: true }); cards('fir', firs, { shadow: true });
+  if (REG.hedge) { REG.hedge.visible = false; const h = []; for (const [x, z, l, ns, hh, wd] of REG.hedgeSegs) { if (l > 12) continue; for (let d = -l / 2 + 1; d < l / 2; d += 2.6) h.push([x + (ns ? (rn() - 0.5) * 0.8 : d), z + (ns ? d : (rn() - 0.5) * 0.8), (hh + 0.9) / 2.3 * (0.85 + rn() * 0.35), Math.floor(rn() * 4), rn() * 6.283, 0]); } cards('tree2', h, { shadow: true }); }
+  // board fences round the yards: posts and three rails, in white boards
+  { const post = [], rail = [], M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), P3 = new THREE.Vector3(), S3 = new THREE.Vector3(1, 1, 1), UP = new THREE.Vector3(0, 1, 0);
+    for (const [yard] of REG.yards) { const c = yard.position, hw = 62 * K2, hd = 52 * K2, cy = Math.cos(yard.rotation.y), sy = Math.sin(yard.rotation.y), W2 = (lx, lz) => [c.x + 10 * K2 * cy + lx * cy + lz * sy, c.z - 10 * K2 * sy - lx * sy + lz * cy];
+      for (const [ax, az, bx, bz] of [[-hw, -hd, hw, -hd], [hw, -hd, hw, hd], [hw, hd, -hw, hd], [-hw, hd, -hw, -hd]]) { const L = Math.hypot(bx - ax, bz - az), n = Math.round(L / 2.6); for (let k = 0; k < n; k++) { if (az === -hd && bz === -hd && Math.abs(k - n / 2) < 2) continue;      // a gateway
+          const [x0, z0] = W2(ax + (bx - ax) * k / n, az + (bz - az) * k / n), [x1, z1] = W2(ax + (bx - ax) * (k + 1) / n, az + (bz - az) * (k + 1) / n); post.push([x0, z0]); rail.push([(x0 + x1) / 2, (z0 + z1) / 2, Math.atan2(-(z1 - z0), x1 - x0), Math.hypot(x1 - x0, z1 - z0)]); } } }
+    const pm2 = pbr(MAT.white, 0.2, 1.0, { metalness: 0 }), pi = new THREE.InstancedMesh(new THREE.BoxGeometry(0.13, 1.35, 0.13), pm2, post.length), ri = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 0.11, 0.035), pbr(MAT.white, 1.4, 0.1, { metalness: 0 }), rail.length * 3);
+    post.forEach(([x, z], k) => { P3.set(x, 0.62, z); Q.identity(); pi.setMatrixAt(k, M4.compose(P3, Q, S3)); }); rail.forEach(([x, z, a, L], k) => { Q.setFromAxisAngle(UP, a); [0.38, 0.75, 1.12].forEach((y, q) => { P3.set(x, y, z); ri.setMatrixAt(k * 3 + q, M4.compose(P3, Q, new THREE.Vector3(L, 1, 1))); }); });
+    pi.castShadow = ri.castShadow = true; land.add(pi); land.add(ri); REAL.parts.push(pi, ri); }
+  // the crop itself: real plants standing in the rows round the aircraft. They keep their places on the ground; the patch that is drawn follows the aircraft.
+  // Where the dose map has been laid it lies over them like a sheet at the height of the crop, so the map's colours are seen as they are.
+  if (!FLOW_ONLY || K > 0.6) { const half = 48, row = 0.75 * K, along = 0.42, items = [], nr = Math.round(2 * half / row), na = Math.round(2 * half / along); REAL.crop = { origin: { value: new THREE.Vector2(0, 0) }, box: { value: new THREE.Vector4(FX0 + 2, FZ0 + 2, FX1 - 2, FZ1 - 2) }, half: nr * row / 2 };
+    for (let i = 0; i < nr; i++) for (let j = 0; j < na; j++) { if (rn() < 0.06) continue; items.push([(j + rn() * 0.5) * (2 * REAL.crop.half / na), (i + 0.5) * row + (rn() - 0.5) * 0.10, (0.44 + rn() * 0.18) / 0.22, Math.floor(rn() * 4), rn() * 6.283, 0]); }
+    REAL.cropMesh = cards('crop', items, { sheets: 2, moving: REAL.crop, layer: 2 }); }
+  // weeds and rough growth along the margins of the tracks near the field
+  { const w = []; for (const [m, paved, L, wd] of REG.roads) { const p = m.position, ns = Math.abs(m.rotation.z) < 0.1; if (Math.abs(p.x - W / 2) > W / 2 + 500 && ns || Math.abs(p.z + H / 2) > H / 2 + 500 && !ns) continue;
+      for (let d = -Math.min(L, 1400) / 2; d < Math.min(L, 1400) / 2; d += 1.1) for (const side of [-1, 1]) { if (rn() < 0.45) continue; const o = side * (wd / 2 + 0.4 + rn() * 1.6), x = ns ? p.x + o : p.x + d, z = ns ? p.z + d : p.z + o; if (Math.abs(x - W / 2) < W / 2 + 420 && Math.abs(z + H / 2) < H / 2 + 420) w.push([x, z, 1.6 + rn() * 1.6, 0, rn() * 6.283, 0]); } }
+    cards('bush', w, { sheets: 2 }); }
+  scene.traverse((o) => { if (o.material && !Array.isArray(o.material)) o.material.needsUpdate = true; }); REAL.on = true; document.documentElement.dataset.world = 'real';
+}
+window.aerisView.real = () => REAL.on;
+window.aerisView.mapPicture = () => D.maps[FLOW_ONLY ? 'flow' : 'dose']; window.aerisView.marks = (on) => { marks.visible = on; blip.visible = on; };
+window.aerisView.mapOnScreen = (w, h) => (u, v) => { const q = new THREE.Vector3(u * W, 0.2, -v * H).project(top); return [(q.x + 1) / 2 * w, (1 - q.y) / 2 * h]; };   // where a point of the map's own picture falls in the map pane (for the check of its colours)
+// It is brought in only where the machine can carry it: the page times its first frames, and a machine that cannot keep about 18 a second keeps the drawn world (?full asks for it regardless, ?plain refuses it).
+function askForRealWorld(slowFrames) { if (REAL.asked) return; REAL.asked = true; const q = location.search; if (q.includes('plain') || (!q.includes('full') && slowFrames > 35)) { document.documentElement.dataset.world = 'drawn'; return; }
+  realWorld().catch((e) => { console.warn('the scanned world did not load; the drawn one stays', e); document.documentElement.dataset.world = 'drawn'; }); }
